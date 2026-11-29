@@ -3551,26 +3551,6 @@
     "externalMetadataState": "complete",
     "externalMetadataCheckedAt": "2026-11-22T19:51:47.238Z"
   },
-  "hqT6bkT5zmU": {
-    "title": "不眠第3季",
-    "year": 2026,
-    "mediaType": "电视剧",
-    "url": "https://image.tmdb.org/t/p/original/mmNjcRq47U1UVPnOuD2EYxx6Dno.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "season-direct:126167:3",
-    "matchedTitle": "不眠第 3 季",
-    "tmdbId": 126167,
-    "tmdbUrl": "https://www.themoviedb.org/tv/126167/season/3",
-    "tmdbSeriesId": 126167,
-    "tmdbSeasonId": 536976,
-    "tmdbSeasonNumber": 3,
-    "doubanUrl": "",
-    "wikipediaUrl": "https://zh.wikipedia.org/wiki/%E5%AE%88%E5%A4%9C%E8%99%9F",
-    "imdbUrl": "https://www.imdb.com/title/tt11846996/",
-    "wikidataId": "Q106771241",
-    "cachedAt": "2026-08-31T01:23:12.789Z"
-  },
   "Zirg7d9t7f3": {
     "title": "对我来说太刻薄的经纪人-秘书镇第2季",
     "year": 2026,
@@ -4958,7 +4938,7 @@
     "doubanMatchedTitle": "无可替代",
     "doubanMatchedSeasonNumber": 0,
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-11-28T08:06:33.382Z"
+    "externalMetadataCheckedAt": "2026-11-29T07:43:26.679Z"
   },
   "snN2HW0vAzU": {
     "title": "红果果金担担",
@@ -7037,7 +7017,7 @@
     "imdbUrl": "https://www.imdb.com/title/tt29011445/",
     "wikidataId": "Q130765418",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-11-28T08:06:33.384Z",
+    "externalMetadataCheckedAt": "2026-11-29T07:43:26.676Z",
     "cachedAt": "2026-10-29T01:16:03.514Z",
     "doubanId": "37253554",
     "doubanMatchedTitle": "旺达在哪里？ 第二季",
@@ -8507,7 +8487,7 @@
     "negativeLookupVersion": 2,
     "regional": "韩国",
     "notFound": true,
-    "cachedAt": "2026-11-28T20:21:34.038Z"
+    "cachedAt": "2026-11-29T07:43:27.513Z"
   },
   "4Fef75t6pzN": {
     "title": "神与律师事务所",
@@ -11347,13 +11327,16 @@
     "matchedTitle": "方糖之声",
     "tmdbId": 322051,
     "tmdbUrl": "https://www.themoviedb.org/tv/322051",
-    "doubanUrl": "",
+    "doubanUrl": "https://movie.douban.com/subject/38376394/",
     "wikipediaUrl": "",
     "imdbUrl": "https://www.imdb.com/title/tt49856079/",
     "wikidataId": "",
     "externalMetadataState": "complete",
     "externalMetadataCheckedAt": "2026-11-22T19:51:47.505Z",
-    "cachedAt": "2026-11-22T19:51:47.507Z"
+    "cachedAt": "2026-11-22T19:51:47.507Z",
+    "doubanId": "38376394",
+    "doubanMatchedTitle": "方糖之声",
+    "doubanMatchedSeasonNumber": 0
   },
   "ybYrVSq7mWH": {
     "title": "戈登档案",
@@ -11708,5 +11691,39 @@
     "externalMetadataState": "unknown",
     "externalMetadataCheckedAt": "2026-11-28T20:21:33.545Z",
     "cachedAt": "2026-11-28T20:21:33.547Z"
+  },
+  "tmdb_tv_340978": {
+    "title": "只是异性朋友",
+    "year": 2026,
+    "mediaType": "综艺",
+    "regional": "韩国",
+    "url": "https://image.tmdb.org/t/p/original/m7tPU2jmjL58RTWeEIfl0TxNWtP.jpg",
+    "source": "tmdb",
+    "version": 16,
+    "query": "discover:340978",
+    "matchedTitle": "只是异性朋友",
+    "tmdbId": 340978,
+    "tmdbUrl": "https://www.themoviedb.org/tv/340978",
+    "cachedAt": "2026-11-29T07:43:25.121Z"
+  },
+  "QjdznzDZqj2": {
+    "title": "枪鸣情起",
+    "year": 2026,
+    "mediaType": "电视剧",
+    "regional": "泰国",
+    "url": "https://image.tmdb.org/t/p/original/4oq4zhiunYdFGYgnPU1B84LVSLf.jpg",
+    "source": "tmdb",
+    "version": 16,
+    "query": "枪鸣情起",
+    "matchedTitle": "枪鸣情起",
+    "tmdbId": 306609,
+    "tmdbUrl": "https://www.themoviedb.org/tv/306609",
+    "doubanUrl": "",
+    "wikipediaUrl": "",
+    "imdbUrl": "https://www.imdb.com/title/tt39029588/",
+    "wikidataId": "",
+    "externalMetadataState": "complete",
+    "externalMetadataCheckedAt": "2026-11-29T07:43:26.984Z",
+    "cachedAt": "2026-11-29T07:43:26.988Z"
   }
 }
