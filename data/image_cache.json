@@ -4862,7 +4862,7 @@
     "doubanMatchedTitle": "无可替代",
     "doubanMatchedSeasonNumber": 0,
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-11-29T07:43:26.679Z"
+    "externalMetadataCheckedAt": "2026-11-30T08:44:51.255Z"
   },
   "snN2HW0vAzU": {
     "title": "红果果金担担",
@@ -6792,7 +6792,7 @@
     "tmdbId": 335951,
     "tmdbUrl": "https://www.themoviedb.org/tv/335951",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-10-31T05:58:08.153Z",
+    "externalMetadataCheckedAt": "2026-11-30T08:44:51.215Z",
     "cachedAt": "2026-10-30T11:03:19.000Z",
     "doubanUrl": "https://movie.douban.com/subject/38910050/",
     "doubanId": "38910050",
@@ -6941,7 +6941,7 @@
     "imdbUrl": "https://www.imdb.com/title/tt29011445/",
     "wikidataId": "Q130765418",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-11-29T07:43:26.676Z",
+    "externalMetadataCheckedAt": "2026-11-30T08:44:51.251Z",
     "cachedAt": "2026-10-29T01:16:03.514Z",
     "doubanId": "37253554",
     "doubanMatchedTitle": "旺达在哪里？ 第二季",
@@ -8096,13 +8096,16 @@
     "matchedTitle": "新进职员姜会长",
     "tmdbId": 299365,
     "tmdbUrl": "https://www.themoviedb.org/tv/299365",
-    "doubanUrl": "",
+    "doubanUrl": "https://movie.douban.com/subject/37172409/",
     "wikipediaUrl": "https://zh.wikipedia.org/wiki/%E6%96%B0%E9%80%B2%E7%A4%BE%E5%93%A1%E5%A7%9C%E6%9C%83%E9%95%B7",
     "imdbUrl": "https://www.imdb.com/title/tt42206645/",
     "wikidataId": "Q136714294",
     "externalMetadataState": "complete",
     "externalMetadataCheckedAt": "2026-11-08T04:47:09.365Z",
-    "cachedAt": "2026-11-08T04:47:09.368Z"
+    "cachedAt": "2026-11-08T04:47:09.368Z",
+    "doubanId": "37172409",
+    "doubanMatchedTitle": "新进职员姜会长",
+    "doubanMatchedSeasonNumber": 0
   },
   "iFy5szh6dec": {
     "title": "大叔再出招",
@@ -8228,13 +8231,16 @@
     "matchedTitle": "我的王室死对头",
     "tmdbId": 303143,
     "tmdbUrl": "https://www.themoviedb.org/tv/303143",
-    "doubanUrl": "",
+    "doubanUrl": "https://movie.douban.com/subject/37261471/",
     "wikipediaUrl": "https://zh.wikipedia.org/wiki/%E6%88%91%E7%9A%84%E7%8E%8B%E5%AE%A4%E6%AD%BB%E5%B0%8D%E9%A0%AD",
     "imdbUrl": "https://www.imdb.com/title/tt38828946/",
     "wikidataId": "Q136763742",
     "externalMetadataState": "complete",
     "externalMetadataCheckedAt": "2026-11-08T04:47:09.689Z",
-    "cachedAt": "2026-11-08T04:47:09.691Z"
+    "cachedAt": "2026-11-08T04:47:09.691Z",
+    "doubanId": "37261471",
+    "doubanMatchedTitle": "我的王室死对头",
+    "doubanMatchedSeasonNumber": 0
   },
   "egH7OSkTyZR": {
     "title": "隐秘的监察",
@@ -8354,13 +8360,16 @@
     "matchedTitle": "爱在连理里",
     "tmdbId": 311650,
     "tmdbUrl": "https://www.themoviedb.org/tv/311650",
-    "doubanUrl": "",
+    "doubanUrl": "https://movie.douban.com/subject/37530009/",
     "wikipediaUrl": "https://zh.wikipedia.org/wiki/%E6%84%9B%E5%9C%A8%E9%80%A3%E7%90%86%E9%87%8C",
     "imdbUrl": "https://www.imdb.com/title/tt40529147/",
     "wikidataId": "Q138093650",
     "externalMetadataState": "complete",
     "externalMetadataCheckedAt": "2026-11-08T04:47:09.946Z",
-    "cachedAt": "2026-11-08T04:47:09.948Z"
+    "cachedAt": "2026-11-08T04:47:09.948Z",
+    "doubanId": "37530009",
+    "doubanMatchedTitle": "爱在连理里",
+    "doubanMatchedSeasonNumber": 0
   },
   "yAm9HItUDK1": {
     "title": "我们愉快的好日子",
@@ -8411,7 +8420,7 @@
     "negativeLookupVersion": 2,
     "regional": "韩国",
     "notFound": true,
-    "cachedAt": "2026-11-29T20:43:22.503Z"
+    "cachedAt": "2026-11-30T08:44:52.036Z"
   },
   "4Fef75t6pzN": {
     "title": "神与律师事务所",
@@ -8465,13 +8474,16 @@
     "matchedTitle": "依然闪亮",
     "tmdbId": 276472,
     "tmdbUrl": "https://www.themoviedb.org/tv/276472",
-    "doubanUrl": "",
+    "doubanUrl": "https://movie.douban.com/subject/37071038/",
     "wikipediaUrl": "https://zh.wikipedia.org/wiki/%E4%BE%9D%E7%84%B6%E9%96%83%E4%BA%AE",
     "imdbUrl": "https://www.imdb.com/title/tt40108629/",
     "wikidataId": "Q136752821",
     "externalMetadataState": "complete",
     "externalMetadataCheckedAt": "2026-11-08T04:47:10.730Z",
-    "cachedAt": "2026-11-08T04:47:10.732Z"
+    "cachedAt": "2026-11-08T04:47:10.732Z",
+    "doubanId": "37071038",
+    "doubanMatchedTitle": "依然闪亮",
+    "doubanMatchedSeasonNumber": 0
   },
   "hsEq4e9uPyG": {
     "title": "柔美的细胞小将第3季",
@@ -8959,7 +8971,7 @@
     "negativeLookupVersion": 2,
     "regional": "泰国",
     "notFound": true,
-    "cachedAt": "2026-11-23T07:54:34.325Z"
+    "cachedAt": "2026-11-30T08:44:52.031Z"
   },
   "B3aTjg72S7B": {
     "title": "槲寄生谋杀案第3季",
@@ -11478,13 +11490,16 @@
     "matchedTitle": "冬季",
     "tmdbId": 322052,
     "tmdbUrl": "https://www.themoviedb.org/tv/322052",
-    "doubanUrl": "",
+    "doubanUrl": "https://movie.douban.com/subject/38190049/",
     "wikipediaUrl": "",
     "imdbUrl": "",
     "wikidataId": "",
     "externalMetadataState": "complete",
     "externalMetadataCheckedAt": "2026-11-26T21:44:34.001Z",
-    "cachedAt": "2026-11-26T21:44:34.005Z"
+    "cachedAt": "2026-11-26T21:44:34.005Z",
+    "doubanId": "38190049",
+    "doubanMatchedTitle": "冬季",
+    "doubanMatchedSeasonNumber": 0
   },
   "cNLtJKllpPA": {
     "title": "狩猎之妻第2季",
@@ -11665,8 +11680,11 @@
     "tmdbUrl": "https://www.themoviedb.org/tv/340978",
     "cachedAt": "2026-11-29T07:43:25.121Z",
     "doubanUrl": "",
-    "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-11-29T07:43:25.121Z"
+    "externalMetadataState": "complete",
+    "externalMetadataCheckedAt": "2026-11-30T08:44:51.214Z",
+    "wikipediaUrl": "",
+    "imdbUrl": "",
+    "wikidataId": ""
   },
   "GDIWZowJ8yS": {
     "title": "小镇魔发师第2季",
