@@ -1619,7 +1619,7 @@
     "doubanMatchedTitle": "说唱巅峰对决2026",
     "doubanMatchedSeasonNumber": 0,
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-11-29T20:43:21.574Z"
+    "externalMetadataCheckedAt": "2026-12-01T02:40:12.127Z"
   },
   "d8cPi6no7w6": {
     "title": "孤单又灿烂的神：鬼怪十周年特辑",
@@ -2247,7 +2247,7 @@
     "doubanMatchedTitle": "只要有空 第五季",
     "doubanMatchedSeasonNumber": 5,
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-11-29T20:43:21.706Z"
+    "externalMetadataCheckedAt": "2026-12-01T02:40:12.187Z"
   },
   "SEDOoKbOa95": {
     "title": "地球超新鲜第2季",
@@ -8420,7 +8420,7 @@
     "negativeLookupVersion": 2,
     "regional": "韩国",
     "notFound": true,
-    "cachedAt": "2026-11-30T08:44:52.036Z"
+    "cachedAt": "2026-12-01T02:40:12.932Z"
   },
   "4Fef75t6pzN": {
     "title": "神与律师事务所",
@@ -8439,7 +8439,7 @@
     "imdbUrl": "https://www.imdb.com/title/tt39837101/",
     "wikidataId": "Q137008661",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-11-29T20:43:21.708Z",
+    "externalMetadataCheckedAt": "2026-12-01T02:40:12.190Z",
     "cachedAt": "2026-11-08T04:47:10.678Z"
   },
   "5k6LypC7hgD": {
@@ -8893,7 +8893,7 @@
     "imdbUrl": "https://www.imdb.com/title/tt34460456/",
     "wikidataId": "Q137916151",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-11-29T20:43:21.706Z",
+    "externalMetadataCheckedAt": "2026-12-01T02:40:12.187Z",
     "cachedAt": "2026-11-08T04:47:14.892Z"
   },
   "GcAlVVQRGUC": {
@@ -11116,7 +11116,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-11-27T08:49:40.968Z"
+    "cachedAt": "2026-12-01T02:40:12.931Z"
   },
   "eZ1gMNzY6jV": {
     "title": "罪蓝之路",
@@ -11321,12 +11321,21 @@
     "title": "妈祖在人间",
     "year": 2026,
     "mediaType": "电视剧",
+    "regional": "台湾",
+    "url": "https://image.tmdb.org/t/p/original/yab5GxfiwPgxAx8LZ0KDoyrpWho.jpg",
     "source": "tmdb",
     "version": 16,
-    "negativeLookupVersion": 2,
-    "regional": "台湾",
-    "notFound": true,
-    "cachedAt": "2026-11-24T00:05:19.402Z"
+    "query": "妈祖在人间",
+    "matchedTitle": "妈祖在人间",
+    "tmdbId": 342590,
+    "tmdbUrl": "https://www.themoviedb.org/tv/342590",
+    "doubanUrl": "",
+    "wikipediaUrl": "",
+    "imdbUrl": "https://www.imdb.com/title/tt51547941/",
+    "wikidataId": "",
+    "externalMetadataState": "complete",
+    "externalMetadataCheckedAt": "2026-12-01T02:40:12.455Z",
+    "cachedAt": "2026-12-01T02:40:12.457Z"
   },
   "BkBx2qATiQD": {
     "title": "诺森伯兰谜案",
@@ -11337,7 +11346,7 @@
     "negativeLookupVersion": 2,
     "regional": "英国",
     "notFound": true,
-    "cachedAt": "2026-11-24T00:05:19.525Z"
+    "cachedAt": "2026-12-01T02:40:13.005Z"
   },
   "tmdb_tv_342270": {
     "title": "魔鬼的计谋：B计划",
@@ -11564,7 +11573,7 @@
     "imdbUrl": "https://www.imdb.com/title/tt11218290/",
     "wikidataId": "Q123601571",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-11-29T20:43:21.705Z",
+    "externalMetadataCheckedAt": "2026-12-01T02:40:12.193Z",
     "cachedAt": "2026-11-27T21:28:44.668Z"
   },
   "ApezcELDLFP": {
@@ -11588,7 +11597,7 @@
     "imdbUrl": "https://www.imdb.com/title/tt31867638/",
     "wikidataId": "Q125783410",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-11-29T20:43:21.719Z",
+    "externalMetadataCheckedAt": "2026-12-01T02:40:12.211Z",
     "cachedAt": "2026-11-27T21:28:44.675Z"
   },
   "ypZB2CynllG": {
@@ -11628,7 +11637,7 @@
     "imdbUrl": "https://www.imdb.com/title/tt39443954/",
     "wikidataId": "Q139972319",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-11-29T20:43:21.720Z",
+    "externalMetadataCheckedAt": "2026-12-01T02:40:12.211Z",
     "cachedAt": "2026-11-28T20:21:33.547Z"
   },
   "tmdb_tv_340978": {
@@ -11769,5 +11778,25 @@
     "externalMetadataState": "complete",
     "externalMetadataCheckedAt": "2026-11-29T20:43:25.291Z",
     "cachedAt": "2026-11-29T20:43:25.295Z"
+  },
+  "ZOR4gvGd9YA": {
+    "title": "特种专家",
+    "year": 2026,
+    "mediaType": "电视剧",
+    "regional": "欧美",
+    "url": "https://image.tmdb.org/t/p/original/tT5CBGSdsuJoUC2WsXMz8SmAGSM.jpg",
+    "source": "tmdb",
+    "version": 16,
+    "query": "特种专家",
+    "matchedTitle": "特种专家",
+    "tmdbId": 338668,
+    "tmdbUrl": "https://www.themoviedb.org/tv/338668",
+    "doubanUrl": "",
+    "wikipediaUrl": "",
+    "imdbUrl": "https://www.imdb.com/title/tt37678565/",
+    "wikidataId": "",
+    "externalMetadataState": "complete",
+    "externalMetadataCheckedAt": "2026-12-01T02:40:12.448Z",
+    "cachedAt": "2026-12-01T02:40:12.451Z"
   }
 }
