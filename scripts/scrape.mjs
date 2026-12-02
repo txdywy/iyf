@@ -1860,9 +1860,20 @@ function rememberFirstPublishTime(show, now = Date.now()) {
 }
 
 function getYfspReleaseInfo(show, now = Date.now()) {
+  const exactPremiere = Date.parse(show?.broadcast?.premiereDate);
+  if (Number.isFinite(exactPremiere)) {
+    return exactPremiere <= now ? { timestamp: exactPremiere, source: 'publishTime' } : { timestamp: 0, source: 'future' };
+  }
   const earliest = earliestKnownPublishMs(show, now);
   const firstSeenMs = comparableTimestamp(show?.firstSeenAt);
+  const knownYear = Number(show?.year);
   if (Number.isFinite(earliest)) {
+    const uploadYear = new Date(earliest).getUTCFullYear();
+    // 已知发行年份早于最早上架观测的年份：这是旧节目重入库，不是近期首播。
+    // 没有首播日时仅给年份级估算，不用刚收录的日期把老节目的累计量换算为高日均。
+    if (Number.isInteger(knownYear) && knownYear >= 1900 && knownYear < uploadYear) {
+      return { timestamp: Date.UTC(knownYear, 0, 1), source: 'year' };
+    }
     if (firstSeenMs && firstSeenMs <= now && firstSeenMs < earliest) return { timestamp: firstSeenMs, source: 'firstSeen' };
     return { timestamp: earliest, source: 'publishTime' };
   }
@@ -1898,12 +1909,9 @@ function calculateYfspHotness(show, now = Date.now()) {
     YFSP_HOTNESS.velocityWeight,
     Math.log10(playsPerDay + 1) / YFSP_HOTNESS.velocityLogRange * YFSP_HOTNESS.velocityWeight,
   );
-  // 首次收录时间是首播的上限（节目只会更早上线），用它算日均是保守估计，不打折。
-  const releaseConfidence = release.source === 'publishTime' || release.source === 'firstSeen'
-    ? 1
-    : release.source === 'year'
-      ? YFSP_HOTNESS.yearFallbackConfidence
-      : 0;
+  // 首次收录给出的节目年龄是下界，推算的日均是上界；不能当作有依据的速度加分。
+  const releaseConfidence = release.source === 'publishTime' ? 1
+    : release.source === 'year' ? YFSP_HOTNESS.yearFallbackConfidence : 0;
   const hotnessScore = Math.min(
     YFSP_HOTNESS.max,
     Math.max(0, Math.round(volumeScore + velocityScore * releaseConfidence)),
@@ -2117,7 +2125,7 @@ const AI_MAX_CONSECUTIVE_FAILURES = 4;
 let _aiDeadline = 0;
 let _aiConsecutiveFailures = 0;
 let _aiStopReason = '';
-// 写入 data/shows.json 的私有 aiRunStatus：stopReason 为受控分类，供 Actions 健康检查告警。
+// 写入 data/shows.json 的内部运行字段 aiRunStatus：stopReason 为受控分类，供 Actions 健康检查告警。
 let _aiStopCode = '';
 let _aiRequestCount = 0;
 let _aiSuccessfulBatches = 0;
@@ -3379,10 +3387,10 @@ async function main() {
     sourceSearchMatched: searchSnapshot.shows.size,
     sourceSearchTargets: searchSnapshot.targetCount,
     koreanSignals,
-    // 私有运行状态：下一轮优先复用该免费模型；公开数据投影不包含此字段。
+    // 内部运行状态（不含凭据，Git 仓库可见）：下一轮优先复用该免费模型；公开数据投影不包含此字段。
     ...(_aiPreferredModel ? { aiPreferredModel: _aiPreferredModel } : {}),
     aiRunStatus: aiRunStatus(),
-    // 私有收录冷却记录：近期被明确拒绝的新韩剧暂不重复富化和送审。
+    // 未放入站点的收录冷却记录：近期被明确拒绝的新韩剧暂不重复富化和送审。
     ...(Object.keys(discoveryRejections).length ? { discoveryRejections: normalizeDiscoveryRejections(discoveryRejections) } : {}),
     stats: {
       koreanDramas: koreanDramas.length,

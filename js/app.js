@@ -130,6 +130,9 @@
     });
     window.addEventListener('popstate', handleUrlStateChange);
     window.addEventListener('hashchange', handleUrlStateChange);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') refreshExpiredSchedule();
+    });
     // 时间表是独立来源，不应等待推荐 JSON 成功后才允许打开。
     renderLoadedData();
     await loadData();
@@ -434,11 +437,10 @@
   }
 
   function updateYearTabLabels() {
-    const year = getCurrentDataYear();
     const yearLabel = document.getElementById('yearTabLabel');
     const varietyYearLabel = document.getElementById('varietyYearTabLabel');
-    if (yearLabel) yearLabel.textContent = `${year} 新剧`;
-    if (varietyYearLabel) varietyYearLabel.textContent = `${year} 新综艺`;
+    if (yearLabel) yearLabel.textContent = `${getCurrentDataYear(allData?.koreanDramas || [])} 新剧`;
+    if (varietyYearLabel) varietyYearLabel.textContent = `${getCurrentDataYear(allData?.chineseVariety || [])} 新综艺`;
     updateHotTabVisibility();
   }
 
@@ -655,10 +657,13 @@
     });
   }
 
-  // 用户切换到另一个分类时从结果开头阅读；后台刷新和重复点击当前标签保持原阅读位置。
+  // 切换分类时从开头阅读；再次点击电视排期时可刷新过期结果。
   function selectTabByUser(tab, { pushHistory = true, remoteDelay = 0 } = {}) {
     const changed = normalizeTabName(tab) !== activeTabName;
-    if (!changed) return;
+    if (!changed) {
+      if (remoteDelay === 0) refreshExpiredSchedule();
+      return;
+    }
     switchTab(tab, { pushHistory, remoteDelay });
     const main = document.getElementById('mainContent');
     const top = main?.getBoundingClientRect?.().top;
@@ -738,12 +743,12 @@
         shows = allData.koreanHot?.shows || [];
         break;
       case 'year': {
-        const dataYear = getCurrentDataYear();
+        const dataYear = getCurrentDataYear(allData.koreanDramas || []);
         shows = (allData.koreanDramas || []).filter(s => s.year === dataYear);
         break;
       }
       case 'varietyYear': {
-        const dataYear = getCurrentDataYear();
+        const dataYear = getCurrentDataYear(allData.chineseVariety || []);
         // 当年新综艺，经典节目统一放在“经典必看”标签中。
         shows = (allData.chineseVariety || []).filter(s => s.year === dataYear);
         break;
@@ -2119,20 +2124,15 @@
   }
 
   // ── 工具函数 ──────────────────────────────────────
-  function getCurrentDataYear() {
+  function getCurrentDataYear(shows = [...(allData?.koreanDramas || []), ...(allData?.chineseVariety || [])]) {
     const clientYear = new Date().getFullYear();
-    const updatedYear = new Date(allData?.lastUpdated || 0).getFullYear();
-    const preferredYear = updatedYear >= 1900 && updatedYear <= clientYear ? updatedYear : clientYear;
-    const allShows = [...(allData?.koreanDramas || []), ...(allData?.chineseVariety || [])];
-    if (allShows.some(show => toFiniteNumber(show?.year) === preferredYear)) {
-      return preferredYear;
-    }
-    // 数据跨年暂未更新时回退到不晚于客户端年份的最新可用年份；待播预告不能劫持整页。
-    const fallbackYear = allShows.reduce((max, s) => {
-      const year = toFiniteNumber(s?.year);
-      return year >= 1900 && year <= clientYear ? Math.max(max, year) : max;
+    // lastUpdated 只表示播放源的健康快照；资料来源可能在跨年后已经收录了新节目。
+    // 每种分类独立寻找不超过本年的最新可用年份，未来预告不得主导年份标签。
+    const latestYear = shows.reduce((latest, show) => {
+      const year = toFiniteNumber(show?.year);
+      return Number.isInteger(year) && year >= 1900 && year <= clientYear ? Math.max(latest, year) : latest;
     }, 0);
-    return fallbackYear || clientYear;
+    return latestYear || clientYear;
   }
 
   function getValidTime(value) {
@@ -2473,6 +2473,32 @@
     return match ? `${Number(match[1])}月${Number(match[2])}日` : '';
   }
 
+  function isScheduleCacheFresh(now = Date.now(), scheduleDate = getScheduleDateKey(now)) {
+    const ttl = _tvmazeCachePartial ? REMOTE_PARTIAL_CACHE_TTL_MS : REMOTE_CACHE_TTL_MS;
+    return _tvmazeCache !== null && _tvmazeCacheDate === scheduleDate && now - _tvmazeCachedAt < ttl;
+  }
+
+  function refreshExpiredSchedule() {
+    if (activeTabName === 'tvmaze' && !_isTabLoading && !isScheduleCacheFresh()) {
+      switchTab('tvmaze', { syncUrl: false, animate: false, scrollToTab: false });
+    }
+  }
+
+  function isLaterScheduleEpisode(entry, date, previous) {
+    if (!previous || date > previous.airDate) return true;
+    if (date < previous.airDate) return false;
+    const candidateTime = scheduleTimeInMinutes(entry.airtime);
+    const previousTime = scheduleTimeInMinutes(previous.latestEpisode?.airtime);
+    if (Number.isFinite(candidateTime) && Number.isFinite(previousTime) && candidateTime !== previousTime) {
+      return candidateTime > previousTime;
+    }
+    const candidateSeason = entry.season ?? 0;
+    const previousSeason = previous.latestEpisode?.season ?? 0;
+    if (candidateSeason !== previousSeason) return candidateSeason > previousSeason;
+    return (entry.number ?? 0) > (previous.latestEpisode?.number ?? 0) ||
+      ((entry.number ?? 0) === (previous.latestEpisode?.number ?? 0) && Number.isFinite(candidateTime) && !Number.isFinite(previousTime));
+  }
+
   async function fetchAndRenderTVmaze(requestVersion, { delayMs = 0 } = {}) {
     const controller = startRemoteTabRequest(requestVersion);
     if (!controller) return;
@@ -2481,8 +2507,7 @@
       let shows = _tvmazeCache;
       const requestTime = Date.now();
       const scheduleDate = getScheduleDateKey(requestTime);
-      const cacheTTL = _tvmazeCachePartial ? REMOTE_PARTIAL_CACHE_TTL_MS : REMOTE_CACHE_TTL_MS;
-      if (!shows || _tvmazeCacheDate !== scheduleDate || requestTime - _tvmazeCachedAt >= cacheTTL) {
+      if (!isScheduleCacheFresh(requestTime, scheduleDate)) {
         // 以韩国本地日期为准；今天失败时继续回溯，避免单日故障让整个时间表变空。
         const showMap = new Map();
         const dates = buildScheduleDateKeys(requestTime);
@@ -2507,7 +2532,7 @@
         const addSchedule = ({ date, data }) => {
           for (const entry of data) {
             const show = entry?.show;
-            if (!show?.id || !isTVmazeDrama(show) || showMap.has(show.id)) continue;
+            if (!show?.id || !isTVmazeDrama(show) || !isLaterScheduleEpisode(entry, date, showMap.get(show.id))) continue;
             // 仅保留经过类型检查且页面会使用的来源字段，避免额外字段参与通用筛选和排序。
             const { id, name, type, status, genres, rating, network, image, url, summary } = show;
             showMap.set(show.id, {
@@ -2553,7 +2578,9 @@
       }
 
       if (!completeRemoteTab('tvmaze', requestVersion, controller, shows)) return;
-      const sourceLabel = _tvmazeCachePartial ? 'TVmaze 韩剧时间表（部分日期暂不可用，稍后重试）' : 'TVmaze 韩剧时间表';
+      const sourceLabel = _tvmazeCachePartial
+        ? 'TVmaze 韩剧时间表（部分日期暂不可用，稍后重试） · 韩国电视台'
+        : 'TVmaze 韩剧时间表 · 韩国电视台';
       updateSourceInfo(sourceLabel, new Date(_tvmazeCachedAt).toISOString());
 
       if (!shows.length) {

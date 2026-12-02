@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
 export const FRESH_DATA_MS = 8 * 60 * 60 * 1000;
+export const DEGRADED_RETRY_MS = 3 * 60 * 60 * 1000;
 const isCommitSha = value => typeof value === 'string' && /^[a-f0-9]{40}$/u.test(value);
 
 // readMainSha 返回 null 或抛错表示未能确认远端 main（网络失败等），此时按原逻辑抓取。
@@ -25,9 +26,12 @@ export async function decideScrapeMode({ eventName, showsText, now = Date.now(),
   }
   if (eventName === 'schedule') {
     const age = generatedAgeMs(showsText, now);
-    if (age !== null && age < FRESH_DATA_MS) {
-      notices.push(`已提交数据 ${(age / 3_600_000).toFixed(1)} 小时前生成（不足 8 小时），本次定时运行不抓取，只构建部署已提交数据。`);
-      return { scrape: false, reason: 'fresh', notices, logs };
+    const degraded = readSnapshot(showsText)?.sourceStatus === 'degraded';
+    const cooldown = degraded ? DEGRADED_RETRY_MS : FRESH_DATA_MS;
+    if (age !== null && age < cooldown) {
+      const label = degraded ? '上轮来源降级，距上次抓取不足 3 小时' : '不足 8 小时';
+      notices.push(`已提交数据 ${(age / 3_600_000).toFixed(1)} 小时前生成（${label}），本次定时运行不抓取，只构建部署已提交数据。`);
+      return { scrape: false, reason: degraded ? 'degraded-cooldown' : 'fresh', notices, logs };
     }
   }
   let mainSha = null;
@@ -44,9 +48,12 @@ export async function decideScrapeMode({ eventName, showsText, now = Date.now(),
 }
 
 // 返回已提交数据生成至今的毫秒数；文件缺失、JSON 无效、时间无效或在未来时返回 null（按原逻辑抓取）。
+function readSnapshot(showsText) {
+  try { return JSON.parse(showsText); } catch { return null; }
+}
+
 export function generatedAgeMs(showsText, now) {
-  let data;
-  try { data = JSON.parse(showsText); } catch { return null; }
+  const data = readSnapshot(showsText);
   const generated = typeof data?.generatedAt === 'string' ? Date.parse(data.generatedAt) : NaN;
   const age = now - generated;
   return Number.isFinite(age) && age >= 0 ? age : null;

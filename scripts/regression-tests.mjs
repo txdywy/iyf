@@ -23,10 +23,10 @@ const css = read('css/style.css');
 function fixedDate(year) {
   return class FixedDate extends Date {
     constructor(...args) {
-      super(...(args.length ? args : [`${year}-01-01T00:00:00Z`]));
+      super(...(args.length ? args : [`${year}-01-02T12:00:00Z`]));
     }
     static now() {
-      return new Date(`${year}-01-01T00:00:00Z`).getTime();
+      return new Date(`${year}-01-02T12:00:00Z`).getTime();
     }
   };
 }
@@ -1233,7 +1233,7 @@ test('Frontend behavior regressions: 2026-08-30', async () => {
   assert.equal(helpers.getCurrentShows().length, 0, 'a confirmed empty day may replace the old schedule');
   assert.match(elements.emptyMessage.textContent, /今日暂无韩国电视剧播出/, 'a successful empty day must keep the normal empty state');
   assert.equal(elements.emptyAction.hidden, true);
-  assert.match(elements.updateInfo.textContent, /^TVmaze 韩剧时间表:/);
+  assert.match(elements.updateInfo.textContent, /^TVmaze 韩剧时间表 · 韩国电视台:/);
   const firstRequestCount = calls.length;
   await helpers.switchTab('tvmaze');
   assert.equal(calls.length, firstRequestCount, 'confirmed empty schedules should still use the normal cache TTL');
