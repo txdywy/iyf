@@ -4145,3 +4145,17 @@ test('TMDB variety discovery rejects derivative compilations and does not count 
   assert.equal(accept({ ...base, description: '爆笑游戏真人秀' }), true);
   assert.equal(accept({ ...base, tmdbRating: 7.5 }), true);
 });
+
+test('re-indexing a known older drama does not make its lifetime plays look like today’s velocity', () => {
+  const now = Date.parse('2026-11-30T12:00:00Z');
+  const { helpers } = loadHelpers();
+  const old = { year: 2025, isSerial: true, playCount: 50000, publishTime: '2026-11-30T10:00:00Z',
+    firstSeenAt: '2026-11-29T12:00:00Z' };
+  const metrics = helpers.calculateYfspHotness(old, now);
+  assert.equal(metrics.releaseDateSource, 'year');
+  assert.ok(metrics.playsPerDay < 200);
+  assert.equal(helpers.kdramaAiringBonus(old, now), helpers.kdramaAiringBonus({ isSerial: true }, now));
+  const confirmed = { ...old, broadcast: { premiereDate: '2025-11-30' } };
+  assert.equal(helpers.calculateYfspHotness(confirmed, now).releaseDateSource, 'publishTime');
+  assert.equal(helpers.kdramaAiringBonus({ ...old, year: 2026, broadcast: { premiereDate: '2026-12-20' } }, now), 8);
+});

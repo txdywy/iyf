@@ -129,3 +129,16 @@ test('the CLI runner writes the step output and notices', async t => {
   assert.equal((await run({ EVENT_NAME: 'push' })).output, 'scrape=false\n');
   assert.equal((await run({ EVENT_NAME: 'workflow_dispatch' })).output, 'scrape=true\n');
 });
+
+test('a degraded recent scrape does not block the scheduled recovery attempt', async () => {
+  const snapshot = age => JSON.stringify({
+    sourceStatus: 'degraded', lastUpdated: ago(46 * HOUR), generatedAt: ago(age * HOUR),
+  });
+  const waiting = await decide({ showsText: snapshot(2.9) });
+  assert.equal(waiting.scrape, false);
+  assert.equal(waiting.reason, 'degraded-cooldown');
+  assert.equal(waiting.reads, 0);
+  assert.equal((await decide({ showsText: snapshot(3) })).scrape, true);
+  assert.equal((await decide({ showsText: snapshot(4.4) })).scrape, true);
+  assert.equal((await decide({ showsText: snapshot(4.4), readMainSha: async () => OTHER })).reason, 'main-advanced');
+});

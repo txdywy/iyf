@@ -10,7 +10,7 @@ import vm from 'node:vm';
 
 const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
 
-function createApp(fetchImpl = async () => { throw new Error('unexpected fetch'); }, cachedData = null, cacheTimestamp = Date.now(), storage = {}) {
+function createApp(fetchImpl = async () => { throw new Error('unexpected fetch'); }, cachedData = null, cacheTimestamp = Date.now(), storage = {}, dateImpl = Date) {
   const elements = new Map();
   const document = { activeElement: null };
   const view = {
@@ -131,7 +131,7 @@ function createApp(fetchImpl = async () => { throw new Error('unexpected fetch')
   const DATA_CACHE_KEY = 'iyf:shows-cache:v3';
   const otherStorage = storage instanceof Map ? storage : new Map(Object.entries(storage));
   const context = vm.createContext({
-    console, document, location, URL, URLSearchParams, AbortController, Date, fetch: fetchImpl,
+    console, document, location, URL, URLSearchParams, AbortController, Date: dateImpl, fetch: fetchImpl,
     setTimeout, clearTimeout, setInterval, clearInterval,
     window: view,
     history: {
@@ -161,7 +161,7 @@ function createApp(fetchImpl = async () => { throw new Error('unexpected fetch')
       init, loadData, switchTab, applyFilters, bindTabs, bindFilters, bindContentNavigation, bindLoadMore, loadMoreShows, getDataFreshness,
       toFiniteNumber, safeExternalUrl, escapeHtml, formatVarietyStatus, renderCard, isShowDataset, handleUrlStateChange,
       bindCardActions, bindQuickFilters, updateQuickFilters, getShowMark, setMark, getMarkKey,
-      renderDetail, openDetail, syncDetailFromUrl, bindDetail, getDetailShareUrl, toggleCardMark, findShowById,
+      renderDetail, openDetail, syncDetailFromUrl, bindDetail, getDetailShareUrl, toggleCardMark, findShowById, refreshExpiredSchedule,
       setAllData: value => { allData = value; migrateMarks(); updateHotTabVisibility(); },
       setTVmazeCache: shows => {
         _tvmazeCache = shows; _tvmazeCachedAt = Date.now(); _tvmazeCacheDate = getScheduleDateKey();
@@ -428,7 +428,7 @@ test('current-year filtering scans dataset years linearly rather than once per s
   rows.forEach((show, index) => Object.defineProperty(show, 'year', { get() { reads++; return index === rows.length - 1 ? year : year - 1; } }));
   helpers.setAllData(data);
   helpers.switchTab('year', { animate: false });
-  assert.equal(elements.showGrid.children.length, 0);
+  assert.equal(elements.showGrid.children.length, 24, 'dramas fall back independently when only variety has a current-year item');
   assert.ok(reads <= 6000, `year selection should be linear, got ${reads} reads for ${rows.length} shows`);
 });
 
@@ -1958,4 +1958,65 @@ test('the static quick-filter row matches the first scripted chips so the layout
   helpers.setAllData(snapshot(2));
   helpers.updateQuickFilters();
   assert.equal(staticChips, elements.quickFilters.innerHTML);
+});
+
+test('new-year tabs select each category independently even when playback freshness stayed in the old year', async () => {
+  const instant = Date.parse('2027-01-04T12:00:00Z');
+  class FixedDate extends Date {
+    constructor(...args) { super(...(args.length ? args : [instant])); }
+    static now() { return instant; }
+  }
+  const data = {
+    lastUpdated: '2026-12-30T12:00:00Z', generatedAt: '2027-01-04T08:00:00Z', sourceStatus: 'degraded',
+    koreanDramas: [{ id: 'old', title: '上年韩剧', year: 2026 }, { id: 'new', title: '今年韩剧', year: 2027 },
+      { id: 'future', title: '未来预告', year: 2028 }],
+    chineseVariety: [{ id: 'variety-2026', title: '上年综艺', year: 2026 }],
+  };
+  const { helpers, elements } = createApp(async () => ({ ok: true, json: async () => data }), null, instant, {}, FixedDate);
+  await helpers.loadData();
+  helpers.switchTab('year');
+  assert.equal(elements.yearTabLabel.textContent, '2027 新剧');
+  assert.match(elements.showGrid.innerHTML, /今年韩剧/u);
+  assert.doesNotMatch(elements.showGrid.innerHTML, /上年韩剧|未来预告/u);
+  helpers.switchTab('varietyYear');
+  assert.equal(elements.varietyYearTabLabel.textContent, '2026 新综艺');
+  assert.match(elements.showGrid.innerHTML, /上年综艺/u);
+});
+
+test('TVmaze keeps the latest of two episodes for a programme shown on the same day', async () => {
+  for (const reverse of [false, true]) {
+    const rows = [
+      { ...tvmazeRow(42, '双集排期'), number: 3, airtime: '20:00' },
+      { ...tvmazeRow(42, '双集排期'), number: 4, airtime: '21:00' },
+    ];
+    let calls = 0;
+    const { helpers, elements } = createApp(async () => ({
+      ok: true, json: async () => ++calls === 1 ? (reverse ? [...rows].reverse() : rows) : [],
+    }));
+    await helpers.switchTab('tvmaze');
+    assert.equal(elements.showGrid.children.length, 1);
+    assert.match(elements.showGrid.innerHTML, /S1E4/u);
+    assert.doesNotMatch(elements.showGrid.innerHTML, /S1E3/u);
+  }
+});
+
+test('an open TVmaze tab can refresh an expired calendar date on return', async () => {
+  let instant = Date.parse('2026-12-02T14:59:00Z');
+  class FixedDate extends Date {
+    constructor(...args) { super(...(args.length ? args : [instant])); }
+    static now() { return instant; }
+  }
+  const dates = [];
+  const { helpers } = createApp(async url => {
+    dates.push(new URL(url).searchParams.get('date'));
+    return { ok: true, json: async () => [] };
+  }, null, instant, {}, FixedDate);
+  await helpers.switchTab('tvmaze');
+  assert.equal(dates[0], '2026-12-02');
+  const calls = dates.length;
+  helpers.refreshExpiredSchedule();
+  assert.equal(dates.length, calls, 'still fresh before Korean midnight');
+  instant += 2 * 60_000;
+  helpers.refreshExpiredSchedule();
+  assert.equal(dates[calls], '2026-12-03');
 });

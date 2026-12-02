@@ -141,6 +141,8 @@ test('the real deployment build is repeatable and publishes only validated publi
       assert.equal(existsSync(join(output, path)), false, 'unversioned assets must not be published');
     }
     assert.doesNotMatch(read(join(output, 'index.html')) + read(join(output, '404.html')), /\?v=/u);
+    assert.match(read(join(output, 'index.html')), /rel="canonical" href="https:\/\/iyf\.hackx64\.eu\.org\/"/u);
+    assert.match(read(join(output, 'robots.txt')), /^Disallow: \/data\/\nAllow: \/data\/shows\.json\$/mu);
     const source = JSON.parse(read(join(sourceRoot, 'data/shows.json')));
     const published = JSON.parse(read(join(output, 'data/shows.json')));
     assert.equal(published.lastUpdated, source.lastUpdated);
