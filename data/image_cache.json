@@ -1619,7 +1619,7 @@
     "doubanMatchedTitle": "说唱巅峰对决2026",
     "doubanMatchedSeasonNumber": 0,
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-01T02:40:12.127Z"
+    "externalMetadataCheckedAt": "2026-12-03T15:09:29.761Z"
   },
   "d8cPi6no7w6": {
     "title": "孤单又灿烂的神：鬼怪十周年特辑",
@@ -2189,13 +2189,16 @@
     "tmdbSeriesId": 215072,
     "tmdbSeasonId": 481757,
     "tmdbSeasonNumber": 2,
-    "doubanUrl": "",
+    "doubanUrl": "https://movie.douban.com/subject/37181749/",
     "wikipediaUrl": "https://zh.wikipedia.org/wiki/%E6%9D%80%E4%BA%BA%E8%80%85%E7%9A%84%E8%B4%AD%E7%89%A9%E4%B8%AD%E5%BF%83",
     "imdbUrl": "https://www.imdb.com/title/tt26450613/",
     "wikidataId": "Q123999260",
     "externalMetadataState": "complete",
     "externalMetadataCheckedAt": "2026-11-08T04:47:08.470Z",
-    "cachedAt": "2026-11-08T04:47:08.472Z"
+    "cachedAt": "2026-11-08T04:47:08.472Z",
+    "doubanId": "37181749",
+    "doubanMatchedTitle": "杀人者的购物中心2",
+    "doubanMatchedSeasonNumber": 2
   },
   "E9C0MqObZn9": {
     "title": "一饭封神第2季",
@@ -2247,7 +2250,7 @@
     "doubanMatchedTitle": "只要有空 第五季",
     "doubanMatchedSeasonNumber": 5,
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-01T02:40:12.187Z"
+    "externalMetadataCheckedAt": "2026-12-03T15:09:29.785Z"
   },
   "SEDOoKbOa95": {
     "title": "地球超新鲜第2季",
@@ -2563,7 +2566,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-11-29T20:43:24.121Z"
+    "cachedAt": "2026-12-03T15:09:32.006Z"
   },
   "seed_var_2026_11": {
     "title": "五十公里桃花坞第6季",
@@ -2622,7 +2625,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-11-29T20:43:23.640Z"
+    "cachedAt": "2026-12-03T15:09:32.080Z"
   },
   "seed_var_2026_15": {
     "title": "快乐再出发第2季",
@@ -2657,7 +2660,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-11-29T20:43:25.195Z"
+    "cachedAt": "2026-12-03T15:09:33.330Z"
   },
   "seed_var_2026_18": {
     "title": "向往的生活第8季",
@@ -2754,7 +2757,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-11-29T20:43:25.565Z"
+    "cachedAt": "2026-12-03T15:09:33.970Z"
   },
   "seed_var_2026_24": {
     "title": "披荆斩棘的哥哥",
@@ -2880,7 +2883,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-11-29T20:43:26.209Z"
+    "cachedAt": "2026-12-03T15:09:34.149Z"
   },
   "seed_var_c02": {
     "title": "极限挑战第一季",
@@ -3429,7 +3432,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-11-29T20:43:23.058Z"
+    "cachedAt": "2026-12-03T15:09:31.407Z"
   },
   "RYE0AHtUFX5": {
     "title": "跨界喜剧王",
@@ -3472,7 +3475,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-11-29T20:43:22.497Z"
+    "cachedAt": "2026-12-03T15:09:30.648Z"
   },
   "w9BV2AZ6tr9": {
     "title": "我家那闺女",
@@ -3483,7 +3486,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-11-29T20:43:22.491Z"
+    "cachedAt": "2026-12-03T15:09:30.633Z"
   },
   "wkooR40Eji0": {
     "title": "鼠惑",
@@ -3573,48 +3576,6 @@
     "cachedAt": "2026-10-01T14:32:37.726Z",
     "externalMetadataState": "complete",
     "externalMetadataCheckedAt": "2026-11-24T10:07:17.248Z"
-  },
-  "HZ6uwDI7Hh9": {
-    "title": "生逢其时",
-    "year": 2026,
-    "mediaType": "电视剧",
-    "url": "https://image.tmdb.org/t/p/original/q2ulZwiuO9Gg0bVziimr8CXHdpk.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "生逢其时",
-    "matchedTitle": "生逢其时",
-    "tmdbId": 286686,
-    "tmdbUrl": "https://www.themoviedb.org/tv/286686",
-    "doubanUrl": "https://movie.douban.com/subject/37233336/",
-    "wikipediaUrl": "",
-    "imdbUrl": "https://www.imdb.com/title/tt36218252/",
-    "wikidataId": "",
-    "cachedAt": "2026-09-03T15:40:53.854Z",
-    "doubanId": "37233336",
-    "doubanMatchedTitle": "生逢其时",
-    "doubanMatchedSeasonNumber": 0,
-    "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-09-03T15:40:53.854Z"
-  },
-  "jyvbnjmUq6U": {
-    "title": "绅士们第2季",
-    "year": 2026,
-    "mediaType": "电视剧",
-    "url": "https://image.tmdb.org/t/p/original/3Cs3g8GBeMqR9p8rKeACqPLst9Q.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "season-direct:236235:2",
-    "matchedTitle": "绅士们第 2 季",
-    "tmdbId": 236235,
-    "tmdbUrl": "https://www.themoviedb.org/tv/236235/season/2",
-    "tmdbSeriesId": 236235,
-    "tmdbSeasonId": 406822,
-    "tmdbSeasonNumber": 2,
-    "doubanUrl": "",
-    "wikipediaUrl": "https://zh.wikipedia.org/wiki/%E7%B4%B3%E5%A3%AB%E8%BF%BD%E6%AE%BA%E4%BB%A4_(%E9%9B%BB%E8%A6%96%E5%8A%87)",
-    "imdbUrl": "https://www.imdb.com/title/tt13210838/",
-    "wikidataId": "Q115860329",
-    "cachedAt": "2026-09-04T02:37:33.859Z"
   },
   "lyE12GPB5ya": {
     "title": "花儿与少年第8季",
@@ -4818,7 +4779,7 @@
     "doubanMatchedTitle": "无可替代",
     "doubanMatchedSeasonNumber": 0,
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-11-30T08:44:51.255Z"
+    "externalMetadataCheckedAt": "2026-12-03T15:09:29.692Z"
   },
   "snN2HW0vAzU": {
     "title": "红果果金担担",
@@ -6897,7 +6858,7 @@
     "imdbUrl": "https://www.imdb.com/title/tt29011445/",
     "wikidataId": "Q130765418",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-11-30T08:44:51.251Z",
+    "externalMetadataCheckedAt": "2026-12-03T15:09:29.681Z",
     "cachedAt": "2026-10-29T01:16:03.514Z",
     "doubanId": "37253554",
     "doubanMatchedTitle": "旺达在哪里？ 第二季",
@@ -8075,13 +8036,16 @@
     "matchedTitle": "大叔再出招",
     "tmdbId": 297712,
     "tmdbUrl": "https://www.themoviedb.org/tv/297712",
-    "doubanUrl": "",
+    "doubanUrl": "https://movie.douban.com/subject/37435811/",
     "wikipediaUrl": "https://zh.wikipedia.org/wiki/%E5%A4%A7%E5%8F%94%E5%86%8D%E5%87%BA%E6%8B%9B",
     "imdbUrl": "https://www.imdb.com/title/tt41962163/",
     "wikidataId": "Q138315168",
     "externalMetadataState": "complete",
     "externalMetadataCheckedAt": "2026-11-08T04:47:09.371Z",
-    "cachedAt": "2026-11-08T04:47:09.374Z"
+    "cachedAt": "2026-11-08T04:47:09.374Z",
+    "doubanId": "37435811",
+    "doubanMatchedTitle": "大叔再出招",
+    "doubanMatchedSeasonNumber": 0
   },
   "0g5XPzNlDYL": {
     "title": "超能路人甲",
@@ -8339,13 +8303,16 @@
     "matchedTitle": "我们愉快的好日子",
     "tmdbId": 313735,
     "tmdbUrl": "https://www.themoviedb.org/tv/313735",
-    "doubanUrl": "",
+    "doubanUrl": "https://movie.douban.com/subject/38223436/",
     "wikipediaUrl": "https://zh.wikipedia.org/wiki/%E6%88%91%E5%80%91%E6%84%89%E5%BF%AB%E7%9A%84%E5%A5%BD%E6%97%A5%E5%AD%90",
     "imdbUrl": "https://www.imdb.com/title/tt40529758/",
     "wikidataId": "Q138027301",
     "externalMetadataState": "complete",
     "externalMetadataCheckedAt": "2026-11-08T04:47:10.516Z",
-    "cachedAt": "2026-11-08T04:47:10.519Z"
+    "cachedAt": "2026-11-08T04:47:10.519Z",
+    "doubanId": "38223436",
+    "doubanMatchedTitle": "我们愉快的好日子",
+    "doubanMatchedSeasonNumber": 0
   },
   "bF1VBfvPbh2": {
     "title": "申医生",
@@ -8376,7 +8343,11 @@
     "negativeLookupVersion": 2,
     "regional": "韩国",
     "notFound": true,
-    "cachedAt": "2026-12-02T11:00:30.122Z"
+    "cachedAt": "2026-12-03T15:09:30.655Z",
+    "doubanUrl": "https://movie.douban.com/subject/37194407/",
+    "doubanId": "37194407",
+    "doubanMatchedTitle": "在韩国成为房主的方法",
+    "doubanMatchedSeasonNumber": 0
   },
   "4Fef75t6pzN": {
     "title": "神与律师事务所",
@@ -8395,7 +8366,7 @@
     "imdbUrl": "https://www.imdb.com/title/tt39837101/",
     "wikidataId": "Q137008661",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-01T02:40:12.190Z",
+    "externalMetadataCheckedAt": "2026-12-03T15:09:29.790Z",
     "cachedAt": "2026-11-08T04:47:10.678Z"
   },
   "5k6LypC7hgD": {
@@ -8849,7 +8820,7 @@
     "imdbUrl": "https://www.imdb.com/title/tt34460456/",
     "wikidataId": "Q137916151",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-01T02:40:12.187Z",
+    "externalMetadataCheckedAt": "2026-12-03T15:09:29.785Z",
     "cachedAt": "2026-11-08T04:47:14.892Z"
   },
   "GcAlVVQRGUC": {
@@ -9916,7 +9887,7 @@
     "negativeLookupVersion": 2,
     "regional": "韩国",
     "notFound": true,
-    "cachedAt": "2026-11-29T20:43:23.025Z"
+    "cachedAt": "2026-12-03T15:09:31.303Z"
   },
   "tmdb_tv_326901": {
     "title": "崩溃爬山趣",
@@ -10221,7 +10192,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-11-29T20:43:23.584Z"
+    "cachedAt": "2026-12-03T15:09:33.512Z"
   },
   "Bd8c3zCGqNO": {
     "title": "王牌对王牌第9季",
@@ -10466,7 +10437,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-11-29T20:43:25.287Z"
+    "cachedAt": "2026-12-03T15:09:32.090Z"
   },
   "byqCZxdnyGZ": {
     "title": "文武",
@@ -10952,13 +10923,16 @@
     "matchedTitle": "时尚战争",
     "tmdbId": 340321,
     "tmdbUrl": "https://www.themoviedb.org/tv/340321",
-    "doubanUrl": "",
+    "doubanUrl": "https://movie.douban.com/subject/38382470/",
     "wikipediaUrl": "",
     "imdbUrl": "",
     "wikidataId": "",
     "externalMetadataState": "complete",
     "externalMetadataCheckedAt": "2026-11-18T20:43:30.181Z",
-    "cachedAt": "2026-11-18T20:43:30.184Z"
+    "cachedAt": "2026-11-18T20:43:30.184Z",
+    "doubanId": "38382470",
+    "doubanMatchedTitle": "时尚战争",
+    "doubanMatchedSeasonNumber": 0
   },
   "1ums5ybljSJ": {
     "title": "维也纳风云",
@@ -11381,7 +11355,7 @@
     "negativeLookupVersion": 2,
     "regional": "欧美",
     "notFound": true,
-    "cachedAt": "2026-11-25T21:51:11.325Z"
+    "cachedAt": "2026-12-03T15:09:35.019Z"
   },
   "tmdb_tv_310209": {
     "title": "朝九晚六",
@@ -11715,7 +11689,7 @@
     "imdbUrl": "https://www.imdb.com/title/tt36786185/",
     "wikidataId": "Q135470331",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-11-29T20:43:25.262Z",
+    "externalMetadataCheckedAt": "2026-12-03T15:09:29.676Z",
     "cachedAt": "2026-11-29T20:43:25.266Z"
   },
   "RWYowzhQU33": {
@@ -11811,5 +11785,69 @@
     "regional": "欧美",
     "notFound": true,
     "cachedAt": "2026-12-02T11:00:36.514Z"
+  },
+  "0ownxbNx5V0": {
+    "title": "好老板",
+    "year": 2026,
+    "mediaType": "电视剧",
+    "regional": "欧美",
+    "url": "https://image.tmdb.org/t/p/original/cDxGO5I5BJx7oGJY6LTz8valoBu.jpg",
+    "source": "tmdb",
+    "version": 16,
+    "query": "好老板",
+    "matchedTitle": "好老板",
+    "tmdbId": 341091,
+    "tmdbUrl": "https://www.themoviedb.org/tv/341091",
+    "doubanUrl": "",
+    "wikipediaUrl": "",
+    "imdbUrl": "https://www.imdb.com/title/tt38811120/",
+    "wikidataId": "",
+    "externalMetadataState": "complete",
+    "externalMetadataCheckedAt": "2026-12-03T15:09:33.515Z",
+    "cachedAt": "2026-12-03T15:09:33.517Z"
+  },
+  "UQm7gq5sxi0": {
+    "title": "此刻的生活",
+    "year": 2026,
+    "mediaType": "电视剧",
+    "regional": "大陆",
+    "url": "https://image.tmdb.org/t/p/original/fAbq9BIAipy7NrxX6nPJS0zGNbI.jpg",
+    "source": "tmdb",
+    "version": 16,
+    "query": "此刻的生活",
+    "matchedTitle": "此刻的生活",
+    "tmdbId": 304083,
+    "tmdbUrl": "https://www.themoviedb.org/tv/304083",
+    "doubanUrl": "",
+    "wikipediaUrl": "",
+    "imdbUrl": "https://www.imdb.com/title/tt38277657/",
+    "wikidataId": "",
+    "externalMetadataState": "complete",
+    "externalMetadataCheckedAt": "2026-12-03T15:09:33.675Z",
+    "cachedAt": "2026-12-03T15:09:33.678Z"
+  },
+  "3yesaMKeEJC": {
+    "title": "坏猴子第2季",
+    "year": 2026,
+    "mediaType": "电视剧",
+    "regional": "欧美",
+    "url": "https://image.tmdb.org/t/p/original/jtTHrS1u9XmwKXhnLKwSFv9gzpj.jpg",
+    "source": "tmdb",
+    "version": 16,
+    "query": "season-direct:130853:2",
+    "matchedTitle": "坏猴子第 2 季",
+    "matchedSeriesTitle": "坏猴子",
+    "tmdbId": 130853,
+    "tmdbUrl": "https://www.themoviedb.org/tv/130853/season/2",
+    "tmdbSeriesId": 130853,
+    "tmdbSeasonId": 537457,
+    "tmdbSeasonNumber": 2,
+    "doubanUrl": "",
+    "wikipediaUrl": "",
+    "imdbUrl": "https://www.imdb.com/title/tt15203646/",
+    "wikidataId": "Q110864087",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-03T15:09:34.853Z",
+    "cachedAt": "2026-12-03T15:09:34.856Z"
   }
 }
