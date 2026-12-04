@@ -71,32 +71,70 @@ function setInspection(entry, poster, now, failures = 0) {
   };
 }
 
+export function notePosterAuditDeferred(entry, now) {
+  setInspection(entry, knownDimensions(entry), now);
+  // Use the next daily scrape rather than the normal HD interval if a probe
+  // couldn't start solely because this run used its limit.
+  entry.posterInspection.nextAt = now + 11 * 60 * 60 * 1000;
+}
+
 export function notePosterAuditFailure(entry, now) {
   const previous = inspection(entry);
   const failures = Number.isSafeInteger(previous?.failures) ? Math.max(0, Math.min(8, previous.failures)) : 0;
   setInspection(entry, knownDimensions(entry), now, Math.min(8, failures + 1));
 }
 
-export function applyPosterGallery(entry, target, payload, { now, preferredLanguages } = {}) {
+function gallerySelection(entry, target, payload, preferredLanguages) {
   if (!target || !payload || !Number.isSafeInteger(payload.id) || payload.id <= 0 ||
-      (target.expectedId != null && payload.id !== target.expectedId) || !Array.isArray(payload.posters)) return false;
+      (target.expectedId != null && payload.id !== target.expectedId) || !Array.isArray(payload.posters)) return null;
   const currentPath = posterPath(entry.url);
-  if (!currentPath) return false;
+  if (!currentPath) return null;
   const measured = payload.posters.find(poster => poster?.file_path === currentPath &&
     Number.isSafeInteger(poster.width) && Number.isSafeInteger(poster.height) &&
     poster.width > 0 && poster.height > 0 && poster.width <= 32768 && poster.height <= 32768);
-  const current = measured || knownDimensions(entry);
-  const currentQuality = classifyTmdbPoster(current);
-  const selected = chooseTmdbPoster(payload.posters, { preferredLanguages });
-  // Keep a known HD or pinned poster on a weaker reply. HD replaces low/unknown;
-  // low can replace a known poor poster only for a substantial real improvement.
+  const selected = chooseTmdbPoster(payload.posters.filter(poster => poster?.file_path !== currentPath), { preferredLanguages });
+  return { measured, selected };
+}
+
+// An omitted or unmeasured file is not necessarily broken. Probe the actual
+// current URL only when this verified gallery has a measured portrait to use.
+export function getPosterRecoveryProbe(entry, target, payload, { preferredLanguages } = {}) {
+  const gallery = gallerySelection(entry, target, payload, preferredLanguages);
+  return gallery && !gallery.measured &&
+    (gallery.selected?.quality === 'hd' || gallery.selected?.quality === 'low') ? entry.url : '';
+}
+
+export function applyPosterGallery(entry, target, payload, { now, preferredLanguages, missingOriginalUrl } = {}) {
+  const gallery = gallerySelection(entry, target, payload, preferredLanguages);
+  if (!gallery) return false;
+  const { measured, selected } = gallery;
+  const currentQuality = classifyTmdbPoster(measured);
   const betterLow = selected?.quality === 'low' && measured &&
     (currentQuality === 'invalid' ||
       (currentQuality === 'low' && selected.poster.width >= measured.width * 1.2 &&
         selected.poster.height >= measured.height * 1.2));
-  const promote = !!selected && selected.poster.file_path !== currentPath &&
-    ((selected.quality === 'hd' && current && currentQuality !== 'hd') || betterLow);
+  const confirmedMissing = missingOriginalUrl && missingOriginalUrl === entry.url &&
+    (selected?.quality === 'hd' || selected?.quality === 'low');
+  // Historical dimensions remain valid metrics, not permission to replace a
+  // file omitted from the current gallery. Never downgrade a working HD image.
+  const promote = !!selected && (confirmedMissing ||
+    (selected.quality === 'hd' && measured && currentQuality !== 'hd') || betterLow);
   if (promote) entry.url = IMAGE_BASE + selected.poster.file_path;
-  setInspection(entry, promote ? selected.poster : current, now);
+  setInspection(entry, promote ? selected.poster : measured || knownDimensions(entry), now);
   return true;
+}
+
+export function summarizePublishedPosterCoverage(shows) {
+  const stats = { total: 0, tmdb: 0, hd: 0, low: 0, unknown: 0, fallback: 0 };
+  for (const show of shows) {
+    stats.total++;
+    if (!posterPath(show.coverImg)) {
+      stats.fallback++;
+      continue;
+    }
+    stats.tmdb++;
+    const quality = show.coverQuality;
+    stats[quality === 'hd' || quality === 'low' ? quality : 'unknown']++;
+  }
+  return stats;
 }

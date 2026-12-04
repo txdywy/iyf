@@ -6,6 +6,10 @@
   'use strict';
 
   const DATA_URL = 'data/shows.json';
+  const DETAILS_URL = 'data/details.json';
+  const DETAILS_CACHE_KEY = 'iyf:show-details:v1';
+  const DETAIL_FIELDS = ['description', 'descriptionSource', 'aiReason'];
+  const DETAIL_REVISION = /^[a-f0-9]{64}$/u;
   const DATA_CACHE_VERSION = 3;
   const DATA_CACHE_KEY = `iyf:shows-cache:v${DATA_CACHE_VERSION}`;
   const DATA_CACHE_MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000;
@@ -89,6 +93,10 @@
   let _marks = loadMarks();
   // 详情层当前展示的节目；地址里的 show= 参数与它保持一致，可直接分享。
   let _detailShow = null;
+  let _openDetailRevision = '';
+  let _detailRequestToken = 0;
+  let _cachedDetails = null;
+  const _detailsInFlight = new Map();
   // 海报 sizes 必须与网格断点一致：紧凑网格窄屏 3 列（间距 10px、左右各 10px）、平板 4 列（间距 12px、左右各 14px），
   // 宽屏 auto-fill minmax(170px, 1fr)，单列最宽约 216px。
   const POSTER_SIZES_COMPACT = '(max-width: 480px) calc((100vw - 40px) / 3), (max-width: 768px) calc((100vw - 64px) / 4), 216px';
@@ -1255,7 +1263,7 @@
   }
 
   // 详情层内容：完整简介、演员、进度、AI 推荐理由和全部资料链接，底部固定操作栏。
-  function renderDetail(show, dataYear = getCurrentDataYear(), referenceTime = getSnapshotTime()) {
+  function renderDetail(show, dataYear = getCurrentDataYear(), referenceTime = getSnapshotTime(), prose = show, pending = false) {
     const playUrl = getPlayableUrl(show);
     const badges = renderBadges(show, dataYear, playUrl);
     const recent = show.recentPlays;
@@ -1278,8 +1286,6 @@
       const url = safeExternalUrl(item.url);
       return url ? `<a class="card-link" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.label)}${externalLinkSuffix(show.title)}</a>` : '';
     }).join('');
-    const description = toText(show.description).trim();
-
     return `
       <button class="detail-close" type="button" data-detail-close aria-label="关闭详情"><span aria-hidden="true">✕</span></button>
       <div class="detail-body">
@@ -1292,8 +1298,7 @@
           ${actors ? `<p class="detail-actors"><span class="detail-label">主演</span>${escapeHtml(actors)}</p>` : ''}
         </div>
         <div class="detail-text">
-          ${description ? `<p class="detail-desc">${show.descriptionSource === 'ai' ? '<span class="detail-label">AI生成推荐语</span>' : ''}${escapeHtml(description)}</p>` : ''}
-          ${show.aiReason ? `<p class="card-ai-reason"><span aria-hidden="true">🤖</span> AI推荐: ${escapeHtml(show.aiReason)}</p>` : ''}
+          <div data-detail-prose>${pending ? '<p class="detail-desc" role="status">正在加载简介…</p>' : renderDetailProse(prose)}</div>
           ${sourceLinks}
           ${evidenceLinks ? `<div class="card-links"><span class="card-links-label">依据</span>${evidenceLinks}</div>` : ''}
         </div>
@@ -1304,6 +1309,14 @@
         <button class="detail-share" type="button" data-detail-share>分享</button>
       </div>
     `;
+  }
+
+  function renderDetailProse(prose) {
+    const description = toText(prose?.description).trim();
+    return (
+      (description ? `<p class="detail-desc">${prose.descriptionSource === 'ai' ? '<span class="detail-label">AI生成推荐语</span>' : ''}${escapeHtml(description)}</p>` : '') +
+      (prose?.aiReason ? `<p class="card-ai-reason"><span aria-hidden="true">🤖</span> AI推荐: ${escapeHtml(prose.aiReason)}</p>` : '')
+    );
   }
 
   // 新标记只保留一个：新近加入优先，其次才是按数据年份推断的“新剧/新综艺”。
@@ -1882,6 +1895,58 @@
     }
   }
 
+  function detailRevisionFor(show) {
+    return Number.isSafeInteger(show?.detailIndex) ? allData?.detailRevision || '' : '';
+  }
+
+  function detailsForRevision(revision) {
+    if (_cachedDetails?.detailRevision === revision) return _cachedDetails;
+    try {
+      const cached = JSON.parse(localStorage.getItem(DETAILS_CACHE_KEY));
+      if (isDetailDataset(cached, revision)) return (_cachedDetails = cached);
+    } catch {
+      // A disabled storage area must not block the online detail request.
+    }
+    return null;
+  }
+
+  function loadDetails(revision, index) {
+    const cached = detailsForRevision(revision);
+    if (cached && index < cached.details.length) return Promise.resolve(cached);
+    if (_detailsInFlight.has(revision)) return _detailsInFlight.get(revision);
+    const request = fetchJSONWithTimeout(DETAILS_URL, { cache: 'no-cache' }, DATA_REQUEST_TIMEOUT_MS)
+      .then(data => {
+        if (!isDetailDataset(data, revision) || index >= data.details.length) throw new Error('Details do not match the list');
+        // An old request finishing after the cold list changed must not replace its cache.
+        if (allData?.detailRevision === revision) {
+          _cachedDetails = data;
+          try { localStorage.setItem(DETAILS_CACHE_KEY, JSON.stringify(data)); } catch {}
+        }
+        return data;
+      }).finally(() => _detailsInFlight.delete(revision));
+    _detailsInFlight.set(revision, request);
+    return request;
+  }
+
+  async function hydrateDetail(show, revision, token) {
+    try {
+      const data = await loadDetails(revision, show.detailIndex);
+      if (token !== _detailRequestToken || detailRevisionFor(_detailShow) !== revision) return;
+      const dialog = getDetailDialog();
+      const pane = dialog?.querySelector?.('[data-detail-prose]');
+      const prose = data.details[show.detailIndex];
+      if (!prose) throw new Error('Incomplete details');
+      if (dialog?.open && pane) pane.innerHTML = renderDetailProse(prose);
+    } catch {
+      if (token !== _detailRequestToken || detailRevisionFor(_detailShow) !== revision) return;
+      const dialog = getDetailDialog();
+      const pane = dialog?.querySelector?.('[data-detail-prose]');
+      if (dialog?.open && pane) {
+        pane.innerHTML = '<p class="detail-desc" role="status">简介暂未加载。演员和播放入口仍可查看。</p><button class="detail-share" type="button" data-detail-retry>重试简介</button>';
+      }
+    }
+  }
+
   // 打开时留一条历史记录，手机上的返回手势关闭详情层而不是离开页面。
   function openDetail(show, { push = true } = {}) {
     const dialog = getDetailDialog();
@@ -1890,8 +1955,13 @@
     // 搜索防抖还没写进地址时先写入，否则关闭详情层回到的历史记录里没有搜索词。
     if (push) syncUrlState();
     _detailShow = show;
-    content.innerHTML = renderDetail(show);
+    const revision = detailRevisionFor(show);
+    _openDetailRevision = revision;
+    const token = ++_detailRequestToken;
+    const prose = revision ? detailsForRevision(revision)?.details[show.detailIndex] : show;
+    content.innerHTML = renderDetail(show, undefined, undefined, prose, Boolean(revision && !prose));
     if (!dialog.open) dialog.showModal();
+    if (revision && !prose) void hydrateDetail(show, revision, token);
     const body = content.querySelector?.('.detail-body');
     if (body) body.scrollTop = 0;
     if (push) {
@@ -1921,11 +1991,11 @@
     // 本地缓存可能落后于网络数据，只在数据加载结束后才撤。
     if (missing && settled) setDetailUrl('');
     if (show) {
-      if (dialog.open && _detailShow && JSON.stringify(_detailShow) === JSON.stringify(show)) {
+      if (dialog.open && _detailShow && _openDetailRevision === detailRevisionFor(show) && JSON.stringify(_detailShow) === JSON.stringify(show)) {
         _detailShow = show;
         return;
       }
-      if (_detailShow !== show || !dialog.open) {
+      if (_detailShow !== show || _openDetailRevision !== detailRevisionFor(show) || !dialog.open) {
         const body = dialog.querySelector?.('.detail-body');
         const sameShow = _detailShow && getDetailId(_detailShow) === getDetailId(show);
         const scroll = sameShow ? body?.scrollTop : undefined;
@@ -1985,6 +2055,15 @@
       // 点击面板以外的遮罩关闭。
       if (target === dialog || target?.closest?.('[data-detail-close]')) {
         dialog.close();
+        return;
+      }
+      if (target?.closest?.('[data-detail-retry]') && _detailShow && _openDetailRevision) {
+        const pane = dialog.querySelector('[data-detail-prose]');
+        if (pane) {
+          dialog.querySelector('[data-detail-close]')?.focus({ preventScroll: true });
+          pane.innerHTML = '<p class="detail-desc" role="status">正在加载简介…</p>';
+        }
+        void hydrateDetail(_detailShow, _openDetailRevision, ++_detailRequestToken);
         return;
       }
       const markButton = target?.closest?.('.card-mark');
@@ -2194,6 +2273,14 @@
     return Math.round(Math.max(0, Math.min(100, score / maximum * 100)));
   }
 
+  function isDetailDataset(value, revision) {
+    return typeof revision === 'string' && DETAIL_REVISION.test(revision) &&
+      value?.detailRevision === revision && Array.isArray(value.details) && value.details.length <= 2024 &&
+      value.details.every(row => row && typeof row === 'object' && !Array.isArray(row) &&
+        Object.keys(row).length > 0 && Object.keys(row).every(field =>
+          DETAIL_FIELDS.includes(field) && (row[field] == null || typeof row[field] === 'string')));
+  }
+
   function isShowDataset(value) {
     const isRecord = item => item !== null && typeof item === 'object' && !Array.isArray(item);
     const optionalNumber = item => item == null || (typeof item === 'number' && Number.isFinite(item));
@@ -2208,7 +2295,8 @@
     if (!isRecord(value) || typeof value.lastUpdated !== 'string' || !Number.isFinite(Date.parse(value.lastUpdated)) ||
       !Array.isArray(value.koreanDramas) || !Array.isArray(value.chineseVariety) ||
       value.koreanDramas.length > 1000 || value.chineseVariety.length > 1000 ||
-      ![value.generatedAt, value.sourceStatus].every(optionalText)) return false;
+      ![value.generatedAt, value.sourceStatus].every(optionalText) ||
+      (value.detailRevision != null && (typeof value.detailRevision !== 'string' || !DETAIL_REVISION.test(value.detailRevision)))) return false;
     if (value.stats != null && (!isRecord(value.stats) ||
       ![value.stats.koreanDramas, value.stats.chineseVariety].every(optionalNumber))) return false;
     const hot = value.koreanHot;
@@ -2225,6 +2313,8 @@
     // 网络和本地缓存共用渲染契约；可选字段允许缺省/null，结构值不能进入隐式数值或字符串转换。
     return [...value.koreanDramas, ...value.chineseVariety, ...(hot?.shows || [])].every(show =>
       isRecord(show) && typeof show.id === 'string' && !!show.id.trim() &&
+      (show.detailIndex == null || (Boolean(value.detailRevision) && Number.isSafeInteger(show.detailIndex) && show.detailIndex >= 0 && show.detailIndex < 2024)) &&
+      (!value.detailRevision || DETAIL_FIELDS.every(field => !Object.prototype.hasOwnProperty.call(show, field))) &&
       typeof show.title === 'string' && !!show.title.trim() && show.title.length <= 200 &&
       (show.coverQuality == null || ['hd', 'low', 'unknown', 'fallback'].includes(show.coverQuality)) &&
       numericFields.every(field => optionalNumber(show[field])) &&
@@ -2666,5 +2756,5 @@
     });
   }
 
-  if (typeof module !== 'undefined' && module.exports) module.exports = { isShowDataset };
+  if (typeof module !== 'undefined' && module.exports) module.exports = { isShowDataset, isDetailDataset };
 })();

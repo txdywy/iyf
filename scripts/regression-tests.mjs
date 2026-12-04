@@ -794,6 +794,8 @@ test('Frontend behavior regressions: shows.json', async () => {
     const output = join(buildDir, 'shows.json');
     execFileSync(process.execPath, [join(root, 'scripts/build-public-data.mjs'), '--output', output]);
     const published = JSON.parse(readFileSync(output, 'utf8'));
+    const details = JSON.parse(readFileSync(join(buildDir, 'details.json'), 'utf8'));
+    assert.equal(details.detailRevision, published.detailRevision);
     const source = JSON.parse(read('data/shows.json'));
     const evidence = loadKoreanDramaEvidence();
     const projectedDramas = source.koreanDramas.map(show => applyVerifiedKoreanDrama(show, evidence, source.koreanSignals));
@@ -802,13 +804,20 @@ test('Frontend behavior regressions: shows.json', async () => {
       const expectedShows = category === 'koreanDramas' ? projectedDramas : source[category];
       assert.equal(published[category].length, source[category].length);
       for (const [i, show] of expectedShows.entries()) {
-        for (const field of ['firstSeenAt', 'scrapedAt', 'updateMsg', 'descriptionSource']) {
+        for (const field of ['firstSeenAt', 'scrapedAt', 'updateMsg']) {
           assert.deepEqual(published[category][i][field], show[field], `public projection must retain ${field} for ${show.title}`);
+        }
+        const row = published[category][i];
+        for (const field of ['description', 'descriptionSource', 'aiReason']) {
+          assert.equal(row[field], undefined, `cold list must not contain ${field}`);
+          if (typeof show[field] === 'string' && show[field]) {
+            assert.equal(details.details[row.detailIndex]?.[field], show[field], `sidecar must preserve ${field} for ${show.title}`);
+          }
         }
         assert.equal(published[category][i].aiScoreInputHash, undefined, 'internal scoring metadata must not leak into the public payload');
       }
     }
-    assert.deepEqual(Object.keys(published).sort(), ['chineseVariety', 'generatedAt', 'koreanDramas', ...(hot ? ['koreanHot'] : []), 'lastUpdated', 'sourceStatus', 'stats'],
+    assert.deepEqual(Object.keys(published).sort(), ['chineseVariety', 'detailRevision', 'generatedAt', 'koreanDramas', ...(hot ? ['koreanHot'] : []), 'lastUpdated', 'sourceStatus', 'stats'],
       'private run state such as the preferred AI model must not leak into the public payload');
     const helpers = loadAppHelpers();
     assert.ok(helpers.isShowDataset(published), 'the deployed artifact must satisfy the frontend contract');

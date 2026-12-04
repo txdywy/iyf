@@ -118,10 +118,10 @@ function preventsFraming(value) {
 export async function deployCloudflare({
   hookUrl, outputRoot = 'site', fetchImpl = fetch, artifactSha, readMainSha = () => readOriginMainSha(),
   delay = ms => new Promise(resolveDelay => setTimeout(resolveDelay, ms)),
-  now = Date.now, timeoutMs = 600_000, pollIntervalMs = 10_000, log = console.log,
+  now = Date.now, timeoutMs = 600_000, pollIntervalMs = 10_000, log = console.log, probeOnly = false,
 } = {}) {
   if (artifactSha !== undefined && !isCommitSha(artifactSha)) throw new Error('ARTIFACT_SHA must be a full commit SHA');
-  const hook = validateHook(hookUrl);
+  const hook = probeOnly ? null : validateHook(hookUrl);
   const read = file => readFileSync(resolve(outputRoot, file));
   const index = read('index.html').toString('utf8');
   const assetUrls = new Map([...index.matchAll(/(?:href|src)="((css\/style|js\/app)\.([a-f0-9]{12})\.(css|js))"/g)]
@@ -138,6 +138,7 @@ export async function deployCloudflare({
     ['css/style.css', ['text/css']],
     ['js/app.js', ['text/javascript', 'application/javascript']],
     ['data/shows.json', ['application/json']],
+    ['data/details.json', ['application/json']],
     ['robots.txt', ['text/plain']],
     ['404.html', ['text/html']],
   ].map(([file, contentTypes]) => ({
@@ -162,13 +163,15 @@ export async function deployCloudflare({
   const supersedingBeforeTrigger = await readSupersedingMainSha();
   if (supersedingBeforeTrigger) return reportSuperseded(supersedingBeforeTrigger, 'before the build was requested');
 
-  let trigger;
-  try { trigger = await fetchImpl(hook, { method: 'POST', signal: AbortSignal.timeout(25_000) }); }
-  catch { throw new Error('Cloudflare deployment trigger could not be reached'); }
-  if (!trigger.ok) throw new Error(`Cloudflare deployment trigger returned HTTP ${trigger.status}`);
-  const result = await trigger.json().catch(() => null);
-  if (result?.success === false) throw new Error('Cloudflare rejected the deployment trigger');
-  log('Cloudflare build requested; waiting for the published files to match the validated artifact.');
+  if (!probeOnly) {
+    let trigger;
+    try { trigger = await fetchImpl(hook, { method: 'POST', signal: AbortSignal.timeout(25_000) }); }
+    catch { throw new Error('Cloudflare deployment trigger could not be reached'); }
+    if (!trigger.ok) throw new Error(`Cloudflare deployment trigger returned HTTP ${trigger.status}`);
+    const result = await trigger.json().catch(() => null);
+    if (result?.success === false) throw new Error('Cloudflare rejected the deployment trigger');
+    log('Cloudflare build requested; waiting for the published files to match the validated artifact.');
+  }
 
   const deadline = now() + timeoutMs;
   let lastFailures = ['verification deadline expired before a complete polling round'];
@@ -203,7 +206,7 @@ export async function deployCloudflare({
           if (response.headers.get('x-frame-options') !== 'DENY') failedHeaders.push('x-frame-options');
           if (!preventsFraming(response.headers.get('content-security-policy'))) failedHeaders.push('content-security-policy');
         }
-        if (['index.html', 'data/shows.json'].includes(item.file)
+        if (['index.html', 'data/shows.json', 'data/details.json'].includes(item.file)
           && !cacheDirectives?.some(directive => directive.name === 'no-cache' && directive.argument === null)) failedHeaders.push('cache-control');
         if (['css/style.css', 'js/app.js'].includes(item.file)) {
           const bare = name => cacheDirectives?.some(directive => directive.name === name && directive.argument === null);
@@ -247,7 +250,7 @@ export async function deployCloudflare({
     if (!lastFailures.length) {
       // 触发后第一轮就完全一致，说明线上原本就是这些字节（例如跳过抓取的运行），新构建不可能这么快完成。
       // 这只证明线上内容正确，不能证明本次 Hook 触发的构建成功；以 notice 标明，避免误读为构建已验收。
-      if (round === 1) log('::notice::线上内容已与产物一致；本次 Cloudflare 构建是否成功无法从内容判断。');
+      if (round === 1 && !probeOnly) log('::notice::线上内容已与产物一致；本次 Cloudflare 构建是否成功无法从内容判断。');
       log(`Cloudflare production matches the validated artifact (lastUpdated: ${lastUpdated}).`);
       return { lastUpdated, files: expected.length, origin: pagesOrigin, verifiedOrigins: [...productionOrigins] };
     }
@@ -257,10 +260,11 @@ export async function deployCloudflare({
       log(`Cloudflare verification pending: ${summary}`);
       previousFailureSummary = summary;
     }
+    if (probeOnly) break;
     await delay(Math.min(pollIntervalMs, Math.max(0, deadline - now())));
   }
   // 只在确认 main 已推进且最后一轮只有内容差异时，返回已被取代的结果。产物匹配才算验收通过。
-  if (onlyDigestMismatches) {
+  if (onlyDigestMismatches && !probeOnly) {
     const supersedingAfterTrigger = await readSupersedingMainSha().catch(() => null);
     if (supersedingAfterTrigger) return reportSuperseded(supersedingAfterTrigger, 'during verification');
   }

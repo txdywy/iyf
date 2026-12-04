@@ -10,7 +10,7 @@ const BASE = 'https://txdywy.github.io/iyf/';
 const LAST_UPDATED = '2026-10-30T07:44:07.255Z';
 const digest = body => createHash('sha256').update(body).digest('hex').slice(0, 12);
 const contentTypes = { 'index.html': 'text/html', 'css/style.css': 'text/css',
-  'js/app.js': 'application/javascript', 'data/shows.json': 'application/json',
+  'js/app.js': 'application/javascript', 'data/shows.json': 'application/json', 'data/details.json': 'application/json',
   'robots.txt': 'text/plain', '404.html': 'text/html', missing: 'text/html' };
 
 function createHarness(t, { publicReply, timeoutMs = 25, pollIntervalMs = 10 } = {}) {
@@ -20,6 +20,7 @@ function createHarness(t, { publicReply, timeoutMs = 25, pollIntervalMs = 10 } =
     ['css/style.css', '.fixture { color: #123456; }\n'],
     ['js/app.js', 'console.log("备用站测试");\n'],
     ['data/shows.json', JSON.stringify({ lastUpdated: LAST_UPDATED, koreanDramas: [], chineseVariety: [] }) + '\n'],
+    ['data/details.json', '{"details":[]}\n'],
     ['robots.txt', 'User-agent: *\nAllow: /\n'],
   ]);
   const css = `css/style.${digest(files.get('css/style.css'))}.css`;
@@ -33,7 +34,7 @@ function createHarness(t, { publicReply, timeoutMs = 25, pollIntervalMs = 10 } =
   }
   const routes = new Map([
     ['/iyf/index.html', 'index.html'], [`/iyf/${css}`, 'css/style.css'], [`/iyf/${js}`, 'js/app.js'],
-    ['/iyf/data/shows.json', 'data/shows.json'], ['/iyf/robots.txt', 'robots.txt'],
+    ['/iyf/data/shows.json', 'data/shows.json'], ['/iyf/data/details.json', 'data/details.json'], ['/iyf/robots.txt', 'robots.txt'],
     ['/iyf/404.html', '404.html'], ['/iyf/__deployment_404_check__/nested', 'missing'],
   ]);
   let elapsed = 0;
@@ -58,15 +59,15 @@ function createHarness(t, { publicReply, timeoutMs = 25, pollIntervalMs = 10 } =
     if (override.advance) elapsed += override.advance;
     return new Response(override.body ?? reply.body, { status: override.status ?? reply.status, headers: override.headers ?? reply.headers });
   };
-  const run = () => verifyGitHubPages({ outputRoot, fetchImpl, now: () => elapsed,
-    delay: async ms => { waits.push(ms); elapsed += ms; }, timeoutMs, pollIntervalMs, log() {} });
+  const run = (options = {}) => verifyGitHubPages({ outputRoot, fetchImpl, now: () => elapsed,
+    delay: async ms => { waits.push(ms); elapsed += ms; }, timeoutMs, pollIntervalMs, log() {}, ...options });
   return { run, calls, waits, files, outputRoot, routes };
 }
 
 test('GitHub Pages backup verifies independent homepage, assets, data and 404 routes', async t => {
   const h = createHarness(t);
   assert.deepEqual(await h.run(), { lastUpdated: LAST_UPDATED, files: h.routes.size, url: `${BASE}index.html` });
-  assert.equal(h.routes.size, 7, 'the reported file count must match every checked public route');
+  assert.equal(h.routes.size, 8, 'the reported file count must match every checked public route');
   assert.deepEqual(h.calls.sort(), [...h.routes.keys()].map(path => `https://txdywy.github.io${path}`).sort());
   assert.deepEqual(h.waits, []);
 });
@@ -147,4 +148,10 @@ test('GitHub Pages backup rejects invalid versioned asset references before maki
   writeFileSync(join(h.outputRoot, 'index.html'), '<link href="css/style.css"><script src="js/app.js"></script>');
   await assert.rejects(h.run(), /versioned CSS\/JS/u);
   assert.deepEqual(h.calls, []);
+});
+
+test('read-only snapshot probe does not wait on a missing detail dataset', async t => {
+  const h = createHarness(t, { publicReply: ({ file }) => file === 'data/details.json' ? { status: 404 } : {} });
+  await assert.rejects(h.run({ probeOnly: true }), /data\/details\.json: HTTP 404/);
+  assert.deepEqual(h.waits, []);
 });

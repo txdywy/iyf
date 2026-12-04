@@ -16,7 +16,7 @@ python3 -m http.server 8765 --directory site --bind 127.0.0.1
 
 打开 `http://127.0.0.1:8765/`。必须使用 HTTP，直接打开 `index.html` 无法请求推荐 JSON。
 
-构建命令先校验数据，再生成 `site/`。输出仅含首页、404 页面、CSS、JS、公开推荐数据、Cloudflare 响应头和 robots 文件；不会把抓取缓存、历史记录或脚本放进站点产物。此仓库公开，因此已提交到 Git 的原始数据和内部运行元数据仍然可见，不能存放凭据或其它敏感内容。首页在各镜像都指向正式域名作为规范地址；robots.txt 允许爬虫获取前端渲染所需的公开推荐 JSON。三个构建入口共用输出保护，禁止覆盖源码、原始数据和 `.env` 配置（含 `.env.*`）；符号链接、硬链接和父目录别名也不能绕过保护。复用完整站点输出目录时，发现未知文件会中止构建。
+构建命令先校验数据，再生成 `site/`。输出仅含首页、404 页面、CSS、JS、按需拆分的推荐列表与节目详情、Cloudflare 响应头和 robots 文件；不会把抓取缓存、历史记录或脚本放进站点产物。此仓库公开，因此已提交到 Git 的原始数据和内部运行元数据仍然可见，不能存放凭据或其它敏感内容。首页在各镜像都指向正式域名作为规范地址；robots.txt 允许爬虫获取前端渲染所需的公开推荐 JSON。三个构建入口共用输出保护，禁止覆盖源码、原始数据和 `.env` 配置（含 `.env.*`）；符号链接、硬链接和父目录别名也不能绕过保护。复用完整站点输出目录时，发现未知文件会中止构建。
 
 ## 数据更新
 
@@ -82,19 +82,19 @@ Cloudflare 项目地址：[iyf-5l7.pages.dev](https://iyf-5l7.pages.dev/)。
 
 Cloudflare 保留 Git 来源以从 `main` 构建，关闭自动生产与预览构建，避免与 Actions 重复发布。在 Pages 项目中创建指向 `main` 的部署钩子，将其完整 URL 保存为当前仓库的 Actions Secret `CLOUDFLARE_DEPLOY_HOOK`；当前项目已配置。钩子 URL 属于凭据，不应写进仓库或日志。
 
-Cloudflare 发布任务下载本次工作流的已校验产物，在调用钩子前确认 `main` 仍指向产物对应的提交。触发部署后最多轮询 10 分钟，先核对两个域名的首页，再验收正式域名与 Pages 域名的首页、CSS、JS、公开数据、robots 和真实 404 的内容摘要、文件类型（Content-Type）、缓存和安全响应头。若超时时只剩内容摘要差异，且重新查询确认 `main` 已前进，本次产物标记为已被取代，由新提交的运行验收新产物。钩子、连接、HTTP 状态或响应头异常仍会报错，日志只包含受控诊断。
+Cloudflare 发布任务下载本次工作流的已校验产物，在调用钩子前确认 `main` 仍指向产物对应的提交。触发部署后最多轮询 10 分钟，先核对两个域名的首页，再验收正式域名与 Pages 域名的首页、CSS、JS、公开列表及详情、robots 和真实 404 的内容摘要、文件类型（Content-Type）、缓存和安全响应头。若超时时只剩内容摘要差异，且重新查询确认 `main` 已前进，本次产物标记为已被取代，由新提交的运行验收新产物。钩子、连接、HTTP 状态或响应头异常仍会报错，日志只包含受控诊断。
 
 GitHub Pages 独立发布，继续作为备用。代码提交、定时抓取和手动运行均经过这条链路。数据机器人提交不会触发新运行，人工的纯数据提交只构建部署。
 
 抓取前只检查 `TMDB_TOKEN`、`OPENROUTER_API_KEY` 和 `CLOUDFLARE_DEPLOY_HOOK` 是否配置，缺失时告警而不输出取值。持有写令牌的提交步骤对 `fetch` 最多重试 3 次，并禁用仓库钩子。两个发布任务结束后，抓取运行另有数据健康检查任务（`scripts/check-health.mjs`），读取本次发布的提交并在运行摘要中列出来源状态、来源类型、页数、条目数、AI 状态和快照时长。来源非健康且 `lastUpdated` 超过 48 小时，或 AI 因鉴权、余额问题停止时，该任务报错使运行标红；搜索兜底和 AI 配额、预算提前停止只告警。它在发布之后运行，不会阻断或撤回发布。
 
-GitHub Pages 发布后同样核对备用地址的首页、CSS、JS、公开数据、robots 和 404 文件内容及文件类型，并拒绝跳转到正式域名；另检查深层不存在的路径返回本站 404 页面。检查最多等待 5 分钟，失败时任务明确报错。
+GitHub Pages 发布后同样核对备用地址的首页、CSS、JS、公开列表及详情、robots 和 404 文件内容及文件类型，并拒绝跳转到正式域名；另检查深层不存在的路径返回本站 404 页面。检查最多等待 5 分钟，失败时任务明确报错。
 
 缓存验收解析实际指令，正确处理大小写、引号和转义；HTML/JSON 必须包含无参数的 `no-cache`。安全策略按浏览器的重复指令和多策略规则核验，避免把字符串片段误认为有效保护。
 
 自定义域名已启用 Cloudflare 访问性能统计，Cloudflare 可能对浏览器的 HTML 响应自动注入带完整性校验的统计脚本；构建产物本身不包含该脚本。HTTP 头和 HTML 的安全策略仅允许这一脚本的固定路径及版本子路径，同源上报沿用现有 `connect-src`。部署验收校验的是其请求实际取得的内容，不代表浏览器收到的 HTML 一定未被 Cloudflare 转换。
 
-正式域名 `iyf.hackx64.eu.org` 的 CNAME 指向 `iyf-5l7.pages.dev`。HTML 和 JSON 使用重新验证缓存，CSS/JS 实际文件名包含内容摘要，并使用一年有效期的 `immutable` 缓存；新代码通过新摘要地址更新（参见 [Pages 缓存建议](https://developers.cloudflare.com/pages/configuration/serving-pages/#caching-and-performance)）。Cloudflare 通过 `_headers` 额外设置安全响应头。详情见 [Cloudflare Pages 部署钩子文档](https://developers.cloudflare.com/pages/configuration/deploy-hooks/)。
+正式域名 `iyf.hackx64.eu.org` 的 CNAME 指向 `iyf-5l7.pages.dev`。列表与详情使用同一快照修订号；首页只加载列表，打开详情后按需读取简介和 AI 推荐理由，不把不同快照的数据混用。HTML 和 JSON 使用重新验证缓存，CSS/JS 实际文件名包含内容摘要，并使用一年有效期的 `immutable` 缓存；新代码通过新摘要地址更新（参见 [Pages 缓存建议](https://developers.cloudflare.com/pages/configuration/serving-pages/#caching-and-performance)）。Cloudflare 通过 `_headers` 额外设置安全响应头。详情见 [Cloudflare Pages 部署钩子文档](https://developers.cloudflare.com/pages/configuration/deploy-hooks/)。
 
 交付策略改变而资源内容未变时，旧摘要地址可能仍命中带旧响应头的缓存。此时同步更新对应资源的交付版本注释，让完整文件字节生成新摘要地址；文件名仍须与内容哈希一致，并通过两个域名的实际响应验收。
 
@@ -102,5 +102,5 @@ GitHub Pages 发布后同样核对备用地址的首页、CSS、JS、公开数�
 
 - **保留现有发布方式。** Cloudflare Pages 通过已配置的 `CLOUDFLARE_DEPLOY_HOOK` 从 `main` 重新构建。Actions 的 `cloudflare-pages` 产物用于线上比对。以近期成功运行的触发和验收步骤判断 Hook 是否可用。更换发布方式、Secret、生产分支或域名属于发布迁移，需先确认平台配置、凭据权限和回退步骤。
 - **让产物与提交对应。** `ARTIFACT_SHA` 来自构建前的最终提交，定时抓取可能在工作流启动后提交新数据。保留共用的 `pages` 并发组，避免发布流程重叠。触发前发现 `main` 已前进则跳过旧产物。触发后只有超时时仅剩内容摘要差异且 `main` 已前进，才将旧产物记为被取代。Hook、网络、HTTP、文件类型、缓存或安全响应头异常仍须报错。
-- **区分发布与抓取。** 推送到 `main` 时用已提交数据构建。已提交 `generatedAt` 不足 8 小时的定时运行同样只构建部署；上轮来源降级时采用 3 小时重试间隔。抓取前用无凭据远端读取 `origin/main`，已前进时同样不抓取；读取失败按原逻辑抓取（`scripts/decide-scrape-mode.mjs`）。只有实际抓取的定时或手动运行才要求本轮 `generatedAt` 更新。`lastUpdated` 记录最近一次健康快照。首页来源判为健康时，韩剧和综艺须在本轮首页抓取结果中各有至少 3 条。来源降级时保留原快照时间并发出告警。发布后的健康检查对每次非推送运行检查 `lastUpdated` 是否超过 48 小时；AI 停止原因与覆盖率只在本轮实际抓取并发布时评估，跳过抓取的运行不重复报告。
+- **区分发布与抓取。** 推送到 `main` 时用已提交数据构建。已提交 `generatedAt` 不足 8 小时的定时运行只构建并核对双站；两处部署均与当前产物一致才跳过重发，否则继续走正常发布流程；上轮来源降级时采用 3 小时重试间隔。抓取前用无凭据远端读取 `origin/main`，已前进时同样不抓取；读取失败按原逻辑抓取（`scripts/decide-scrape-mode.mjs`）。只有实际抓取的定时或手动运行才要求本轮 `generatedAt` 更新。`lastUpdated` 记录最近一次健康快照。首页来源判为健康时，韩剧和综艺须在本轮首页抓取结果中各有至少 3 条。来源降级时保留原快照时间并发出告警。发布后的健康检查对每次非推送运行检查 `lastUpdated` 是否超过 48 小时；AI 停止原因与覆盖率只在本轮实际抓取并发布时评估，跳过抓取的运行不重复报告。
 - **按线上证据验收。** 修改发布链路后，用 Node.js 22 运行 `node --test` 和 `node scripts/build-site.mjs`，再核对生产工作流中 Cloudflare 双域名与 GitHub Pages 备用站都记录了产物匹配。被取代的运行没有验收该产物。触发后首轮即匹配时会提示“本次 Cloudflare 构建是否成功无法从内容判断”，这类运行只证明线上内容正确，不能作为 Hook 构建可用的证据。已验收的参考提交为 `1b58bbe`。[发布记录 #533](https://github.com/txdywy/iyf/actions/runs/42363599726)

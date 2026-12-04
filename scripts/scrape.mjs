@@ -9,7 +9,7 @@
  *   - 与内置精选推荐库合并 (53 部韩剧 + 37 部综艺, 覆盖经典和近年新剧)
  *
  * 数据富化:
- *   - TMDB 高清封面 (original) + Wikidata 豆瓣/Wikipedia/IMDb 链接
+ *   - TMDB 原图（按原生尺寸区分清晰度） + Wikidata 豆瓣/Wikipedia/IMDb 链接
  *   - 爱壹帆具体页验证与搜索补全
  *   - 豆瓣条目搜索补全
  *   - image_cache.json 缓存 TMDB 结果, 避免重复请求
@@ -34,7 +34,7 @@ import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { YFSP_SITE_DOMAINS, yfspDomainOfHost, yfspPlayKey } from './korean-drama-sources.mjs';
 import { chooseTmdbPoster, isTmdbPosterPath } from './tmdb-poster-quality.mjs';
-import { applyPosterGallery, getPosterAuditTarget, isPosterAuditDue, notePosterAuditFailure, posterAuditDueAt, posterCoverQuality, sortPosterAuditGroups } from './tmdb-poster-maintenance.mjs';
+import { applyPosterGallery, getPosterAuditTarget, getPosterRecoveryProbe, isPosterAuditDue, notePosterAuditDeferred, notePosterAuditFailure, posterAuditDueAt, posterCoverQuality, sortPosterAuditGroups, summarizePublishedPosterCoverage } from './tmdb-poster-maintenance.mjs';
 import { applyVerifiedKoreanDrama, koreanDiscoveryQueue, koreanPlayIdentity, loadKoreanDramaEvidence, refreshKoreanDramaSignals, updateKoreanPlayObservations } from './korean-drama-sources.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -2118,6 +2118,13 @@ const AI_BATCH_SIZE = 10;
 const AI_DISCOVERY_BATCH_SIZE = 5;
 const AI_SCORE_CACHE_VERSION = 4;
 const AI_TOTAL_BUDGET_MS = 8 * 60 * 1000;
+const AI_MAX_REQUESTS = 16;
+// Admission runs first, but cannot spend the catalog's scoring budget.
+const AI_ADMISSION_BUDGET_MS = 90 * 1000;
+const AI_ADMISSION_MAX_REQUESTS = 2;
+let _aiAdmissionDeadline = 0;
+let _aiAdmissionRequests = 0;
+let _aiRateLimitUntil = 0;
 // 推理型免费模型会把思考过程计入输出上限；2000 时常在 JSON 写完前被截断。
 const AI_MAX_TOKENS = 4096;
 // 免费路由每次调用可能选中不同模型，无效输出或临时限流后重试一次即可明显提高单批成功率。
@@ -2143,7 +2150,7 @@ let _aiPreferredModel = '';
 let _aiPinnedRateLimits = 0;
 
 function aiRunStatus() {
-  const budgetSpent = _aiDeadline > 0 && Date.now() >= _aiDeadline && !_aiStopCode;
+  const budgetSpent = (_aiDeadline > 0 && Date.now() >= _aiDeadline) || _aiRequestCount >= AI_MAX_REQUESTS;
   return { stopReason: _aiStopCode || (budgetSpent ? 'budget' : ''), requested: _aiRequestCount, scored: _aiSuccessfulBatches,
     due: _aiScoreDue, missed: _aiScoreMissed };
 }
@@ -2154,6 +2161,9 @@ function resetAIRunState() {
   _aiStopReason = '';
   _aiStopCode = '';
   _aiRequestCount = 0;
+  _aiAdmissionDeadline = 0;
+  _aiAdmissionRequests = 0;
+  _aiRateLimitUntil = 0;
   _aiSuccessfulBatches = 0;
   _aiPinnedRateLimits = 0;
   _aiScoreDue = 0;
@@ -2174,14 +2184,23 @@ function stopAICalls(reason, code = '') {
   console.warn(`  [AI] ${reason},本轮停止后续 AI 调用`);
 }
 
+function aiAvailable(deadline = _aiDeadline, admission = false) {
+  return !_aiStopReason && (!deadline || Date.now() < deadline)
+    && _aiRequestCount < AI_MAX_REQUESTS
+    && (!admission || _aiAdmissionRequests < AI_ADMISSION_MAX_REQUESTS);
+}
+
 async function callModelsAPI(messages, {
   temperature = 0.3,
   timeout = 60000,
   responseSchema,
   validateRows = rows => rows,
+  admission = false,
 } = {}) {
   if (!_aiDeadline) _aiDeadline = Date.now() + AI_TOTAL_BUDGET_MS;
-  if (Date.now() >= _aiDeadline || _aiStopReason) return [];
+  if (admission && !_aiAdmissionDeadline) _aiAdmissionDeadline = Date.now() + AI_ADMISSION_BUDGET_MS;
+  const deadline = admission ? Math.min(_aiDeadline, _aiAdmissionDeadline) : _aiDeadline;
+  if (!aiAvailable(deadline, admission)) return [];
 
   const orKey = process.env.OPENROUTER_API_KEY;
   if (!orKey) return [];
@@ -2191,9 +2210,13 @@ async function callModelsAPI(messages, {
   // 显式配置具体模型时完全尊重配置，只有免费路由才使用粘滞模型。
   const canPin = model === OPENROUTER_FREE_MODEL;
   for (let attempt = 0; attempt < AI_CALL_ATTEMPTS; attempt++) {
-    if (Date.now() >= _aiDeadline || _aiStopReason) break;
+    if (!aiAvailable(deadline, admission)) break;
+    const delay = _aiRateLimitUntil - Date.now();
+    if (delay >= deadline - Date.now()) break;
+    if (delay > 0) await sleep(delay);
+    if (!aiAvailable(deadline, admission)) break;
     const pinned = canPin && attempt === 0 && Date.now() >= _aiPinRestUntil ? _aiPreferredModel : '';
-    const response = await _callEndpoint(OPENROUTER_API, pinned || model, orKey, messages, temperature, timeout, responseSchema);
+    const response = await _callEndpoint(OPENROUTER_API, pinned || model, orKey, messages, temperature, timeout, responseSchema, deadline, admission);
     if (pinned && (!response || response.retryAfterMs != null)) {
       // 固定模型失败后立即改走免费路由；路由下一次成功会重新选定模型。
       // 额度用尽、预算耗尽和本轮首次分钟级 429 不是模型本身的问题，保留它供下一批使用；
@@ -2202,17 +2225,19 @@ async function callModelsAPI(messages, {
       if (!_aiStopReason && Date.now() < _aiDeadline && (!rateLimited || ++_aiPinnedRateLimits > 1)) _aiPreferredModel = '';
       if (rateLimited && _aiPreferredModel) _aiPinRestUntil = Date.now() + Math.max(response.retryAfterMs, 60000);
       // 免费额度的分钟级限流通常按账号计算，换路由前同样要先退避，否则唯一的重试也会被限流。
-      if (response?.retryAfterMs != null) {
-        await sleep(Math.max(0, Math.min(response.retryAfterMs, _aiDeadline - Date.now())));
-      }
+      if (response?.retryAfterMs != null && attempt + 1 < AI_CALL_ATTEMPTS
+        && aiAvailable(deadline, admission) && response.retryAfterMs < deadline - Date.now()) {
+        await sleep(response.retryAfterMs);
+      } else if (response?.retryAfterMs != null) break;
       continue;
     }
     if (!response) continue;
     if (response.retryAfterMs != null) {
-      if (attempt + 1 < AI_CALL_ATTEMPTS) {
+      if (attempt + 1 < AI_CALL_ATTEMPTS && aiAvailable(deadline, admission)
+        && response.retryAfterMs < deadline - Date.now()) {
         console.log(`  [AI] ${model}: 429 限流,等 ${Math.round(response.retryAfterMs / 1000)}s 后重试...`);
-        await sleep(Math.max(0, Math.min(response.retryAfterMs, _aiDeadline - Date.now())));
-      }
+        await sleep(response.retryAfterMs);
+      } else break;
       continue;
     }
 
@@ -2236,10 +2261,11 @@ async function callModelsAPI(messages, {
   return [];
 }
 
-async function _callEndpoint(url, model, token, messages, temperature, timeout, responseSchema) {
-  const remaining = _aiDeadline - Date.now();
-  if (remaining <= 0) return null;
+async function _callEndpoint(url, model, token, messages, temperature, timeout, responseSchema, deadline, admission) {
+  const remaining = deadline - Date.now();
+  if (remaining <= 0 || !aiAvailable(deadline, admission)) return null;
   _aiRequestCount++;
+  if (admission) _aiAdmissionRequests++;
   const headers = { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' };
   const payload = { model, messages, temperature, max_tokens: AI_MAX_TOKENS };
   if (responseSchema) payload.response_format = { type: 'json_schema', json_schema: responseSchema };
@@ -2258,7 +2284,9 @@ async function _callEndpoint(url, model, token, messages, temperature, timeout, 
       }
       console.warn(`  [AI] ${model}: HTTP 429 限流`);
       const retryAfter = parseInt(r.headers?.get?.('retry-after') || '0', 10);
-      return { retryAfterMs: (retryAfter > 0 ? Math.min(retryAfter, 60) : 20) * 1000 };
+      const retryAfterMs = (retryAfter > 0 ? Math.min(retryAfter, 60) : 20) * 1000;
+      _aiRateLimitUntil = Date.now() + retryAfterMs;
+      return { retryAfterMs };
     }
     if (!r.ok) {
       await r.body?.cancel?.().catch(() => {});
@@ -2524,13 +2552,42 @@ function clearStaleAIScore(show) {
   return true;
 }
 
+function planAIScoreBatches(shows, now) {
+  const dueAt = show => Date.parse(show.aiScoredAt) + (5 + parseInt(show.aiScoreInputHash, 36) % 5) * DAY_MS;
+  const rank = (a, b) => safeNumber(b.recommendScore) - safeNumber(a.recommendScore)
+    || String(a.id).localeCompare(String(b.id));
+  const categories = ['korean_drama', 'variety'];
+  const batches = [];
+  // First score titles without a usable result, then re-score the oldest due.
+  // Alternate category queues among unscored items so neither category always
+  // receives only the tail of the budget.
+  for (const refresh of [false, true]) {
+    const byPriority = refresh ? (a, b) => dueAt(a) - dueAt(b) || rank(a, b)
+      : (a, b) => (Date.parse(a.firstSeenAt) || now) - (Date.parse(b.firstSeenAt) || now) || rank(a, b);
+    const queue = shows.filter(show => isUsableAIScore(show, now) === refresh);
+    const grouped = categories.map(category => {
+      const ordered = queue.filter(show => aiScoreCategory(show) === category).sort(byPriority);
+      return Array.from({ length: Math.ceil(ordered.length / AI_BATCH_SIZE) }, (_, i) => ({
+        category,
+        shows: ordered.slice(i * AI_BATCH_SIZE, (i + 1) * AI_BATCH_SIZE),
+      }));
+    });
+    if (refresh) batches.push(...grouped.flat().sort((a, b) => byPriority(a.shows[0], b.shows[0])));
+    else for (let i = 0; i < Math.max(...grouped.map(list => list.length)); i++) {
+      for (const list of grouped) if (list[i]) batches.push(list[i]);
+    }
+  }
+  return batches;
+}
+
 async function aiScoreShows(shows) {
   if (!hasAnyAIProvider()) {
     console.log('  [AI] 未找到 token,跳过 AI 评分');
     return new Map();
   }
 
-  const toScore = shows.filter(show => !isFreshAIScore(show));
+  const scoringNow = Date.now();
+  const toScore = shows.filter(show => !isFreshAIScore(show, scoringNow));
   _aiScoreDue = toScore.length;
   _aiScoreMissed = 0;
   if (!toScore.length) {
@@ -2540,18 +2597,7 @@ async function aiScoreShows(shows) {
 
   console.log(`  [AI] 评分 ${toScore.length} 个节目 (${shows.length - toScore.length} 个已有缓存)...`);
   const results = new Map();
-  // 预算或额度不足时优先给排名靠前的节目评分，并让两个分类交替推进，避免综艺总排在最后被饿死。
-  const byRank = (a, b) => safeNumber(b.recommendScore) - safeNumber(a.recommendScore);
-  const categoryBatches = ['korean_drama', 'variety'].map(category => {
-    const categoryShows = toScore.filter(show => aiScoreCategory(show) === category).sort(byRank);
-    const batches = [];
-    for (let i = 0; i < categoryShows.length; i += AI_BATCH_SIZE) batches.push({ category, shows: categoryShows.slice(i, i + AI_BATCH_SIZE) });
-    return batches;
-  });
-  const batches = [];
-  for (let i = 0; i < Math.max(...categoryBatches.map(list => list.length)); i++) {
-    for (const list of categoryBatches) if (list[i]) batches.push(list[i]);
-  }
+  const batches = planAIScoreBatches(toScore, scoringNow);
 
   const runBatch = async ({ category, shows: batch }) => {
     const systemPrompt = category === 'variety' ? AI_VARIETY_SCORE_SYSTEM : AI_KDRAMA_SCORE_SYSTEM;
@@ -2586,22 +2632,18 @@ async function aiScoreShows(shows) {
       });
     }
   };
-  const aiStopped = () => (_aiDeadline && Date.now() >= _aiDeadline) || !!_aiStopReason;
   for (const [batchIndex, batch] of batches.entries()) {
-    if (aiStopped()) break;
+    if (!aiAvailable()) break;
     await runBatch(batch);
-    if (batchIndex < batches.length - 1) await sleep(AI_BATCH_DELAY);
+    if (batchIndex < batches.length - 1 && aiAvailable()) await sleep(AI_BATCH_DELAY);
   }
-  // 失败批次在同一轮补跑一次：免费路由每次随机选模型，第一轮的限流或空回复常常换个模型就能成功；
-  // 没有停止原因且预算仍在时才补，额度用尽、鉴权失败或连续失败熔断后不补。
-  const retryShows = ['korean_drama', 'variety'].map(category =>
-    toScore.filter(show => aiScoreCategory(show) === category && !results.has(String(show.id))).sort(byRank));
-  for (const categoryShows of retryShows) {
-    for (let i = 0; i < categoryShows.length && !aiStopped(); i += AI_BATCH_SIZE) {
-      if (i === 0) console.log(`  [AI] 补跑 ${categoryShows.length} 个未返回评分的节目...`);
-      await sleep(AI_BATCH_DELAY);
-      await runBatch({ category: aiScoreCategory(categoryShows[0]), shows: categoryShows.slice(i, i + AI_BATCH_SIZE) });
-    }
+  // Only retry after first-pass coverage, using the same fairness and budgets.
+  const retry = toScore.filter(show => !results.has(String(show.id)));
+  for (const batch of planAIScoreBatches(retry, scoringNow)) {
+    if (!aiAvailable()) break;
+    await sleep(AI_BATCH_DELAY);
+    if (!aiAvailable()) break;
+    await runBatch(batch);
   }
 
   // 仍未拿到新分的节目：哈希未变的旧分继续参与排序（isUsableAIScore），下次运行再刷新。
@@ -2662,6 +2704,7 @@ async function aiEvaluateDiscovery(discovered, { onDecision } = {}) {
   const results = new Map();
 
   for (let i = 0; i < discovered.length; i += AI_DISCOVERY_BATCH_SIZE) {
+    if (!aiAvailable(_aiAdmissionDeadline || _aiDeadline, true)) break;
     const batch = discovered.slice(i, i + AI_DISCOVERY_BATCH_SIZE);
     const items = batch.map(s => ({
       id: safeText(s.id, 200), title: safeText(s.title, 200), year: safeNumber(s.year),
@@ -2678,6 +2721,7 @@ async function aiEvaluateDiscovery(discovered, { onDecision } = {}) {
       { role: 'system', content: AI_DISCOVERY_SYSTEM },
       { role: 'user', content: prompt },
     ], {
+      admission: true,
       responseSchema: buildAIResponseSchema('iyf_discovery', allowedIds, {
         ok: { type: 'boolean' },
         ...AI_RECOMMENDATION_PROPERTIES,
@@ -2691,7 +2735,7 @@ async function aiEvaluateDiscovery(discovered, { onDecision } = {}) {
     for (const item of rows) {
       results.set(item.id, { ok: item.ok, score: item.s, reason: item.r });
     }
-    if (i + AI_DISCOVERY_BATCH_SIZE < discovered.length) await sleep(AI_BATCH_DELAY);
+    if (i + AI_DISCOVERY_BATCH_SIZE < discovered.length && aiAvailable(_aiAdmissionDeadline, true)) await sleep(AI_BATCH_DELAY);
   }
 
   for (const s of discovered) {
@@ -2763,6 +2807,7 @@ async function aiEnhanceDescriptions(shows) {
   let enhanced = 0;
 
   for (let i = 0; i < targets.length; i += AI_BATCH_SIZE) {
+    if (!aiAvailable()) break;
     const batch = targets.slice(i, i + AI_BATCH_SIZE);
     const items = batch.map(s => ({
       id: s.id, title: s.title, year: s.year,
@@ -2797,7 +2842,7 @@ async function aiEnhanceDescriptions(shows) {
         enhanced++;
       }
     }
-    if (i + AI_BATCH_SIZE < targets.length) await sleep(AI_BATCH_DELAY);
+    if (i + AI_BATCH_SIZE < targets.length && aiAvailable()) await sleep(AI_BATCH_DELAY);
   }
 
   console.log(`  [AI] 增强了 ${enhanced} 个描述`);
@@ -3338,19 +3383,11 @@ async function main() {
     renderableOtherDramas.push(show);
   }
 
-  // ── 8.5. TMDB 封面覆盖率验证 ──
-  const allRenderable = [...koreanDramas, ...chineseVariety, ...renderableOtherDramas];
-  const missingTMDB = allRenderable.filter(s => s.coverSource !== 'tmdb');
-  const tmdbRate = allRenderable.length
-    ? ((allRenderable.length - missingTMDB.length) / allRenderable.length * 100).toFixed(1)
-    : '0.0';
-  console.log(`  TMDB 高清封面覆盖率: ${tmdbRate}% (${allRenderable.length - missingTMDB.length}/${allRenderable.length})`);
-  if (missingTMDB.length > 0) {
-    const kdMissing = missingTMDB.filter(s => s.category === 'korean_drama');
-    const varMissing = missingTMDB.filter(s => s.category === 'variety');
-    if (kdMissing.length) console.warn(`  ⚠️  ${kdMissing.length} 部韩剧无 TMDB 高清封面: ${kdMissing.map(s => s.title).join(', ')}`);
-    if (varMissing.length) console.warn(`  ⚠️  ${varMissing.length} 部综艺无 TMDB 高清封面: ${varMissing.map(s => s.title).join(', ')}`);
-  }
+  // ── 8.5. 只统计发布的节目，分开记录来源与原生分辨率 ──
+  const publicCovers = summarizePublishedPosterCoverage([...koreanDramas, ...chineseVariety]);
+  const coverRate = count => (publicCovers.total ? count / publicCovers.total * 100 : 0).toFixed(1);
+  console.log(`  公开节目 TMDB 原图覆盖率: ${coverRate(publicCovers.tmdb)}% (${publicCovers.tmdb}/${publicCovers.total})`);
+  console.log(`  公开节目已验证原生高清: ${coverRate(publicCovers.hd)}% (${publicCovers.hd}/${publicCovers.total})，低清 ${publicCovers.low}，TMDB 尺寸未知 ${publicCovers.unknown}，备用源 ${publicCovers.fallback}`);
 
   // ── 8.6. 新内容标记(30天有效期) ──
   const ONE_MONTH_MS = 30 * 24 * 60 * 60 * 1000;
@@ -6097,6 +6134,28 @@ const POSTER_AUDIT_EXISTING_QUOTA = 18;
 const POSTER_AUDIT_FRESH_QUOTA = 12;
 const POSTER_AUDIT_EXISTING_BUDGET_MS = 35 * 1000;
 const POSTER_AUDIT_REQUEST_BUDGET_MS = 7 * 1000;
+const POSTER_RECOVERY_PROBE_QUOTA = 8;
+
+async function probePosterOriginal(url, deadline) {
+  const ctrl = new AbortController();
+  const timeout = setTimeout(() => ctrl.abort(), getOptionalEnrichmentTimeout(2500, deadline));
+  try {
+    const response = await fetch(url, { method: 'HEAD', redirect: 'error', signal: ctrl.signal });
+    getOptionalEnrichmentTimeout(2500, deadline);
+    if (response.status === 404 || response.status === 410) return 'missing';
+    return response.ok ? 'present' : 'unknown';
+  } catch {
+    return 'unknown';
+  } finally { clearTimeout(timeout); }
+}
+
+function checkPosterRecovery(url, deadline, probes) {
+  if (probes.has(url)) return probes.get(url);
+  if (probes.size >= POSTER_RECOVERY_PROBE_QUOTA || !hasOptionalEnrichmentBudget() || Date.now() >= deadline) return null;
+  const probe = probePosterOriginal(url, deadline).catch(() => 'unknown');
+  probes.set(url, probe);
+  return probe;
+}
 
 function publishPosterQuality(show, entry) {
   if (!isPublishedCategoryCandidate(show)) return;
@@ -6113,8 +6172,8 @@ function posterAuditTarget(show, entry) {
   return getPosterAuditTarget(entry, { mediaType: show.mediaType, seasonNumber: seasonNumberFromTitle(show.title) || 0 });
 }
 
-async function auditPosterGroup(group, deadline) {
-  if (!hasOptionalEnrichmentBudget() || Date.now() >= deadline) return { attempted: 0, upgraded: 0, failed: 0 };
+async function auditPosterGroup(group, deadline, probes) {
+  if (!hasOptionalEnrichmentBudget() || Date.now() >= deadline) return { attempted: 0, upgraded: 0, recovered: 0, failed: 0 };
   const requestDeadline = Math.min(deadline, Date.now() + POSTER_AUDIT_REQUEST_BUDGET_MS);
   let payload;
   try {
@@ -6123,27 +6182,39 @@ async function auditPosterGroup(group, deadline) {
   } catch {
     // Keep the current image and its known dimensions on transient failures.
   }
-  const results = { attempted: 1, upgraded: 0, failed: 0 };
-  const now = Date.now();
+  const results = { attempted: 1, upgraded: 0, recovered: 0, failed: 0 };
+  const appliedEntries = new Map();
   for (const { show, entry, target } of group.items) {
-    const previous = entry.url;
-    const quality = posterCoverQuality(entry);
-    const preferredLanguages = show.regional === '韩国' ? ['zh', 'ko'] : ['zh'];
-    if (applyPosterGallery(entry, target, payload, { now, preferredLanguages })) {
-      if (entry.url !== previous && show.coverImg === previous) {
-        show.coverImg = entry.url;
-        if (quality !== 'hd' && posterCoverQuality(entry) === 'hd') results.upgraded++;
+    let applied = appliedEntries.get(entry);
+    if (!applied) {
+      const previous = entry.url;
+      const quality = posterCoverQuality(entry);
+      const preferredLanguages = show.regional === '韩国' ? ['zh', 'ko'] : ['zh'];
+      const recoveryUrl = getPosterRecoveryProbe(entry, target, payload, { preferredLanguages });
+      const status = recoveryUrl && await checkPosterRecovery(recoveryUrl, requestDeadline, probes);
+      const now = Date.now();
+      const accepted = status !== 'unknown' && applyPosterGallery(entry, target, payload, {
+        now, preferredLanguages, ...(status === 'missing' ? { missingOriginalUrl: recoveryUrl } : {}),
+      });
+      if (recoveryUrl && status === null) notePosterAuditDeferred(entry, now);
+      if (!accepted) {
+        notePosterAuditFailure(entry, now);
+        results.failed = 1;
       }
-    } else {
-      notePosterAuditFailure(entry, now);
-      results.failed = 1;
+      applied = { previous, quality, recovered: status === 'missing' };
+      appliedEntries.set(entry, applied);
+    }
+    if (entry.url !== applied.previous && show.coverImg === applied.previous) {
+      show.coverImg = entry.url;
+      if (applied.recovered) results.recovered++;
+      if (applied.quality !== 'hd' && posterCoverQuality(entry) === 'hd') results.upgraded++;
     }
     publishPosterQuality(show, entry);
   }
   return results;
 }
 
-async function auditExistingPosters(shows, cache) {
+async function auditExistingPosters(shows, cache, probes) {
   const now = Date.now();
   const groups = new Map();
   for (const show of shows) {
@@ -6160,13 +6231,13 @@ async function auditExistingPosters(shows, cache) {
   // Guarantee older unmeasured entries make progress, even when known low entries are due.
   const lowPriority = ordered.filter(group => group.items.some(({ entry }) => posterCoverQuality(entry) === 'low')).slice(0, 6);
   const chosen = [...new Set([...lowPriority, ...ordered])].slice(0, POSTER_AUDIT_EXISTING_QUOTA);
-  const stats = { attempted: 0, upgraded: 0, failed: 0 };
+  const stats = { attempted: 0, upgraded: 0, recovered: 0, failed: 0 };
   const deadline = now + POSTER_AUDIT_EXISTING_BUDGET_MS;
   await mapPool(chosen, 3, async group => {
-    const result = await auditPosterGroup(group, deadline);
+    const result = await auditPosterGroup(group, deadline, probes);
     for (const key of Object.keys(stats)) stats[key] += result[key];
   });
-  if (ordered.length) console.log(`  TMDB 封面复查: 待查 ${ordered.length} 组，本轮检查 ${stats.attempted}，升级高清 ${stats.upgraded}，待重试 ${stats.failed}`);
+  if (ordered.length) console.log(`  TMDB 封面复查: 待查 ${ordered.length} 组，本轮检查 ${stats.attempted}，升级高清 ${stats.upgraded}，修复失效 ${stats.recovered}，待重试 ${stats.failed}`);
 }
 
 function tmdbCoverEvidenceKey(show) {
@@ -6222,15 +6293,17 @@ async function enrichCoversFromTMDB(shows, { auditPosters = false } = {}) {
     return;
   }
 
-  if (auditPosters) await auditExistingPosters(shows, cache);
-  await refreshCachedExternalMetadata(shows, cache);
+  const publicShows = shows.filter(isPublishedCategoryCandidate);
+  const recoveryProbes = new Map();
+  if (auditPosters) await auditExistingPosters(publicShows, cache, recoveryProbes);
+  await refreshCachedExternalMetadata(publicShows, cache);
 
   // 2. 没有可靠 TMDB 高清图缓存的节目都重新查。YFSP 兜底图不能阻止后续刷新。
   //    负缓存对 .gif 兜底图同样生效：查询条件不变时每轮重查不可能成功，只会消耗请求。
   const NOT_FOUND_RETRY_MS = 7 * 24 * 60 * 60 * 1000; // 7 天
   // 略短于每天两次的定时间隔：cachedAt 写在运行中途，12 小时会因调度抖动变成隔轮才重试。
   const TMDB_PENDING_RETRY_MS = 11 * 60 * 60 * 1000;
-  const toFetch = shows.filter(s => {
+  const toFetch = publicShows.filter(s => {
     const cached = findTMDBCacheEntry(cache, s);
     if (isReusableTMDBCoverCache(cached, s)) return false;
     // 直连映射是人工确认过的实体，不能被旧的 notFound 负缓存阻止重试。
@@ -6252,7 +6325,7 @@ async function enrichCoversFromTMDB(shows, { auditPosters = false } = {}) {
 
   if (toFetch.length === 0) {
     saveImageCache(cache);
-    console.log('  所有节目已有 TMDB 封面缓存');
+    console.log('  公开节目没有待抓取的 TMDB 封面');
     return;
   }
 
@@ -6315,7 +6388,7 @@ async function enrichCoversFromTMDB(shows, { auditPosters = false } = {}) {
         const target = posterAuditTarget(show, entry);
         if (target && freshAudits < POSTER_AUDIT_FRESH_QUOTA && hasOptionalEnrichmentBudget()) {
           freshAudits++;
-          await auditPosterGroup({ path: target.path, items: [{ show, entry, target }] }, Infinity);
+          await auditPosterGroup({ path: target.path, items: [{ show, entry, target }] }, Infinity, recoveryProbes);
         }
       }
       fetched++;
