@@ -6,6 +6,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { YFSP_SITE_DOMAINS, yfspDomainOfHost, yfspPlayKey } from './korean-drama-sources.mjs';
+import { chooseTmdbPoster, isTmdbPosterPath } from './tmdb-poster-quality.mjs';
+import * as posterMaintenance from './tmdb-poster-maintenance.mjs';
 import { applyVerifiedKoreanDrama, buildKoreanHotList, koreanDiscoveryQueue, koreanPlayIdentity, loadKoreanDramaEvidence, updateKoreanPlayObservations } from './korean-drama-sources.mjs';
 import test from 'node:test';
 
@@ -65,6 +67,7 @@ function instantSetTimeout(fn) {
 function loadScrapeHelpers({ env = {}, fetchImpl = async () => { throw new Error('unexpected fetch'); }, dateImpl = Date, initialFiles = {}, setTimeoutImpl = instantSetTimeout, clearTimeoutImpl = () => {} } = {}) {
   const writes = new Map(Object.entries(initialFiles).map(([path, content]) => [String(path), String(content)]));
   const context = {
+    ...posterMaintenance, chooseTmdbPoster, isTmdbPosterPath,
     console: { log() {}, warn() {}, error() {} },
     process: { env },
     fetch: fetchImpl,

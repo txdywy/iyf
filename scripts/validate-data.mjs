@@ -188,6 +188,10 @@ function validateShows(data) {
       if (typeof show.coverImg !== 'string' || !show.coverImg.trim() || typeof show.primaryUrl !== 'string' || !show.primaryUrl.trim()) {
         errors.push(`${label}: missing renderable cover/link`);
       }
+      if (show.coverQuality != null && (!['hd', 'low', 'unknown', 'fallback'].includes(show.coverQuality) ||
+          (show.coverQuality === 'fallback') === isTMDBOriginalCover(show.coverImg))) {
+        errors.push(`${label}.coverQuality: invalid status for the selected cover`);
+      }
       if (category === 'koreanDramas' && !isTMDBOriginalCover(show.coverImg)) {
         if (show.coverSource === 'yfsp' && show.tmdbCoverPending === true) {
           warnings.push(`${label}: using a YFSP fallback cover while waiting for a TMDB original`);

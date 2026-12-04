@@ -1197,7 +1197,7 @@
     if (displayScore?.source === 'yfsp') badges.push(`<span class="badge badge-score" title="爱壹帆来源评分，满分10分"><span aria-hidden="true">⭐</span><span class="sr-only">爱壹帆评分</span> ${escapeHtml(String(displayScore.value))}</span>`);
     else if (displayScore) badges.push(`<span class="badge badge-score" title="TMDB 用户评分，满分10分">TMDB ${escapeHtml(String(displayScore.value))}</span>`);
     if (show.isClassic) badges.push('<span class="badge badge-classic">经典</span>');
-    if (show.tmdbCoverPending === true) badges.push('<span class="badge badge-cover-pending">封面待升级</span>');
+    if (show.tmdbCoverPending === true || show.coverQuality === 'low' || show.coverQuality === 'fallback') badges.push('<span class="badge badge-cover-pending">封面待升级</span>');
     const newBadge = getNewBadgeLabel(show, dataYear);
     if (newBadge) badges.push(`<span class="badge badge-new">${newBadge}</span>`);
     if (isShowComplete(show)) badges.push('<span class="badge badge-complete">完结</span>');
@@ -2226,6 +2226,7 @@
     return [...value.koreanDramas, ...value.chineseVariety, ...(hot?.shows || [])].every(show =>
       isRecord(show) && typeof show.id === 'string' && !!show.id.trim() &&
       typeof show.title === 'string' && !!show.title.trim() && show.title.length <= 200 &&
+      (show.coverQuality == null || ['hd', 'low', 'unknown', 'fallback'].includes(show.coverQuality)) &&
       numericFields.every(field => optionalNumber(show[field])) &&
       booleanFields.every(field => show[field] == null || typeof show[field] === 'boolean') &&
       textFields.every(field => optionalText(show[field])) &&

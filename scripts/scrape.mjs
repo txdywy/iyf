@@ -33,6 +33,8 @@ import { writeFileSync, readFileSync, existsSync, mkdirSync, renameSync } from '
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { YFSP_SITE_DOMAINS, yfspDomainOfHost, yfspPlayKey } from './korean-drama-sources.mjs';
+import { chooseTmdbPoster, isTmdbPosterPath } from './tmdb-poster-quality.mjs';
+import { applyPosterGallery, getPosterAuditTarget, isPosterAuditDue, notePosterAuditFailure, posterAuditDueAt, posterCoverQuality, sortPosterAuditGroups } from './tmdb-poster-maintenance.mjs';
 import { applyVerifiedKoreanDrama, koreanDiscoveryQueue, koreanPlayIdentity, loadKoreanDramaEvidence, refreshKoreanDramaSignals, updateKoreanPlayObservations } from './korean-drama-sources.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -3201,7 +3203,7 @@ async function main() {
   let allShowsList = [...kdramaMap.values(), ...varietyMap.values(), ...otherDramas];
   _optionalEnrichmentDeadline = Date.now() + OPTIONAL_ENRICHMENT_BUDGET_MS;
   try {
-    await enrichCoversFromTMDB(allShowsList);
+    await enrichCoversFromTMDB(allShowsList, { auditPosters: true });
     await enrichMissingYfspLinks(allShowsList);
     // 可选富化预算只花在公开推荐分类上；otherDramas 不发布，已有源站封面即可渲染。
     const publishedShowsList = allShowsList.filter(isPublishedCategoryCandidate);
@@ -5050,6 +5052,17 @@ function isReusableDoubanTitleMatch(cached, show, matchedTitle) {
     normalizeTitle(originalTitle) === normalizeTitle(matchedTitle);
 }
 
+function verifiedKoreanTMDBIdentity(show) {
+  if (show?.mediaType !== '电视剧' || show.regional !== '韩国' || seasonKey(show.title)) return null;
+  // 系列 ID、华语译名和韩语原名来自维护的独立证据；不得从一次不确定的搜索反推证据。
+  const entries = Object.values(KOREAN_EVIDENCE.titles).filter(item => !item.excluded && item.seedId &&
+    (show.seedId === item.seedId || show.id === item.seedId) && Number.isSafeInteger(item.tmdbId) && item.tmdbId > 0 &&
+    show.year === item.year && [item.title, ...item.aliases].some(name => normalizeTitle(name) === normalizeTitle(show.title)));
+  if (entries.length !== 1) return null;
+  const item = entries[0];
+  return { id: item.tmdbId, year: item.year, titles: new Set([item.title, ...item.aliases].map(normalizeTitle)) };
+}
+
 function isReusableTMDBCoverCache(cached, show) {
   const matchedTitle = safeText(cached?.matchedTitle, 300).trim();
   const matchedSeriesTitle = safeText(cached?.matchedSeriesTitle, 300).trim();
@@ -5061,6 +5074,9 @@ function isReusableTMDBCoverCache(cached, show) {
     .match(/^https?:\/\/(?:www\.)?themoviedb\.org\/(tv|movie)\/(\d+)(?:[/?#]|$)/iu);
   const expectedMediaKind = show?.mediaType === '电影' ? 'movie' : ['电视剧', '综艺'].includes(show?.mediaType) ? 'tv' : '';
   const hasEntityPair = cached?.tmdbId != null && !!cached?.tmdbUrl;
+  const verifiedIdentity = verifiedKoreanTMDBIdentity(show);
+  const matchesVerifiedIdentity = verifiedIdentity && cached?.tmdbId === verifiedIdentity.id &&
+    cached?.tmdbUrl === `${TMDB_WEB_BASE}/tv/${verifiedIdentity.id}` && verifiedIdentity.titles.has(normalizeTitle(matchedTitle));
   const directEntry = !expectedSeasonNumber ? getTMDBDirectEntry(show) : null;
   const matchesDirectEntry = directEntry && cached?.tmdbId === directEntry.id &&
     cached?.query === `direct:${directEntry.id}` && cached?.tmdbUrl === `${TMDB_WEB_BASE}/${directEntry.kind}/${directEntry.id}`;
@@ -5077,7 +5093,7 @@ function isReusableTMDBCoverCache(cached, show) {
     isTMDBResultSeasonCompatible(show, { name: cached.title }) &&
     (titleMatches(matchedTitle, show.title) ||
       (!expectedSeasonNumber && TITLE_EN_MAP[show.title] && titleMatches(matchedTitle, TITLE_EN_MAP[show.title])) ||
-      matchesDirectEntry ||
+      matchesDirectEntry || matchesVerifiedIdentity ||
       (!expectedSeasonNumber && isReusableDoubanTitleMatch(cached, show, matchedTitle)) ||
       (expectedSeasonNumber && matchesTMDBSeriesTitle(show, stripSeasonSuffix(matchedTitle)))) &&
     isTMDBResultSeasonCompatible(show, { name: matchedTitle }) &&
@@ -5385,7 +5401,44 @@ function getTMDBSeriesId(show, cacheEntry = null) {
   return 0;
 }
 
+// 只采纳发行方明确列为同一系列的本地化名称，不把抓取标题或任意别名当作证据。
+const TMDB_VERIFIED_SEASON_ALIASES = new Map([
+  // https://media.netflix.com/en/only-on-netflix/81902047
+  ['旗安84的奇趣民宿第2季', { year: 2026, premiereYear: 2026, series: "Kian's Bizarre B&B" }],
+  // https://about.netflix.com/en/news/culinary-class-wars-season-2-premieres-december-16
+  // 源站在 2026 年继续更新，但发行方确认第二季在 2025-12-16 首播。
+  ['黑白厨师：料理阶级战争第2季', { year: 2026, premiereYear: 2025, series: 'Culinary Class Wars' }],
+].map(([title, evidence]) => [normalizeTitle(title), evidence]));
+
+function verifiedTMDBSeasonAlias(show) {
+  const evidence = TMDB_VERIFIED_SEASON_ALIASES.get(normalizeTitle(show?.title));
+  return evidence && show.year === evidence.year && show.mediaType === '综艺' && show.regional === '韩国' &&
+    seasonNumberFromTitle(show.title) === 2 ? evidence : null;
+}
+
+async function lookupTMDBVerifiedSeasonAlias(evidence) {
+  // 季播首播年不能用于搜索系列；先确认韩国系列的英文名，再查准确季号和实际首播年。
+  const data = await fetchTMDBJSON(`search/tv?query=${encodeURIComponent(evidence.series)}&language=en-US&page=1`);
+  if (!data) return null;
+  if (!Array.isArray(data.results) || !Number.isSafeInteger(data.total_pages) || data.total_pages < 0 ||
+      (data.total_pages === 0 && data.results.length)) throw new Error('TMDB search returned invalid pagination');
+  if (data.total_pages > 1) return { ambiguous: true };
+  const candidates = new Map();
+  for (const result of data.results) {
+    if (!isTMDBIdentityFieldsWellFormed(result) || !Number.isSafeInteger(result.id) || result.id <= 0 ||
+        !tmdbResultNames(result).length) throw new Error('TMDB search returned invalid identity data');
+    if (!result.origin_country?.includes('KR') || !result.first_air_date ||
+        extractYear(result.first_air_date) > evidence.premiereYear || result.media_type && result.media_type !== 'tv' ||
+        !tmdbResultNames(result).some(name => !seasonKey(name) && normalizeTitle(name) === normalizeTitle(evidence.series))) continue;
+    candidates.set(result.id, { id: result.id, title: evidence.series });
+  }
+  if (candidates.size > 1) return { ambiguous: true };
+  return [...candidates.values()][0] || null;
+}
+
 function matchesTMDBSeriesTitle(show, title) {
+  const evidence = verifiedTMDBSeasonAlias(show);
+  if (evidence && normalizeTitle(stripSeasonSuffix(title)) === normalizeTitle(evidence.series)) return true;
   const baseTitle = simplifyTitleForSearch(show.title);
   const expected = [
     ...titleCandidates(baseTitle), baseTitle,
@@ -5581,16 +5634,11 @@ function tmdbPosterPath(value) {
 function tmdbPosterFromImages(images) {
   if (images == null) return '';
   if (!Array.isArray(images.posters)) throw new Error('TMDB images returned invalid data');
-  let malformed = false;
-  for (const image of images.posters) {
-    try {
-      const path = image && typeof image === 'object' && !Array.isArray(image)
-        ? tmdbPosterPath(image.file_path) : '';
-      if (path) return path;
-    } catch {}
-    malformed = true;
+  const best = chooseTmdbPoster(images.posters);
+  if (best) return best.poster.file_path;
+  if (images.posters.some(image => !isTmdbPosterPath(image?.file_path))) {
+    throw new Error('TMDB images returned invalid poster data');
   }
-  if (malformed) throw new Error('TMDB images returned invalid poster data');
   return '';
 }
 
@@ -5601,13 +5649,18 @@ async function lookupTMDBDirect(show) {
 }
 
 // 按已确认的 TMDB ID 取中文详情里的海报；matchedTitle 缺省时用详情返回的名称。
-async function lookupTMDBById(show, id, mediaKind, { query, matchedTitle = '' } = {}) {
+async function lookupTMDBById(show, id, mediaKind, { query, matchedTitle = '', verifyIdentity = null } = {}) {
   const entry = { id, kind: mediaKind };
   const data = await fetchTMDBJSON(`${mediaKind}/${entry.id}?language=zh-CN`);
   if (!data) return null;
   if (!Number.isSafeInteger(data.id) || data.id !== entry.id ||
       !isTMDBIdentityFieldsWellFormed(data) || !tmdbResultNames(data).length) {
     throw new Error('TMDB direct lookup returned invalid entity');
+  }
+
+  if (verifyIdentity) {
+    matchedTitle = verifyIdentity(data);
+    if (!matchedTitle) return null;
   }
 
   // poster_path 可能在详情 API 中,也可能需要 images API
@@ -5677,7 +5730,9 @@ async function lookupTMDBSeasonById(show, seriesId, matchedSeriesTitle) {
   const expectedYear = boundedYear(show?.year);
   const firstEpisodeAirDate = data.episodes?.find(episode => episode.air_date)?.air_date || '';
   const seasonYear = extractYear(data.air_date || firstEpisodeAirDate || '');
-  if (expectedYear && seasonYear && Math.abs(expectedYear - seasonYear) > 1) return null;
+  const verifiedAlias = verifiedTMDBSeasonAlias(show);
+  if (verifiedAlias ? seasonYear !== verifiedAlias.premiereYear :
+    expectedYear && seasonYear && Math.abs(expectedYear - seasonYear) > 1) return null;
 
   const apiSeasonTitle = safeText(data.name, 200).trim();
   const canonicalSeasonTitle = `第${seasonNumber}季`;
@@ -5777,8 +5832,15 @@ async function lookupTMDBFromVerifiedDouban(show, identity) {
     matches.set(result.id, { result, matchedTitle, posterPath });
   }
   if (matches.size !== 1) return null;
-  const { result, matchedTitle, posterPath } = [...matches.values()][0];
-  if (!posterPath) return null;
+  const match = [...matches.values()][0];
+  const { result, matchedTitle } = match;
+  let { posterPath } = match;
+  if (!posterPath) {
+    const images = await fetchTMDBJSON(`tv/${result.id}/images`);
+    if (images?.id != null && images.id !== result.id) throw new Error('TMDB images returned the wrong entity');
+    posterPath = tmdbPosterFromImages(images);
+    if (!posterPath) return null;
+  }
   const external = await fetchTMDBExternalMetadata('tv', result.id, show.title);
   if (!hasOptionalEnrichmentBudget()) throw new Error('optional enrichment budget exhausted');
   return {
@@ -5811,6 +5873,40 @@ async function searchTMDBImage(show, { cacheEntry = null } = {}) {
     attemptedSeasonIds.add(normalizedSeriesId);
     return lookupTMDBSeasonById(show, normalizedSeriesId, matchedSeriesTitle);
   };
+
+  const verifiedIdentity = verifiedKoreanTMDBIdentity(show);
+  if (verifiedIdentity) {
+    try {
+      const found = await lookupTMDBById(show, verifiedIdentity.id, 'tv', {
+        query: `verified:${verifiedIdentity.id}`,
+        verifyIdentity: data => data.origin_country?.includes('KR') && extractYear(data.first_air_date) === verifiedIdentity.year &&
+          tmdbResultNames(data).find(name => !seasonKey(name) && verifiedIdentity.titles.has(normalizeTitle(name))),
+      });
+      if (found) return found;
+    } catch (error) {
+      hadTransientError = true;
+      console.warn(`  [WARN] verified Korean drama TMDB lookup failed for "${show.title}": ${error.message}`);
+    }
+  }
+
+  const verifiedAlias = verifiedTMDBSeasonAlias(show);
+  if (verifiedAlias) {
+    let seriesConfirmed = false;
+    try {
+      const match = await lookupTMDBVerifiedSeasonAlias(verifiedAlias);
+      if (match?.ambiguous) return { lookupState: 'unknown' };
+      if (match?.id) {
+        seriesConfirmed = true;
+        const season = await lookupSeason(match.id, match.title);
+        // Never substitute a different series once the source-verified series is confirmed.
+        return season || { lookupState: hasOptionalEnrichmentBudget() ? 'not_found' : 'unknown' };
+      }
+    } catch (error) {
+      hadTransientError = true;
+      console.warn(`  [WARN] TMDB verified season title lookup failed for "${show.title}": ${error.message}`);
+      if (seriesConfirmed) return { lookupState: 'unknown' };
+    }
+  }
 
   // 季播剧必须优先查具体 season。系列详情的海报通常是第一季/系列海报,
   // 不能因为标题搜索命中系列就直接拿来发布。
@@ -5878,8 +5974,6 @@ async function searchTMDBImage(show, { cacheEntry = null } = {}) {
           try { posterPath = tmdbPosterPath(r.poster_path); }
           catch { hadTransientError = true; continue; }
           if (rejectedSeasonIds.has(Number(r.id))) continue;
-          // 季海报可能存在而系列海报为空，先解析匹配的 season 再判断封面。
-          if (!expectedSeasonNumber && !posterPath) continue;
           if (!isTMDBResultRegionCompatible(show, r)) continue;
           const names = tmdbResultNames(r);
           const expected = [...titleCandidates(show.title), enTitle, query].filter(Boolean);
@@ -5911,6 +6005,13 @@ async function searchTMDBImage(show, { cacheEntry = null } = {}) {
           }
 
           if (isTMDBResultYearCompatible(show, r, { yearParam })) {
+            // Search may omit poster_path even when the verified entity has a gallery.
+            if (!posterPath) {
+              const images = await fetchTMDBJSON(`${mediaKind}/${r.id}/images`);
+              if (images?.id != null && images.id !== r.id) throw new Error('TMDB images returned the wrong entity');
+              posterPath = tmdbPosterFromImages(images);
+              if (!posterPath) continue;
+            }
             const external = await fetchTMDBExternalMetadata(mediaKind, r.id, show.title);
             return {
               url: `${TMDB_IMG_BASE}${posterPath}`,
@@ -5992,7 +6093,90 @@ async function refreshCachedExternalMetadata(shows, cache) {
   });
 }
 
-async function enrichCoversFromTMDB(shows) {
+const POSTER_AUDIT_EXISTING_QUOTA = 18;
+const POSTER_AUDIT_FRESH_QUOTA = 12;
+const POSTER_AUDIT_EXISTING_BUDGET_MS = 35 * 1000;
+const POSTER_AUDIT_REQUEST_BUDGET_MS = 7 * 1000;
+
+function publishPosterQuality(show, entry) {
+  if (!isPublishedCategoryCandidate(show)) return;
+  if (!isTMDBOriginalImageUrl(show.coverImg)) {
+    show.coverQuality = 'fallback';
+    return;
+  }
+  // An original URL without dimensions is still unverified, not evidence of HD.
+  show.coverQuality = entry?.url === show.coverImg ? posterCoverQuality(entry) : 'unknown';
+}
+
+function posterAuditTarget(show, entry) {
+  if (!isPublishedCategoryCandidate(show) || !isReusableTMDBCoverCache(entry, show)) return null;
+  return getPosterAuditTarget(entry, { mediaType: show.mediaType, seasonNumber: seasonNumberFromTitle(show.title) || 0 });
+}
+
+async function auditPosterGroup(group, deadline) {
+  if (!hasOptionalEnrichmentBudget() || Date.now() >= deadline) return { attempted: 0, upgraded: 0, failed: 0 };
+  const requestDeadline = Math.min(deadline, Date.now() + POSTER_AUDIT_REQUEST_BUDGET_MS);
+  let payload;
+  try {
+    // No language filter: compare all portrait uploads, including original language and textless art.
+    payload = await fetchTMDBJSON(group.path, { deadline: requestDeadline });
+  } catch {
+    // Keep the current image and its known dimensions on transient failures.
+  }
+  const results = { attempted: 1, upgraded: 0, failed: 0 };
+  const now = Date.now();
+  for (const { show, entry, target } of group.items) {
+    const previous = entry.url;
+    const quality = posterCoverQuality(entry);
+    const preferredLanguages = show.regional === '韩国' ? ['zh', 'ko'] : ['zh'];
+    if (applyPosterGallery(entry, target, payload, { now, preferredLanguages })) {
+      if (entry.url !== previous && show.coverImg === previous) {
+        show.coverImg = entry.url;
+        if (quality !== 'hd' && posterCoverQuality(entry) === 'hd') results.upgraded++;
+      }
+    } else {
+      notePosterAuditFailure(entry, now);
+      results.failed = 1;
+    }
+    publishPosterQuality(show, entry);
+  }
+  return results;
+}
+
+async function auditExistingPosters(shows, cache) {
+  const now = Date.now();
+  const groups = new Map();
+  for (const show of shows) {
+    const entry = findTMDBCacheEntry(cache, show);
+    const target = posterAuditTarget(show, entry);
+    if (!target || !isPosterAuditDue(entry, now)) continue;
+    const key = target.path;
+    const group = groups.get(key) || { path: key, dueAt: Infinity, items: [] };
+    group.dueAt = Math.min(group.dueAt, posterAuditDueAt(entry));
+    group.items.push({ show, entry, target });
+    groups.set(key, group);
+  }
+  const ordered = sortPosterAuditGroups(groups.values());
+  // Guarantee older unmeasured entries make progress, even when known low entries are due.
+  const lowPriority = ordered.filter(group => group.items.some(({ entry }) => posterCoverQuality(entry) === 'low')).slice(0, 6);
+  const chosen = [...new Set([...lowPriority, ...ordered])].slice(0, POSTER_AUDIT_EXISTING_QUOTA);
+  const stats = { attempted: 0, upgraded: 0, failed: 0 };
+  const deadline = now + POSTER_AUDIT_EXISTING_BUDGET_MS;
+  await mapPool(chosen, 3, async group => {
+    const result = await auditPosterGroup(group, deadline);
+    for (const key of Object.keys(stats)) stats[key] += result[key];
+  });
+  if (ordered.length) console.log(`  TMDB 封面复查: 待查 ${ordered.length} 组，本轮检查 ${stats.attempted}，升级高清 ${stats.upgraded}，待重试 ${stats.failed}`);
+}
+
+function tmdbCoverEvidenceKey(show) {
+  const season = verifiedTMDBSeasonAlias(show);
+  if (season) return `season:${season.series}:${season.premiereYear}`;
+  const entity = verifiedKoreanTMDBIdentity(show);
+  return entity ? `tv:${entity.id}:${entity.year}` : '';
+}
+
+async function enrichCoversFromTMDB(shows, { auditPosters = false } = {}) {
   const cache = loadImageCache();
   let fetched = 0;
 
@@ -6029,6 +6213,7 @@ async function enrichCoversFromTMDB(shows) {
       show.coverImg = show.yfspCoverImg;
     }
     syncTMDBCoverStatus(show);
+    if (auditPosters) publishPosterQuality(show, reusable ? cached : null);
   }
 
   if (!TMDB_TOKEN) {
@@ -6037,6 +6222,7 @@ async function enrichCoversFromTMDB(shows) {
     return;
   }
 
+  if (auditPosters) await auditExistingPosters(shows, cache);
   await refreshCachedExternalMetadata(shows, cache);
 
   // 2. 没有可靠 TMDB 高清图缓存的节目都重新查。YFSP 兜底图不能阻止后续刷新。
@@ -6050,6 +6236,8 @@ async function enrichCoversFromTMDB(shows) {
     // 直连映射是人工确认过的实体，不能被旧的 notFound 负缓存阻止重试。
     if (getTMDBDirectEntry(s)) return true;
     if (isReusableTMDBNegativeCache(cached, s)) {
+      const evidence = tmdbCoverEvidenceKey(s);
+      if (evidence && cached.coverEvidenceKey !== evidence) return true;
       const doubanIdentity = verifiedDoubanTitleIdentity(s);
       if (doubanIdentity && cached.doubanLookupId !== doubanIdentity.id) return true;
       const age = Date.now() - new Date(cached.cachedAt || 0).getTime();
@@ -6068,7 +6256,8 @@ async function enrichCoversFromTMDB(shows) {
     return;
   }
 
-  console.log(`  从 TMDB 优先抓取 ${toFetch.length} 个节目的高清封面...`);
+  console.log(`  从 TMDB 匹配 ${toFetch.length} 个节目并获取封面...`);
+  let freshAudits = 0;
 
   // TMDB 为官方 API(token 鉴权、限速宽松),用有界并发显著缩短封面抓取耗时。
   await mapPool(toFetch, 4, async (show) => {
@@ -6120,18 +6309,29 @@ async function enrichCoversFromTMDB(shows) {
       show.imdbUrl = imdbUrl;
       show.wikidataId = wikidataId;
       syncTMDBCoverStatus(show);
+      if (auditPosters) {
+        const entry = cache[show.id];
+        publishPosterQuality(show, entry);
+        const target = posterAuditTarget(show, entry);
+        if (target && freshAudits < POSTER_AUDIT_FRESH_QUOTA && hasOptionalEnrichmentBudget()) {
+          freshAudits++;
+          await auditPosterGroup({ path: target.path, items: [{ show, entry, target }] }, Infinity);
+        }
+      }
       fetched++;
       console.log(`    ✓ ${show.title} → ${img.matchedTitle}`);
     } else if (img?.lookupState === 'not_found') {
       // 只有可靠的空搜索结果才写负缓存；429/5xx/超时会在下轮立即重试。
       // 搜索已确认当前条目不匹配时，不能把旧正向缓存升级成当前版本。
       // 否则下一轮仍会读到错误海报，并绕过负缓存的重试窗口。
+      const evidence = tmdbCoverEvidenceKey(show);
       cache[show.id] = {
         title: show.title,
         year: show.year,
         mediaType: show.mediaType,
         source: 'tmdb',
         version: COVER_CACHE_VERSION,
+        ...(evidence ? { coverEvidenceKey: evidence } : {}),
         negativeLookupVersion: TMDB_NEGATIVE_CACHE_VERSION,
         regional: show.regional || '',
         ...(img.doubanLookupId ? { doubanLookupId: img.doubanLookupId } : {}),
@@ -6142,12 +6342,14 @@ async function enrichCoversFromTMDB(shows) {
         show.coverImg = show.yfspCoverImg;
       }
       syncTMDBCoverStatus(show);
+      if (auditPosters) publishPosterQuality(show);
       console.log(`    ✗ ${show.title}`);
     } else {
       if (show.yfspCoverImg && !isTMDBOriginalImageUrl(show.coverImg)) {
         show.coverImg = show.yfspCoverImg;
       }
       syncTMDBCoverStatus(show);
+      if (auditPosters) publishPosterQuality(show);
       console.log(`    ? ${show.title} (TMDB 暂时不可用,未写负缓存)`);
     }
   });
@@ -6161,7 +6363,7 @@ async function enrichCoversFromTMDB(shows) {
   }
 
   saveImageCache(cache);
-  console.log(`  新增/刷新 ${fetched} 个 TMDB 高清封面`);
+  console.log(`  新增/刷新 ${fetched} 个 TMDB 封面`);
 }
 
 const run = process.argv.includes('--recalculate-existing') ? recalculateExistingData : main;

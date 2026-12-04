@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import vm from 'node:vm';
 import { YFSP_SITE_DOMAINS, yfspDomainOfHost, yfspPlayKey } from './korean-drama-sources.mjs';
+import { chooseTmdbPoster, isTmdbPosterPath } from './tmdb-poster-quality.mjs';
+import * as posterMaintenance from './tmdb-poster-maintenance.mjs';
 import { applyVerifiedKoreanDrama, koreanDiscoveryQueue, koreanPlayIdentity, updateKoreanPlayObservations } from './korean-drama-sources.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -26,6 +28,7 @@ function loadHelpers({
     static now() { return now; }
   }
   const context = {
+    ...posterMaintenance, chooseTmdbPoster, isTmdbPosterPath,
     console: { log() {}, warn() {}, error() {} },
     process: { env }, fetch: fetchImpl, URL, AbortController, Date: FixedDate, Buffer,
     setTimeout: setTimeoutImpl, clearTimeout: clearTimeoutImpl,
@@ -4158,4 +4161,152 @@ test('re-indexing a known older drama does not make its lifetime plays look like
   const confirmed = { ...old, broadcast: { premiereDate: '2025-11-30' } };
   assert.equal(helpers.calculateYfspHotness(confirmed, now).releaseDateSource, 'publishTime');
   assert.equal(helpers.kdramaAiringBonus({ ...old, year: 2026, broadcast: { premiereDate: '2026-12-20' } }, now), 8);
+});
+
+test('official localized season aliases resolve exact season and allow reusing its poster', async t => {
+  for (const [title, name, premiere] of [
+    ['旗安84的奇趣民宿第2季', "Kian's Bizarre B&B", '2026-09-22'],
+    ['黑白厨师：料理阶级战争第2季', 'Culinary Class Wars', '2025-12-16'],
+  ]) await t.test(title, async () => {
+    const requests = [];
+    const show = { id: 'verified-season-test', title, year: 2026, mediaType: '综艺', regional: '韩国', coverImg: 'https://static.kubb.tv/poster.jpg' };
+    const { helpers, files } = loadHelpers({ env: { TMDB_TOKEN: 'test' }, fetchImpl: async url => {
+      const target = new URL(url); requests.push(target);
+      if (target.pathname === '/3/search/tv') {
+        assert.equal(target.searchParams.get('query'), name);
+        assert.equal(target.searchParams.get('language'), 'en-US');
+        assert.equal(target.searchParams.get('first_air_date_year'), null);
+        return response({ total_pages: 1, results: [{ id: 8123, name, origin_country: ['KR'], first_air_date: '2024-10-01' }] });
+      }
+      if (target.pathname === '/3/tv/8123/season/2') return response({ id: 5501, name: 'Season 2',
+        season_number: 2, air_date: premiere, poster_path: '/s2.jpg' });
+      if (target.pathname === '/3/tv/8123/external_ids') return response({});
+      throw new Error(`unexpected URL: ${url}`);
+    } });
+    await helpers.enrichCoversFromTMDB([show]);
+    assert.equal(show.coverImg, 'https://image.tmdb.org/t/p/original/s2.jpg');
+    assert.equal(show.tmdbUrl, 'https://www.themoviedb.org/tv/8123/season/2');
+    const cache = JSON.parse(files.get(join(dataDir, 'image_cache.json')))[show.id];
+    assert.ok(helpers.isReusableTMDBCoverCache(cache, show));
+    assert.equal(requests.filter(url => url.pathname.includes('/search/')).length, 1);
+    assert.ok(!helpers.isReusableTMDBCoverCache(cache, { ...show, regional: '台湾' }));
+  });
+});
+
+test('verified series aliases reject ambiguous or mismatched identities and season data', async t => {
+  const name = 'Culinary Class Wars';
+  const match = { id: 8123, name, origin_country: ['KR'], first_air_date: '2024-10-01' };
+  for (const [label, changes, expectedDetail] of [
+    ['multiple matches', { results: [match, { ...match, id: 8124 }] }, false],
+    ['unseen results page', { total_pages: 2 }, false],
+    ['wrong country', { results: [{ ...match, origin_country: ['CN'] }] }, false],
+    ['wrong media', { results: [{ ...match, media_type: 'movie' }] }, false],
+    ['first season', { season_number: 1 }, true],
+    ['wrong premiere year', { air_date: '2026-10-01' }, true],
+  ]) await t.test(label, async () => {
+    const detail = [];
+    const { helpers } = loadHelpers({ env: { TMDB_TOKEN: 'test' }, fetchImpl: async url => {
+      const target = new URL(url);
+      if (target.pathname === '/3/search/tv') {
+        return target.searchParams.get('query') === name ? response({ total_pages: 1, results: [match], ...changes }) :
+          response({ total_pages: 0, results: [] });
+      }
+      if (target.pathname === '/3/tv/8123/season/2') {
+        detail.push(target);
+        return response({ id: 5501, name: 'Season 2', season_number: 2, air_date: '2025-12-16', poster_path: '/s2.jpg', ...changes });
+      }
+      throw new Error(`unexpected URL: ${url}`);
+    } });
+    const result = await helpers.searchTMDBImage({ title: '黑白厨师：料理阶级战争第2季', year: 2026, mediaType: '综艺', regional: '韩国' });
+    assert.equal(result?.url, undefined);
+    assert.equal(detail.length > 0, expectedDetail);
+  });
+});
+
+test('independent airing evidence verifies a Korean seed through its original title without searches', async () => {
+  const show = { id: 'different-source-id', seedId: 'seed-kitchen', title: '菜鸟炊事兵', year: 2026, mediaType: '电视剧', regional: '韩国' };
+  const item = { seedId: show.seedId, title: show.title, year: 2026, tmdbId: 295509, aliases: ['취사병 전설이 되다'] };
+  const requests = [];
+  const { helpers } = loadHelpers({ env: { TMDB_TOKEN: 'test' }, koreanEvidence: { titles: { kitchen: item }, charts: [] },
+    fetchImpl: async url => {
+      const target = new URL(url); requests.push(target.pathname);
+      if (target.pathname === '/3/tv/295509') return response({ id: 295509, name: '未收录的新译名',
+        original_name: '취사병 전설이 되다', first_air_date: '2026-05-11', origin_country: ['KR'], poster_path: '/kitchen.jpg' });
+      if (target.pathname === '/3/tv/295509/external_ids') return response({});
+      throw new Error(`unexpected URL: ${url}`);
+    } });
+  const result = await helpers.searchTMDBImage(show);
+  assert.equal(result?.query, 'verified:295509');
+  assert.equal(result?.matchedTitle, '취사병 전설이 되다');
+  assert.deepEqual(requests, ['/3/tv/295509', '/3/tv/295509/external_ids']);
+  assert.ok(helpers.isReusableTMDBCoverCache({ ...result, title: show.title,
+    year: show.year, regional: show.regional, mediaType: show.mediaType, source: 'tmdb', version: 16 }, show));
+  assert.ok(!helpers.isReusableTMDBCoverCache({ ...result, title: show.title,
+    year: show.year, regional: show.regional, mediaType: show.mediaType, source: 'tmdb', version: 16 }, { ...show, seedId: 'wrong' }));
+});
+
+test('first TMDB match upgrades a real low-res default poster from the same gallery', async () => {
+  const show = { id: 'native-poster', title: '测试剧优先高清海报', year: 2026, mediaType: '电视剧', regional: '韩国',
+    category: 'korean_drama', coverImg: 'https://static.yfsp.tv/fallback.gif' };
+  let galleries = 0;
+  const { helpers, files } = loadHelpers({ env: { TMDB_TOKEN: 'test' }, fetchImpl: async url => {
+    const path = new URL(url).pathname;
+    if (path === '/3/search/tv') return response({ results: [{ id: 810001, name: show.title, first_air_date: '2026-01-01',
+      origin_country: ['KR'], poster_path: '/low.jpg' }] });
+    if (path === '/3/tv/810001/external_ids') return response({ id: 810001 });
+    if (path === '/3/tv/810001/images') {
+      galleries++;
+      return response({ id: 810001, posters: [
+        { file_path: '/low.jpg', width: 500, height: 750, iso_639_1: 'zh' },
+        { file_path: '/hd.jpg', width: 1400, height: 2100, iso_639_1: 'ko' },
+      ] });
+    }
+    throw Error('unexpected lookup ' + path);
+  } });
+  await helpers.enrichCoversFromTMDB([show], { auditPosters: true });
+  const entry = JSON.parse(files.get(join(dataDir, 'image_cache.json')))[show.id];
+  assert.equal(galleries, 1);
+  assert.equal(show.coverImg, 'https://image.tmdb.org/t/p/original/hd.jpg');
+  assert.equal(show.coverQuality, 'hd');
+  assert.equal(entry.posterInspection.width, 1400);
+  assert.equal(entry.posterInspection.url, show.coverImg);
+  assert.equal(show.yfspCoverImg, 'https://static.yfsp.tv/fallback.gif');
+});
+
+test('scheduled cover maintenance revisits only due verified caches and does not re-search identities', async () => {
+  const base = { title: '定时补海报测试剧', year: 2026, mediaType: '电视剧', regional: '韩国',
+    category: 'korean_drama', coverImg: 'https://static.yfsp.tv/fallback.gif', id: 'refresh-poster' };
+  const existing = {
+    title: base.title, matchedTitle: base.title, year: base.year, regional: base.regional, mediaType: base.mediaType,
+    tmdbId: 810002, tmdbUrl: 'https://www.themoviedb.org/tv/810002', version: 16, source: 'tmdb',
+    url: 'https://image.tmdb.org/t/p/original/old.jpg',
+    externalMetadataState: 'complete', externalMetadataCheckedAt: '2026-09-29T00:00:00Z',
+  };
+  const run = async (entry, date, withHD) => {
+    const paths = [];
+    const { helpers, files } = loadHelpers({ date, env: { TMDB_TOKEN: 'test' },
+      initialFiles: { [join(dataDir, 'image_cache.json')]: JSON.stringify({ [base.id]: entry }) },
+      fetchImpl: async url => {
+        const path = new URL(url).pathname; paths.push(path);
+        const posters = [{ file_path: '/old.jpg', width: 576, height: 865 }];
+        if (withHD) posters.push({ file_path: '/new.jpg', width: 1400, height: 2100 });
+        return response({ id: 810002, posters });
+      },
+    });
+    const show = { ...base };
+    await helpers.enrichCoversFromTMDB([show], { auditPosters: true });
+    const saved = JSON.parse(files.get(join(dataDir, 'image_cache.json')))[base.id];
+    return { show, saved, paths };
+  };
+  const old = await run(existing, '2026-09-30T00:00:00Z', false);
+  assert.equal(old.show.coverQuality, 'low');
+  assert.equal(old.show.coverImg, existing.url);
+  assert.deepEqual(old.paths, ['/3/tv/810002/images']);
+  const notDue = await run(old.saved, '2026-10-01T00:00:00Z', true);
+  assert.equal(notDue.show.coverQuality, 'low');
+  assert.deepEqual(notDue.paths, []);
+  const upgraded = await run(old.saved, '2026-10-03T00:00:00Z', true);
+  assert.equal(upgraded.show.coverQuality, 'hd');
+  assert.match(upgraded.show.coverImg, /new\.jpg$/);
+  assert.deepEqual(upgraded.paths, ['/3/tv/810002/images']);
 });
