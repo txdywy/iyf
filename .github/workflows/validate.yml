@@ -67,7 +67,8 @@ jobs:
 
   browser:
     name: Browser smoke (Chromium and iPhone WebKit)
-    runs-on: ubuntu-latest
+    # Playwright 1.58 supports Ubuntu 24.04; pin the image instead of tracking latest.
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - name: Checkout
