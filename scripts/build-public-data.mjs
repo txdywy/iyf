@@ -20,7 +20,7 @@ const PUBLIC_SHOW_FIELDS = [
   'updateStatus', 'totalEpisodes', 'currentEpisode', 'isComplete', 'isSerial',
   'isClassic', 'isNew', 'primaryUrl', 'primaryUrlSource',
   'yfspUrl', 'tmdbUrl', 'doubanUrl', 'wikipediaUrl', 'imdbUrl',
-  'tmdbCoverPending',
+  'tmdbCoverPending', 'coverQuality',
 ];
 // 前端把缺省、null、空字符串、空数组和 false 标记视为同一含义；这些值不必逐条下发。
 // 首次发现时间、观测时间、更新信息与简介来源按原值保留，维持公开字段的既有语义。
