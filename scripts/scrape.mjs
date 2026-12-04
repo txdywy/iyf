@@ -5539,6 +5539,8 @@ function simplifyTitleForSearch(title = '') {
 
 // 已知标题 → TMDB ID 直接映射,跳过搜索(搜索命中率低的中文/韩文标题)
 const TMDB_ID_MAP = {
+  // Mad Concrete Dreams（대한민국에서 건물주 되는 법），固定已核实的主体而非中文译名搜索。
+  '在韩国成为房主的方法': { id: 281965, kind: 'tv', year: 2026, regional: '韩国', mediaType: '电视剧' },
   '解不开的我们': { id: 318634, kind: 'tv', year: 2026, regional: '韩国', mediaType: '电视剧' },
   '最后一桌': { id: 316702, kind: 'tv', year: 2026, regional: '韩国', mediaType: '电视剧' },
   // 日韩合拍，TMDB 登记为日本剧（中文名《莓好遇见你》），按地区和中文名都匹配不到。

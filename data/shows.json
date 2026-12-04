@@ -9932,7 +9932,7 @@
       "actor": "河正宇,林秀晶,金准韩,郑秀晶,沈恩敬",
       "description": "负债累累的生计型房主，为了保护比生命更珍贵的家人和建筑而参与犯罪的故事。",
       "descriptionSource": "yfsp",
-      "coverImg": "https://static.kubb.tv/upload/video/202603141241104136281.gif",
+      "coverImg": "https://image.tmdb.org/t/p/original/vX5dzW0qmFvrhTsTQj4IPZHnbpt.jpg",
       "updateStatus": "12集全",
       "updateMsg": "周六、日",
       "totalEpisodes": 12,
@@ -9956,8 +9956,7 @@
       "category": "korean_drama",
       "source": "api_index",
       "yfspCoverImg": "https://static.kubb.tv/upload/video/202603141241104136281.gif",
-      "coverSource": "yfsp",
-      "tmdbCoverPending": true,
+      "coverSource": "tmdb",
       "aiDiscoveryOk": true,
       "aiDiscoveryScore": 42,
       "aiDiscoveryReason": "犯罪元素部分匹配，但惊悚沉重且口碑一般。",
@@ -9972,7 +9971,9 @@
       "sourceSearchCheckedAt": "2026-12-02T11:00:08.484Z",
       "doubanId": "37194407",
       "doubanMatchedTitle": "在韩国成为房主的方法",
-      "doubanMatchedSeasonNumber": 0
+      "doubanMatchedSeasonNumber": 0,
+      "tmdbId": 281965,
+      "tmdbUrl": "https://www.themoviedb.org/tv/281965"
     },
     {
       "id": "QnSyyKFjixv",
