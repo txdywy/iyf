@@ -131,7 +131,7 @@ test('the real deployment build is repeatable and publishes only validated publi
     }
     const paths = readdirSync(output, { recursive: true, withFileTypes: true })
       .filter(entry => entry.isFile()).map(entry => join(entry.parentPath, entry.name).slice(output.length + 1)).sort();
-    assert.deepEqual(paths, ['404.html', '_headers', assetPath(sourceRoot, 'css/style.css'), 'data/shows.json', 'index.html', assetPath(sourceRoot, 'js/app.js'), 'robots.txt']);
+    assert.deepEqual(paths, ['404.html', '_headers', assetPath(sourceRoot, 'css/style.css'), 'data/details.json', 'data/shows.json', 'index.html', assetPath(sourceRoot, 'js/app.js'), 'robots.txt']);
     for (const [path, attribute] of [['css/style.css', 'href'], ['js/app.js', 'src']]) {
       const source = readFileSync(join(sourceRoot, path));
       const versionedPath = assetPath(sourceRoot, path);
@@ -146,6 +146,13 @@ test('the real deployment build is repeatable and publishes only validated publi
     const source = JSON.parse(read(join(sourceRoot, 'data/shows.json')));
     const published = JSON.parse(read(join(output, 'data/shows.json')));
     assert.equal(published.lastUpdated, source.lastUpdated);
+    const detail = JSON.parse(read(join(output, 'data/details.json')));
+    assert.match(published.detailRevision, /^[a-f0-9]{64}$/u);
+    assert.equal(detail.detailRevision, published.detailRevision);
+    const withDescription = published.koreanDramas.find(show => Number.isSafeInteger(show.detailIndex) && detail.details[show.detailIndex]?.description);
+    assert.ok(withDescription);
+    assert.equal(Object.hasOwn(withDescription, 'description'), false);
+    assert.ok(detail.details[withDescription.detailIndex].description);
     assert.deepEqual(published.koreanDramas.map(show => show.id), source.koreanDramas.map(show => show.id));
     assert.deepEqual(published.chineseVariety.map(show => show.id), source.chineseVariety.map(show => show.id));
     assert.equal(Object.hasOwn(published, 'otherDramas'), false);
@@ -173,7 +180,7 @@ test('the public payload omits private source and AI run diagnostics', t => {
   }
   // koreanHot 取决于已提交数据中的榜单证据，buildKoreanHotList 可能返回 null，因此只在存在时校验其形状。
   const optional = Object.hasOwn(published, 'koreanHot') ? ['koreanHot'] : [];
-  assert.deepEqual(Object.keys(published).sort(), ['chineseVariety', 'generatedAt', 'koreanDramas', ...optional, 'lastUpdated', 'sourceStatus', 'stats']);
+  assert.deepEqual(Object.keys(published).sort(), ['chineseVariety', 'detailRevision', 'generatedAt', 'koreanDramas', ...optional, 'lastUpdated', 'sourceStatus', 'stats']);
   if (optional.length) assert.ok(Array.isArray(published.koreanHot.shows), 'koreanHot must carry a shows array when present');
 });
 
@@ -240,7 +247,7 @@ test('rebuilding replaces only obsolete owned assets and migrates legacy stable 
     const result = build(output, sourceRoot);
     assert.equal(result.status, 0, result.stderr);
     const paths = readdirSync(output, { recursive: true, withFileTypes: true }).filter(entry => entry.isFile());
-    assert.equal(paths.length, 7);
+    assert.equal(paths.length, 8);
     for (const oldPath of oldAssets) assert.equal(existsSync(join(output, oldPath)), false);
     for (const path of ['css/style.css', 'js/app.js']) {
       const current = assetPath(sourceRoot, path);

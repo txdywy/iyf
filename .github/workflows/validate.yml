@@ -64,3 +64,29 @@ jobs:
           fi
         env:
           BEFORE_SHA: ${{ github.event.before }}
+
+  browser:
+    name: Browser smoke (Chromium and iPhone WebKit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: '.node-version'
+          package-manager-cache: false
+
+      - name: Install pinned browser test runner
+        run: |
+          npm install --prefix "$RUNNER_TEMP/iyf-browser" --ignore-scripts --no-audit --no-fund playwright@1.58.2
+          node "$RUNNER_TEMP/iyf-browser/node_modules/playwright/cli.js" install --with-deps --only-shell chromium webkit
+
+      - name: Test real browser behavior on the built site
+        run: |
+          node scripts/build-site.mjs
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/iyf-browser/node_modules/playwright" node scripts/browser-smoke.cjs

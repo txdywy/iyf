@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { applyPosterGallery, getPosterAuditTarget, isPosterAuditDue, notePosterAuditFailure, posterCoverQuality } from './tmdb-poster-maintenance.mjs';
+import { applyPosterGallery, getPosterAuditTarget, isPosterAuditDue, notePosterAuditFailure, posterCoverQuality, getPosterRecoveryProbe, summarizePublishedPosterCoverage } from './tmdb-poster-maintenance.mjs';
 
 const current = 'https://image.tmdb.org/t/p/original/current.jpg';
 const now = Date.parse('2026-12-04T08:30:00Z');
@@ -41,4 +41,40 @@ test('an original URL is unknown until measured, then low is revisited and upgra
   assert.ok(applyPosterGallery(entry, target, { id: 123, posters: [low] }, { now: due }));
   assert.equal(posterCoverQuality(entry), 'hd');
   assert.match(entry.url, /real-hd/);
+});
+
+test('a low cached measurement does not authorize promotion from a later gallery where the URL is omitted or unmeasured', () => {
+  const entry = series();
+  const target = getPosterAuditTarget(entry, { mediaType: '电视剧' });
+  applyPosterGallery(entry, target, { id: 123, posters: [low] }, { now });
+  const later = now + 3 * 86_400_000;
+  for (const posters of [[hd], [{ file_path: '/current.jpg' }, hd]]) {
+    assert.equal(getPosterRecoveryProbe(entry, target, { id: 123, posters }, {}), current);
+    assert.ok(applyPosterGallery(entry, target, { id: 123, posters }, { now: later }));
+    assert.equal(entry.url, current);
+    assert.equal(posterCoverQuality(entry), 'low');
+  }
+  assert.equal(getPosterRecoveryProbe(entry, target, { id: 124, posters: [hd] }, {}), '');
+  assert.equal(getPosterRecoveryProbe(entry, target, { id: 123, posters: [{ file_path: '/unmeasured.jpg' }] }, {}), '');
+  assert.ok(applyPosterGallery(entry, target, { id: 123, posters: [hd] }, {
+    now: later, missingOriginalUrl: 'https://image.tmdb.org/t/p/original/other.jpg',
+  }));
+  assert.equal(entry.url, current);
+});
+
+test('a confirmed broken original can recover with a measured same-entity portrait, even if it is low', () => {
+  const entry = series();
+  const target = getPosterAuditTarget(entry, { mediaType: '电视剧' });
+  applyPosterGallery(entry, target, { id: 123, posters: [{ ...hd, file_path: '/current.jpg' }] }, { now });
+  const replacement = { file_path: '/working.jpg', width: 600, height: 900 };
+  assert.ok(applyPosterGallery(entry, target, { id: 123, posters: [replacement] }, { now, missingOriginalUrl: current }));
+  assert.match(entry.url, /working/);
+  assert.equal(posterCoverQuality(entry), 'low');
+});
+
+test('public cover metrics separate origin, measured native quality, missing dimensions and backup source', () => {
+  const show = coverQuality => ({ coverImg: current, coverQuality });
+  assert.deepEqual(summarizePublishedPosterCoverage([
+    show('hd'), show('low'), show('unknown'), show(), { coverImg: 'https://static.kubb.tv/a.jpg', coverQuality: 'hd' },
+  ]), { total: 5, tmdb: 4, hd: 1, low: 1, unknown: 2, fallback: 1 });
 });

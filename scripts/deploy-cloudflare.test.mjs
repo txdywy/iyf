@@ -19,6 +19,7 @@ const CONTENT_TYPES = {
   'css/style.css': 'text/css',
   'js/app.js': 'application/javascript',
   'data/shows.json': 'application/json',
+  'data/details.json': 'application/json',
   'robots.txt': 'text/plain',
   '404.html': 'text/html',
 };
@@ -35,6 +36,7 @@ function createHarness(t, {
     ['css/style.css', '.fixture { color: #123456; }\n'],
     ['js/app.js', 'console.log("部署测试");\n'],
     ['data/shows.json', JSON.stringify({ lastUpdated: LAST_UPDATED, stats: { koreanDramas: 0, chineseVariety: 0 }, koreanDramas: [], chineseVariety: [] }) + '\n'],
+    ['data/details.json', '{"details":[]}\n'],
     ['robots.txt', 'User-agent: *\nAllow: /\nDisallow: /data/\n'],
     ['404.html', '<!doctype html><title>页面未找到</title><a href="/">返回首页</a>\n'],
   ]);
@@ -51,6 +53,7 @@ function createHarness(t, {
     [cssPath, 'css/style.css'],
     [jsPath, 'js/app.js'],
     ['/data/shows.json', 'data/shows.json'],
+    ['/data/details.json', 'data/details.json'],
     ['/robots.txt', 'robots.txt'],
     ['/__deployment_404_check__', '404.html'],
   ]);
@@ -109,7 +112,7 @@ function createHarness(t, {
 
 test('Cloudflare deployment verifies every artifact file with versioned asset URLs', async t => {
   const h = createHarness(t);
-  assert.deepEqual(await h.run(), { lastUpdated: LAST_UPDATED, files: 6, origin: PAGES_ORIGIN, verifiedOrigins: VERIFIED_ORIGINS });
+  assert.deepEqual(await h.run(), { lastUpdated: LAST_UPDATED, files: 7, origin: PAGES_ORIGIN, verifiedOrigins: VERIFIED_ORIGINS });
   assert.equal(h.calls[0].options.method, 'POST');
   assert.deepEqual(h.calls.slice(1).map(call => call.address).sort(), VERIFIED_ORIGINS.flatMap(origin => [...h.routes.keys()].map(path => `${origin}${path}`)).sort());
   assert.deepEqual(h.waits, []);
@@ -147,7 +150,7 @@ test('Cloudflare deployment accepts directive case and optional whitespace in im
     publicReply: ({ file, headers }) => ['css/style.css', 'js/app.js'].includes(file)
       ? { headers: { ...headers, 'cache-control': 'PUBLIC, Max-Age = 31536000, IMMUTABLE' } } : {},
   });
-  assert.equal((await h.run()).files, 6);
+  assert.equal((await h.run()).files, h.routes.size);
 });
 
 test('Cloudflare deployment rejects CSS served with the wrong MIME type despite matching bytes', async t => {
@@ -190,7 +193,7 @@ for (const javascriptType of ['text/javascript', 'application/javascript']) {
         return { headers: { ...headers, 'content-type': `${contentType.toUpperCase()} ; charset=UTF-8` } };
       },
     });
-    assert.equal((await h.run()).files, 6);
+    assert.equal((await h.run()).files, h.routes.size);
     assert.deepEqual(h.waits, []);
   });
 }
@@ -352,10 +355,10 @@ test('Cloudflare deployment never requests future assets while either homepage s
       if (prematureAssetRequest && ['css/style.css', 'js/app.js'].includes(file)) return { body: 'poisoned edge cache' };
     },
   });
-  assert.equal((await h.run()).files, 6);
+  assert.equal((await h.run()).files, h.routes.size);
   assert.equal(prematureAssetRequest, false);
   assert.deepEqual(h.waits, [10, 10]);
-  assert.equal(h.calls.length, 1 + 2 * 2 + 12);
+  assert.equal(h.calls.length, 1 + 2 * 2 + 2 * h.routes.size);
 });
 
 test('Cloudflare deployment waits until data and both assets match in the same poll', async t => {
@@ -367,9 +370,9 @@ test('Cloudflare deployment waits until data and both assets match in the same p
         || (poll === 2 && file === 'css/style.css')) return { body: `${body}\n旧版本` };
     },
   });
-  assert.deepEqual(await h.run(), { lastUpdated: LAST_UPDATED, files: 6, origin: PAGES_ORIGIN, verifiedOrigins: VERIFIED_ORIGINS });
+  assert.deepEqual(await h.run(), { lastUpdated: LAST_UPDATED, files: 7, origin: PAGES_ORIGIN, verifiedOrigins: VERIFIED_ORIGINS });
   assert.equal(h.calls.filter(call => call.options.method === 'POST').length, 1);
-  assert.equal(h.calls.length, 1 + 4 * 12);
+  assert.equal(h.calls.length, 1 + 4 * 2 * h.routes.size);
   assert.deepEqual(h.waits, [10, 10, 10]);
 });
 
@@ -393,7 +396,7 @@ test('Cloudflare deployment recovers from a transient verification request failu
   const h = createHarness(t, {
     publicReply: ({ file, poll }) => poll === 0 && file === 'data/shows.json' ? { error: new Error('temporary outage') } : {},
   });
-  assert.equal((await h.run()).files, 6);
+  assert.equal((await h.run()).files, h.routes.size);
   assert.deepEqual(h.waits, [10]);
 });
 
@@ -512,7 +515,7 @@ test('Cloudflare deployment times out with stale files and bounds the final poll
   const h = createHarness(t, { publicReply: ({ file }) => file === 'data/shows.json' ? { body: '{}' } : {} });
   await assert.rejects(h.run({ artifactSha: ARTIFACT_SHA, readMainSha: async () => ARTIFACT_SHA }), /did not match.*deployment timeout/);
   assert.deepEqual(h.waits, [10, 10, 5]);
-  assert.equal(h.calls.length, 1 + 3 * 12);
+  assert.equal(h.calls.length, 1 + 3 * 2 * h.routes.size);
   assert.ok(h.logs.every(message => !message.includes('production matches')));
   assert.ok(h.logs.every(message => !message.includes(HOOK_URL)));
 });
@@ -563,7 +566,7 @@ test('Cloudflare deployment waits for fresh data and security headers on the cus
       return {};
     },
   });
-  assert.deepEqual(await h.run(), { lastUpdated: LAST_UPDATED, files: 6, origin: PAGES_ORIGIN, verifiedOrigins: VERIFIED_ORIGINS });
+  assert.deepEqual(await h.run(), { lastUpdated: LAST_UPDATED, files: 7, origin: PAGES_ORIGIN, verifiedOrigins: VERIFIED_ORIGINS });
   assert.deepEqual(h.waits, [10, 10]);
 });
 
@@ -689,4 +692,15 @@ test('Cloudflare verification rejects a canonical redirect to the Pages host', a
     ? { status: 301, headers: { location: PAGES_ORIGIN } } : {} });
   await assert.rejects(h.run(), /HTTP 301/u);
   assert.ok(h.calls.slice(1).every(call => call.options.redirect === 'manual'));
+});
+
+test('read-only probe checks details and never calls the deploy hook', async t => {
+  const h = createHarness(t);
+  const result = await h.run({ probeOnly: true, hookUrl: undefined, artifactSha: ARTIFACT_SHA, readMainSha: async () => ARTIFACT_SHA });
+  assert.equal(result.verifiedOrigins.length, 2);
+  assert.equal(h.calls.filter(x => x.address.endsWith('/data/details.json')).length, 2);
+  assert.ok(h.calls.every(x => x.options.method !== 'POST'));
+  const stale = createHarness(t, { publicReply: ({ file }) => file === 'data/details.json' ? { status: 404 } : {} });
+  await assert.rejects(stale.run({ probeOnly: true, hookUrl: undefined }), /data\/details\.json: HTTP 404/);
+  assert.deepEqual(stale.waits, []);
 });

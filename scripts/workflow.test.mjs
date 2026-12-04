@@ -100,3 +100,10 @@ test('Dependabot groups action updates and waits for a cooldown', () => {
   assert.match(dependabot, /cooldown:\n\s+default-days: 7/u);
   assert.match(dependabot, /groups:\n\s+github-actions:\n\s+patterns:\n\s+- '\*'/u);
 });
+
+test('only a no-scrape schedule may skip upload after both live artifacts match', () => {
+  const scrape = jobBlock(deploy, 'scrape');
+  assert.match(scrape, /if: github\.event_name == 'schedule' && steps\.mode\.outputs\.scrape == 'false' && steps\.commit\.outputs\.publish == 'true'/u);
+  assert.match(scrape, /publish: \$\{\{ steps\.commit\.outputs\.publish == 'true' && steps\.published\.outputs\.matched != 'true' \}\}/u);
+  assert.match(scrape, /run: node scripts\/check-published-artifacts\.mjs/u);
+});

@@ -11,7 +11,7 @@ const root = realpathSync(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const output = resolveBuildOutput(root, process.argv.slice(2), 'site', 'build-site.mjs');
 
 const assets = readSiteAssets(root);
-const files = new Set(['index.html', '404.html', '_headers', 'robots.txt', 'data/shows.json', ...assets.map(asset => asset.outputPath)]);
+const files = new Set(['index.html', '404.html', '_headers', 'robots.txt', 'data/shows.json', 'data/details.json', ...assets.map(asset => asset.outputPath)]);
 const directories = new Set(['css', 'js', 'data']);
 const isOwnedAsset = path => ['css/style.css', 'js/app.js'].includes(path) ||
   /^css\/style\.[a-f0-9]{12}\.css$/u.test(path) || /^js\/app\.[a-f0-9]{12}\.js$/u.test(path);

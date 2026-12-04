@@ -4310,3 +4310,93 @@ test('scheduled cover maintenance revisits only due verified caches and does not
   assert.match(upgraded.show.coverImg, /new\.jpg$/);
   assert.deepEqual(upgraded.paths, ['/3/tv/810002/images']);
 });
+
+test('cover audit replaces an omitted original only when the exact CDN path returns 404 or 410', async t => {
+  for (const status of [200, 301, 403, 404, 405, 410, 429, 503, 'timeout']) await t.test(String(status), async () => {
+    const show = { id: 'public-poster', category: 'korean_drama', title: '可复查海报测试韩剧', year: 2026, mediaType: '电视剧', regional: '韩国' };
+    const url = 'https://image.tmdb.org/t/p/original/omitted.jpg';
+    const entry = {
+      title: show.title, matchedTitle: show.title, year: 2026, regional: '韩国', mediaType: '电视剧', source: 'tmdb', version: 16,
+      url, tmdbId: 1875, tmdbUrl: 'https://www.themoviedb.org/tv/1875', externalMetadataState: 'complete',
+      externalMetadataCheckedAt: '2026-09-29T00:00:00Z',
+      posterInspection: { version: 1, url, width: 500, height: 750, nextAt: Date.parse('2026-09-29T00:00:00Z') },
+    };
+    const calls = [];
+    const { helpers, files } = loadHelpers({ env: { TMDB_TOKEN: 'test' },
+      initialFiles: { [join(dataDir, 'image_cache.json')]: JSON.stringify({ [show.id]: entry }) },
+      fetchImpl: async (requestUrl, options) => {
+        calls.push([requestUrl, options]);
+        if (requestUrl === 'https://api.themoviedb.org/3/tv/1875/images') return response({
+          id: 1875, posters: [{ file_path: '/replacement.jpg', width: 1400, height: 2100 }],
+        });
+        assert.equal(requestUrl, url);
+        assert.equal(options.method, 'HEAD');
+        assert.equal(options.redirect, 'error');
+        assert.equal(options.headers, undefined);
+        if (status === 'timeout') throw new Error('timeout');
+        return response({}, { status });
+      },
+    });
+    await helpers.enrichCoversFromTMDB([show], { auditPosters: true });
+    const recovered = [404, 410].includes(status);
+    assert.deepEqual(calls.map(([requestUrl]) => requestUrl), ['https://api.themoviedb.org/3/tv/1875/images', url]);
+    assert.equal(show.coverImg, recovered ? 'https://image.tmdb.org/t/p/original/replacement.jpg' : url);
+    assert.equal(show.coverQuality, recovered ? 'hd' : 'low');
+    const saved = JSON.parse(files.get(join(dataDir, 'image_cache.json')))[show.id];
+    assert.equal(saved.posterInspection.url, show.coverImg);
+    assert.equal(saved.posterInspection.failures, status === 200 || recovered ? undefined : 1);
+  });
+});
+
+test('unpublished shows hydrate cached data without spending TMDB matching, metadata, gallery, or probe bandwidth', async () => {
+  const uncached = { id: 'private-uncached', title: '月下远洋航船', category: 'other_drama', mediaType: '电影',
+    year: 2026, regional: '美国', coverImg: 'https://static.kubb.tv/retained.jpg' };
+  const cached = { ...uncached, id: 'private-cached', title: '太空谜题纪录专题' };
+  const url = 'https://image.tmdb.org/t/p/original/offline.jpg';
+  const entry = { title: cached.title, matchedTitle: cached.title, year: 2026, regional: '美国', mediaType: '电影',
+    source: 'tmdb', version: 16, url, tmdbId: 1876, tmdbUrl: 'https://www.themoviedb.org/movie/1876',
+    externalMetadataState: 'unknown', externalMetadataCheckedAt: '2026-08-01T00:00:00Z' };
+  const calls = [];
+  const { helpers, files } = loadHelpers({ env: { TMDB_TOKEN: 'test' },
+    initialFiles: { [join(dataDir, 'image_cache.json')]: JSON.stringify({ [cached.id]: entry }) },
+    fetchImpl: async (requestUrl) => { calls.push(requestUrl); throw new Error('unexpected network call'); },
+  });
+  await helpers.enrichCoversFromTMDB([uncached, cached], { auditPosters: true });
+  assert.deepEqual(calls, []);
+  assert.equal(uncached.coverImg, 'https://static.kubb.tv/retained.jpg');
+  assert.equal(cached.coverImg, url);
+  assert.equal(JSON.parse(files.get(join(dataDir, 'image_cache.json')))[uncached.id], undefined);
+});
+
+test('missing-original HEAD probes are globally capped and deferred originals keep their measured quality', async () => {
+  const originals = new Map();
+  const shows = Array.from({ length: 9 }, (_, i) => ({
+    id: `poster-quota-${i}`, category: 'variety', title: `独立海报预算测试节目 ${i} 分组`, regional: '大陆', mediaType: '综艺', year: 2026,
+  }));
+  const cache = Object.fromEntries(shows.map((show, i) => {
+    const id = 18000 + i;
+    const url = `https://image.tmdb.org/t/p/original/older-${i}.jpg`;
+    originals.set(show.id, url);
+    return [show.id, { title: show.title, matchedTitle: show.title, mediaType: '综艺', year: 2026, regional: '大陆', source: 'tmdb',
+      version: 16, url, tmdbId: id, tmdbUrl: `https://www.themoviedb.org/tv/${id}`,
+      externalMetadataState: 'complete', externalMetadataCheckedAt: '2026-09-29T00:00:00Z',
+      posterInspection: { version: 1, url, width: 1400, height: 2100, nextAt: Date.parse('2026-09-29T00:00:00Z') },
+    }];
+  }));
+  const probes = [];
+  const { helpers, files } = loadHelpers({ env: { TMDB_TOKEN: 'test' },
+    initialFiles: { [join(dataDir, 'image_cache.json')]: JSON.stringify(cache) },
+    fetchImpl: async (url, options) => {
+      if (options.method === 'HEAD') { probes.push(url); return response({}, { status: 410 }); }
+      const id = Number(new URL(url).pathname.split('/')[3]);
+      return response({ id, posters: [{ file_path: `/new-${id}.jpg`, width: 1600, height: 2400 }] });
+    },
+  });
+  await helpers.enrichCoversFromTMDB(shows, { auditPosters: true });
+  assert.equal(probes.length, 8);
+  const pending = shows.filter(show => show.coverImg === originals.get(show.id));
+  assert.equal(pending.length, 1);
+  assert.equal(pending[0].coverQuality, 'hd');
+  const saved = JSON.parse(files.get(join(dataDir, 'image_cache.json')))[pending[0].id];
+  assert.equal(saved.posterInspection.nextAt, Date.parse('2026-09-30T15:00:00Z'));
+});

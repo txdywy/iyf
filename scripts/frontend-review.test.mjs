@@ -159,7 +159,7 @@ function createApp(fetchImpl = async () => { throw new Error('unexpected fetch')
   vm.runInContext(app.replace(/\}\)\(\);\s*$/u, `
     globalThis.helpers = {
       init, loadData, switchTab, applyFilters, bindTabs, bindFilters, bindContentNavigation, bindLoadMore, loadMoreShows, getDataFreshness,
-      toFiniteNumber, safeExternalUrl, escapeHtml, formatVarietyStatus, renderCard, isShowDataset, handleUrlStateChange,
+      toFiniteNumber, safeExternalUrl, escapeHtml, formatVarietyStatus, renderCard, isShowDataset, isDetailDataset, handleUrlStateChange,
       bindCardActions, bindQuickFilters, updateQuickFilters, getShowMark, setMark, getMarkKey,
       renderDetail, openDetail, syncDetailFromUrl, bindDetail, getDetailShareUrl, toggleCardMark, findShowById, refreshExpiredSchedule,
       setAllData: value => { allData = value; migrateMarks(); updateHotTabVisibility(); },
@@ -1516,9 +1516,11 @@ test('the public payload omits empty optional fields without changing what the f
     const output = join(directory, 'shows.json');
     execFileSync(process.execPath, [fileURLToPath(new URL('./build-public-data.mjs', import.meta.url)), '--output', output]);
     const published = JSON.parse(readFileSync(output, 'utf8'));
+    const details = JSON.parse(readFileSync(join(directory, 'details.json'), 'utf8'));
     const source = JSON.parse(readFileSync(new URL('../data/shows.json', import.meta.url), 'utf8'));
     const { helpers } = createApp();
     assert.ok(helpers.isShowDataset(published));
+    assert.ok(helpers.isDetailDataset(details, published.detailRevision));
     const evidence = loadKoreanDramaEvidence();
     const verbatim = new Set(['firstSeenAt', 'scrapedAt', 'updateMsg', 'descriptionSource']);
     const referenceTime = Date.parse(published.generatedAt);
@@ -1532,7 +1534,13 @@ test('the public payload omits empty optional fields without changing what the f
           if (verbatim.has(field)) continue;
           assert.ok(value !== null && value !== '' && value !== false && !(Array.isArray(value) && !value.length), `${category}[${index}].${field} is empty`);
         }
-        assert.equal(show.description || '', original.description || '', 'descriptions are never truncated');
+        const prose = details.details[show.detailIndex] || {};
+        for (const field of ['description', 'descriptionSource', 'aiReason']) {
+          assert.equal(Object.hasOwn(show, field), false, 'detail text is not part of the cold list');
+          assert.equal(prose[field] ?? '', original[field] ?? '', `${field} is preserved in the sidecar`);
+        }
+        assert.equal(show.actor || '', original.actor || '', 'actor search data stays in the cold list');
+        assert.equal(helpers.renderDetail(show, 2026, referenceTime, prose), helpers.renderDetail(original, 2026, referenceTime));
         assert.equal(show.lastLiveAt, original.lastLiveAt || undefined, 'live observation time is published for play-count freshness');
         assert.equal(Object.hasOwn(show, 'isAutoDiscovered'), false, 'the internal discovery flag is no longer rendered');
         assert.equal(withoutDelay(helpers.renderCard(show, 0, 2026, referenceTime)),
@@ -2019,4 +2027,58 @@ test('an open TVmaze tab can refresh an expired calendar date on return', async 
   instant += 2 * 60_000;
   helpers.refreshExpiredSchedule();
   assert.equal(dates[calls], '2026-12-03');
+});
+
+test('sidecar is lazy and cached by revision while legacy inline detail remains usable', async () => {
+  const rev = 'a'.repeat(64);
+  const body = {detailRevision: rev, details: [{description: '详情侧车 <安全>', descriptionSource: 'ai', aiReason: '有演技'}]};
+  const data = snapshot();
+  Object.assign(data, {detailRevision: rev});
+  Object.assign(data.koreanDramas[0], {detailIndex: 0, actor: '能搜索的演员'});
+  const requests = [];
+  const client = createApp(async url => {
+    requests.push(url);
+    return {ok: true, json: async () => url === 'data/details.json' ? body : data};
+  });
+  const {dialog, content} = detailDialog(client);
+  const pane = {innerHTML: ''};
+  dialog.querySelector = selector => selector === '[data-detail-prose]' ? pane : null;
+  await client.helpers.loadData();
+  assert.deepEqual(requests, ['data/shows.json'], 'no initial sidecar request');
+  assert.equal(client.helpers.openDetail(data.koreanDramas[0]), true);
+  assert.match(content.innerHTML, /能搜索的演员/u);
+  assert.match(content.innerHTML, /正在加载简介/u);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(requests, ['data/shows.json', 'data/details.json']);
+  assert.match(pane.innerHTML, /详情侧车 &lt;安全&gt;/u);
+
+  const offline = createApp(async () => { throw new Error('offline'); }, data, Date.now(), client.otherStorage);
+  const old = detailDialog(offline);
+  await offline.helpers.loadData();
+  offline.helpers.openDetail(data.koreanDramas[0]);
+  assert.match(old.content.innerHTML, /详情侧车 &lt;安全&gt;/u);
+  const inline = {...data.koreanDramas[0], description: '旧快照仍能显示'}; delete inline.detailIndex;
+  assert.match(offline.helpers.renderDetail(inline), /旧快照仍能显示/u);
+});
+
+test('an older or mismatched sidecar cannot hydrate a newer detail dialog', async () => {
+  const stale = 'b'.repeat(64), fresh = 'c'.repeat(64);
+  const a = snapshot(), b = snapshot();
+  a.detailRevision = stale; b.detailRevision = fresh;
+  a.koreanDramas[0].detailIndex = b.koreanDramas[0].detailIndex = 0;
+  const waiting = [];
+  const client = createApp(() => new Promise(resolve => waiting.push(resolve)));
+  const {dialog} = detailDialog(client);
+  const pane = {innerHTML: ''};
+  dialog.querySelector = selector => selector === '[data-detail-prose]' ? pane : null;
+  client.helpers.setAllData(a);
+  client.helpers.openDetail(a.koreanDramas[0], {push: false});
+  client.helpers.setAllData(b);
+  client.helpers.openDetail(b.koreanDramas[0], {push: false});
+  waiting[0]({ok: true, json: async () => ({detailRevision: stale, details: [{description:'旧版本'}]})});
+  waiting[1]({ok: true, json: async () => ({detailRevision: stale, details: [{description:'错版本'}]})});
+  await new Promise(resolve => setImmediate(resolve));
+  assert.doesNotMatch(pane.innerHTML, /旧版本|错版本/u);
+  assert.match(pane.innerHTML, /简介暂未加载.*重试简介/u);
+  assert.equal(client.otherStorage.has('iyf:show-details:v1'), false);
 });

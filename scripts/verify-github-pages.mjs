@@ -9,7 +9,7 @@ const hash = value => createHash('sha256').update(value).digest('hex');
 export async function verifyGitHubPages({
   outputRoot = 'site', fetchImpl = fetch,
   delay = ms => new Promise(resolveDelay => setTimeout(resolveDelay, ms)),
-  now = Date.now, timeoutMs = 300_000, pollIntervalMs = 10_000, log = console.log,
+  now = Date.now, timeoutMs = 300_000, pollIntervalMs = 10_000, log = console.log, probeOnly = false,
 } = {}) {
   const read = file => readFileSync(resolve(outputRoot, file));
   const index = read('index.html').toString('utf8');
@@ -27,6 +27,7 @@ export async function verifyGitHubPages({
     ['css/style.css', assetPaths.get('css/style.css'), 200, ['text/css']],
     ['js/app.js', assetPaths.get('js/app.js'), 200, ['text/javascript', 'application/javascript']],
     ['data/shows.json', 'data/shows.json', 200, ['application/json']],
+    ['data/details.json', 'data/details.json', 200, ['application/json']],
     ['robots.txt', 'robots.txt', 200, ['text/plain']],
     ['404.html', '404.html', 200, ['text/html']],
     // 检查真实深层缺失路径也返回本站的 404，避免误落到账号级错误页。
@@ -77,6 +78,7 @@ export async function verifyGitHubPages({
     const summary = failures.join('; ');
     if (summary !== previousSummary) log(`GitHub Pages verification pending: ${summary}`);
     previousSummary = summary;
+    if (probeOnly) break;
     const remaining = deadline - now();
     if (remaining > 0) await delay(Math.min(pollIntervalMs, remaining));
   }

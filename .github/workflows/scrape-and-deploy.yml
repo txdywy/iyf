@@ -6,7 +6,7 @@ on:
     # GitHub 在整点负载最高，整点计划曾持续延迟 3–6 小时，因此避开整点。
     - cron: '23 0,12 * * *'
     # 补偿计划 04:47/16:47 UTC：主计划仍可能延迟 2.5–9 小时或被丢弃。
-    # 已提交数据的 generatedAt 不足 8 小时时，定时运行不抓取，只按推送方式构建部署。
+    # 已提交数据的 generatedAt 不足 8 小时时，定时运行不抓取，只构建核对线上产物，有差异才发布。
     - cron: '47 4,16 * * *'
   workflow_dispatch:
   # push 只用已提交数据构建部署，不抓取，避免代码合并消耗每日免费 AI 配额。
@@ -33,7 +33,8 @@ jobs:
       contents: write
     outputs:
       scrape: ${{ steps.mode.outputs.scrape }}
-      publish: ${{ steps.commit.outputs.publish }}
+      publish: ${{ steps.commit.outputs.publish == 'true' && steps.published.outputs.matched != 'true' }}
+      already_current: ${{ steps.published.outputs.matched }}
       sha: ${{ steps.commit.outputs.sha }}
     steps:
       - name: Checkout
@@ -189,21 +190,28 @@ jobs:
         if: steps.commit.outputs.publish == 'true'
         run: node scripts/build-site.mjs
 
-      - name: Upload validated Cloudflare artifact
-        if: steps.commit.outputs.publish == 'true'
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
-        with:
-          name: cloudflare-pages
-          path: 'site'
-
       - name: Prepare GitHub Pages backup artifact
         if: steps.commit.outputs.publish == 'true'
         run: |
           cp -a site "$RUNNER_TEMP/iyf-github-pages"
           node scripts/prepare-github-pages.mjs --output "$RUNNER_TEMP/iyf-github-pages/404.html"
 
+      - name: Check whether the exact scheduled artifact is already live
+        id: published
+        if: github.event_name == 'schedule' && steps.mode.outputs.scrape == 'false' && steps.commit.outputs.publish == 'true'
+        env:
+          ARTIFACT_SHA: ${{ steps.commit.outputs.sha }}
+        run: node scripts/check-published-artifacts.mjs "$RUNNER_TEMP/iyf-github-pages"
+
+      - name: Upload validated Cloudflare artifact
+        if: steps.commit.outputs.publish == 'true' && steps.published.outputs.matched != 'true'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
+        with:
+          name: cloudflare-pages
+          path: 'site'
+
       - name: Upload GitHub Pages artifact
-        if: steps.commit.outputs.publish == 'true'
+        if: steps.commit.outputs.publish == 'true' && steps.published.outputs.matched != 'true'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
           path: '${{ runner.temp }}/iyf-github-pages'
@@ -323,4 +331,5 @@ jobs:
         env:
           # aiRunStatus 只描述写出快照的那次抓取：只有本轮抓取并发布时才评估 AI 状态，
           # 跳过抓取或未发布的运行仍检查快照时效，但不重复报告更早运行的 AI 停止。
+          IYF_DEPLOYMENT_RESULT: ${{ needs.scrape.outputs.already_current == 'true' && 'already-current' || (needs.deploy.result == 'success' && needs.deploy-cloudflare.result == 'success' && 'deployed' || 'not-verified') }}
           IYF_SCRAPED_THIS_RUN: ${{ needs.scrape.outputs.scrape == 'true' && needs.scrape.outputs.sha != '' && 'true' || 'false' }}

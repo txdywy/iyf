@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /data/
 Allow: /data/shows.json$
+Allow: /data/details.json$

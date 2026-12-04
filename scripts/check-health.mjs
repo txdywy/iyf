@@ -131,8 +131,14 @@ export function runHealthCheck({ path, now = Date.now(), env = process.env, log 
   const result = evaluateHealth(data, { now, scrapedThisRun: parseScrapedThisRun(env.IYF_SCRAPED_THIS_RUN) });
   for (const warning of result.warnings) log(`::warning::${warning}`);
   for (const message of result.errors) error(`::error::${message}`);
-  if (env.GITHUB_STEP_SUMMARY) appendFileSync(env.GITHUB_STEP_SUMMARY, renderSummary(data, result), 'utf8');
-  else log(renderSummary(data, result));
+  const deployment = {
+    'already-current': '本轮未重新发布；两处部署的现有产物已核对一致。',
+    deployed: '两条部署任务结束，具体发布结果见各自的验收记录。',
+    'not-verified': '本轮未确认双站发布；以下为数据快照检查。',
+  }[env.IYF_DEPLOYMENT_RESULT];
+  const summary = renderSummary(data, result) + (deployment ? `\n${deployment}\n` : '');
+  if (env.GITHUB_STEP_SUMMARY) appendFileSync(env.GITHUB_STEP_SUMMARY, summary, 'utf8');
+  else log(summary);
   return result.errors.length ? 1 : 0;
 }
 
