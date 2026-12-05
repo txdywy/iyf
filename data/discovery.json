@@ -5715,13 +5715,13 @@
     ]
   },
   "2026-12-05": {
-    "timestamp": "2026-12-05T08:04:50.675Z",
-    "totalFound": 6,
+    "timestamp": "2026-12-05T20:43:00.055Z",
+    "totalFound": 9,
     "shows": [
       {
         "title": "医到孤岛爱上你",
         "score": 7.1,
-        "playCount": 454044,
+        "playCount": 454142,
         "year": 2026,
         "actor": "李宰旭,辛睿恩,洪民基,李秀敬",
         "source": "api_index",
@@ -5733,7 +5733,7 @@
       {
         "title": "逆转",
         "score": 3.9,
-        "playCount": 168411,
+        "playCount": 168436,
         "year": 2026,
         "actor": "徐智慧,高洙,金栽经,姜泳锡",
         "source": "api_index",
@@ -5745,7 +5745,7 @@
       {
         "title": "方糖之声",
         "score": 8.1,
-        "playCount": 43615,
+        "playCount": 44644,
         "year": 2026,
         "actor": "",
         "source": "api_index",
@@ -5757,7 +5757,7 @@
       {
         "title": "摩登音乐秀",
         "score": 3.9,
-        "playCount": 22186,
+        "playCount": 22206,
         "year": 2018,
         "actor": "臧鸿飞,ice,满舒克,马俊,阿肆,彭坦",
         "source": "search",
@@ -5781,7 +5781,7 @@
       {
         "title": "我的音乐老师，你好",
         "score": 3.3,
-        "playCount": 10881,
+        "playCount": 10882,
         "year": 2020,
         "actor": "尹度玹,金在奂,刘载焕]",
         "source": "search",
@@ -5789,6 +5789,42 @@
         "contentType": "",
         "mediaType": "综艺",
         "regional": "韩国"
+      },
+      {
+        "title": "神之珠",
+        "score": 0,
+        "playCount": 6598,
+        "year": 2026,
+        "actor": "安普贤,李星民,尹筠相,金秀贤,河允庆",
+        "source": "api_index",
+        "updateStatus": "更新到01",
+        "contentType": "剧情",
+        "mediaType": "电视剧",
+        "regional": "韩国"
+      },
+      {
+        "title": "天赋",
+        "score": 0,
+        "playCount": 4313,
+        "year": 2026,
+        "actor": "金宇彬,徐恩秀,林秀彬,韩时贤,徐现宇",
+        "source": "api_index",
+        "updateStatus": "更新到01",
+        "contentType": "奇幻",
+        "mediaType": "电视剧",
+        "regional": "韩国"
+      },
+      {
+        "title": "中国唱将",
+        "score": 0,
+        "playCount": 415,
+        "year": 2026,
+        "actor": "马凡舒,王宏伟,王珮瑜,王丽达,迪里拜尔·尤努斯,莫华伦,廖昌永,陈楚生,谭维维,周深",
+        "source": "api_index",
+        "updateStatus": "更新到20261204(第3期)",
+        "contentType": "真人秀",
+        "mediaType": "综艺",
+        "regional": "大陆"
       }
     ]
   }
