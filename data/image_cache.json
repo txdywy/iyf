@@ -904,7 +904,14 @@
     "wikidataId": "Q118869205",
     "cachedAt": "2026-08-23T16:34:03.322Z",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-18T20:43:29.943Z"
+    "externalMetadataCheckedAt": "2026-11-18T20:43:29.943Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/iXnYxGWRJhr9axVwJ2ohlxX6Jzb.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1804233891270
+    }
   },
   "seed_kd_c17": {
     "title": "欢迎来到王之国",
@@ -1269,7 +1276,14 @@
     "wikidataId": "",
     "cachedAt": "2026-08-23T16:34:14.244Z",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-20T13:39:42.568Z"
+    "externalMetadataCheckedAt": "2026-11-20T13:39:42.568Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/ykcqWLNjvMDKXrNaIcMZBAX1MYc.jpg",
+      "width": 1200,
+      "height": 1800,
+      "nextAt": 1804233891195
+    }
   },
   "vKaoujpjxB0": {
     "title": "综艺大热门",
@@ -1307,7 +1321,14 @@
     "wikidataId": "",
     "cachedAt": "2026-08-23T16:34:14.161Z",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-20T13:39:42.570Z"
+    "externalMetadataCheckedAt": "2026-11-20T13:39:42.570Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/dXrUTn0TD8Dh6TnjSNneKYICRJ9.jpg",
+      "width": 500,
+      "height": 750,
+      "nextAt": 1796717091357
+    }
   },
   "Cj4bMbQNsF3": {
     "title": "跨界喜剧王",
@@ -1409,7 +1430,14 @@
     "wikidataId": "",
     "cachedAt": "2026-08-23T16:34:16.211Z",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-21T07:26:41.096Z"
+    "externalMetadataCheckedAt": "2026-11-21T07:26:41.096Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/bSIG3BCWEyTmvR28iQyeSzFSYKM.jpg",
+      "width": 1080,
+      "height": 1440,
+      "nextAt": 1804233891612
+    }
   },
   "seed_var_2026_30": {
     "title": "天才厨人",
@@ -1511,7 +1539,14 @@
     "wikidataId": "",
     "cachedAt": "2026-08-23T16:34:14.409Z",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-20T22:50:52.349Z"
+    "externalMetadataCheckedAt": "2026-11-20T22:50:52.349Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/xFukte1Sh2W7q7b7m0HoxUkFog8.jpg",
+      "width": 1042,
+      "height": 1563,
+      "nextAt": 1804233891196
+    }
   },
   "WWxULgJcilB": {
     "title": "机智的露营生活",
@@ -1966,7 +2001,14 @@
     "cachedAt": "2026-11-08T04:47:08.351Z",
     "doubanId": "36823955",
     "doubanMatchedTitle": "财阀X刑警 第二季",
-    "doubanMatchedSeasonNumber": 2
+    "doubanMatchedSeasonNumber": 2,
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/ruUAT8HVWFhZpFfOK5C1Y8vYzRF.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1804233891527
+    }
   },
   "NjvfTz4MVG6": {
     "title": "披荆斩棘",
@@ -2240,7 +2282,14 @@
     "cachedAt": "2026-11-08T04:47:08.472Z",
     "doubanId": "37181749",
     "doubanMatchedTitle": "杀人者的购物中心2",
-    "doubanMatchedSeasonNumber": 2
+    "doubanMatchedSeasonNumber": 2,
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/tXQ8s6IlGtvJWEa7ZYBaBU569eK.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1804233891351
+    }
   },
   "E9C0MqObZn9": {
     "title": "一饭封神第2季",
@@ -3171,7 +3220,14 @@
     "doubanMatchedTitle": "喜剧总动员 第二季",
     "doubanMatchedSeasonNumber": 2,
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-20T13:39:42.570Z"
+    "externalMetadataCheckedAt": "2026-11-20T13:39:42.570Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/Acq5TAAV7fH9Yy93DaJvxyEPPdF.jpg",
+      "width": 500,
+      "height": 750,
+      "nextAt": 1796717091363
+    }
   },
   "bP71pZj8e7B": {
     "title": "花儿与少年露营季Plus版",
@@ -3700,23 +3756,6 @@
     "regional": "大陆",
     "notFound": true,
     "cachedAt": "2026-12-02T11:00:31.847Z"
-  },
-  "J4QxzT12jIA": {
-    "title": "朱丽叶与朱丽叶",
-    "year": 2026,
-    "mediaType": "电视剧",
-    "url": "https://image.tmdb.org/t/p/original/sEDx1wyVpOWlXK2aEp7UYkSGJeN.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "朱丽叶与朱丽叶",
-    "matchedTitle": "朱丽叶与朱丽叶",
-    "tmdbId": 315142,
-    "tmdbUrl": "https://www.themoviedb.org/tv/315142",
-    "doubanUrl": "",
-    "wikipediaUrl": "",
-    "imdbUrl": "https://www.imdb.com/title/tt34088514/",
-    "wikidataId": "",
-    "cachedAt": "2026-09-06T02:35:14.492Z"
   },
   "QE1uNR4kWd0": {
     "title": "死亡（青春）游戏",
@@ -6874,7 +6913,14 @@
     "wikidataId": "",
     "externalMetadataState": "complete",
     "externalMetadataCheckedAt": "2026-11-28T08:06:33.203Z",
-    "cachedAt": "2026-10-29T01:16:00.710Z"
+    "cachedAt": "2026-10-29T01:16:00.710Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/rlPmAOfTbNIEynbN2EhIrDPLA4.jpg",
+      "width": 500,
+      "height": 750,
+      "nextAt": 1796717091431
+    }
   },
   "7ZGzzuqLU6l": {
     "title": "青之花器之森",
@@ -7584,7 +7630,14 @@
     "wikidataId": "Q126100333",
     "cachedAt": "2026-08-23T16:34:01.477Z",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-17T08:09:24.941Z"
+    "externalMetadataCheckedAt": "2026-11-17T08:09:24.941Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/e0Hbm6HpAxdKkLD2FIWNumNlZ6r.jpg",
+      "width": 1196,
+      "height": 1794,
+      "nextAt": 1804233891586
+    }
   },
   "SQc0nB4Gcw7": {
     "title": "财阀家的小儿子",
@@ -8463,7 +8516,10 @@
     "doubanMatchedSeasonNumber": 0,
     "cachedAt": "2026-12-04T08:34:46.000Z",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-04T08:34:46.000Z"
+    "externalMetadataCheckedAt": "2026-12-05T08:04:51.883Z",
+    "wikipediaUrl": "",
+    "imdbUrl": "https://www.imdb.com/title/tt39695941/",
+    "wikidataId": "Q137882791"
   },
   "4Fef75t6pzN": {
     "title": "神与律师事务所",
@@ -9349,7 +9405,14 @@
     "wikidataId": "Q116921048",
     "cachedAt": "2026-08-23T16:34:00.788Z",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-16T22:21:20.370Z"
+    "externalMetadataCheckedAt": "2026-11-16T22:21:20.370Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/fFKmhXGukOoi50tDvqSHxz4dmcc.jpg",
+      "width": 1482,
+      "height": 2222,
+      "nextAt": 1804233891433
+    }
   },
   "4qEYMMyEhw6": {
     "title": "背着善宰跑",
@@ -9368,7 +9431,7 @@
     "imdbUrl": "https://www.imdb.com/title/tt31324295/",
     "wikidataId": "Q121144610",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-04T13:28:29.076Z",
+    "externalMetadataCheckedAt": "2026-12-05T08:04:51.887Z",
     "cachedAt": "2026-11-01T06:54:36.828Z"
   },
   "DRpWgfkMws4": {
@@ -9388,7 +9451,7 @@
     "imdbUrl": "https://www.imdb.com/title/tt33092060/",
     "wikidataId": "Q126364716",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-04T13:28:29.083Z",
+    "externalMetadataCheckedAt": "2026-12-05T08:04:52.316Z",
     "cachedAt": "2026-11-01T06:54:36.774Z"
   },
   "sYAmaYGtFcF": {
@@ -9555,7 +9618,7 @@
     "imdbUrl": "https://www.imdb.com/title/tt30446769/",
     "wikidataId": "Q124326709",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-04T13:28:29.124Z",
+    "externalMetadataCheckedAt": "2026-12-05T08:04:52.521Z",
     "cachedAt": "2026-11-01T06:54:36.817Z"
   },
   "I1bM9y4X2FT": {
@@ -9645,7 +9708,14 @@
     "wikidataId": "Q114243955",
     "cachedAt": "2026-08-23T16:34:03.364Z",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-19T07:40:17.878Z"
+    "externalMetadataCheckedAt": "2026-11-19T07:40:17.878Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/tckOpJTeJW7jKaWlZQ4osvmWFGo.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1804233891193
+    }
   },
   "Bawp4DMyHu7": {
     "title": "天才厨人",
@@ -9891,13 +9961,20 @@
     "wikidataId": "Q117219597",
     "cachedAt": "2026-08-23T16:34:01.326Z",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-16T22:21:20.340Z"
+    "externalMetadataCheckedAt": "2026-11-16T22:21:20.340Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/f1rJgXqokxqaQ5WwflGpeR6Ffiz.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1804233891604
+    }
   },
   "QZUlhy4z5JU": {
     "title": "正年",
     "year": 2024,
     "mediaType": "电视剧",
-    "url": "https://image.tmdb.org/t/p/original/nS6ZYLplw0nK9QR60ztnNF2nXwh.jpg",
+    "url": "https://image.tmdb.org/t/p/original/1rwKQ9Bhsbu5PoFmRZwu9oSAkNy.jpg",
     "source": "tmdb",
     "version": 16,
     "query": "正年",
@@ -9910,7 +9987,14 @@
     "wikidataId": "Q124243610",
     "cachedAt": "2026-08-23T16:34:01.464Z",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-17T08:09:24.906Z"
+    "externalMetadataCheckedAt": "2026-11-17T08:09:24.906Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/1rwKQ9Bhsbu5PoFmRZwu9oSAkNy.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1804233891268
+    }
   },
   "2lMVvUlDsQ4": {
     "title": "超异能族",
@@ -10044,7 +10128,14 @@
     "wikidataId": "Q121145295",
     "cachedAt": "2026-08-23T16:34:03.472Z",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-19T07:40:17.631Z"
+    "externalMetadataCheckedAt": "2026-11-19T07:40:17.631Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/26QWmR3TsNZWbXSY0fBFfD21HAI.jpg",
+      "width": 1365,
+      "height": 2048,
+      "nextAt": 1804233891510
+    }
   },
   "vSzt3Zf4Gl2": {
     "title": "快乐大本营",
@@ -10571,7 +10662,14 @@
     "cachedAt": "2026-11-13T06:58:17.136Z",
     "doubanId": "37562142",
     "doubanMatchedTitle": "种地吧4",
-    "doubanMatchedSeasonNumber": 4
+    "doubanMatchedSeasonNumber": 4,
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/mEKdjL9ELTq9Ee8hMzcOBFgbycU.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1804233891512
+    }
   },
   "cdMZvXu2yKL": {
     "title": "快乐再出发第2季",
@@ -10598,7 +10696,14 @@
     "cachedAt": "2026-11-13T06:58:17.459Z",
     "doubanId": "36036719",
     "doubanMatchedTitle": "快乐再出发 第二季",
-    "doubanMatchedSeasonNumber": 2
+    "doubanMatchedSeasonNumber": 2,
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/nFlKSVWswtyDOFBShNQxrjvmtDp.jpg",
+      "width": 1280,
+      "height": 1920,
+      "nextAt": 1804233891277
+    }
   },
   "Sfn07M7TVrA": {
     "title": "向往的生活第8季",
@@ -10896,7 +11001,14 @@
     "wikidataId": "",
     "externalMetadataState": "complete",
     "externalMetadataCheckedAt": "2026-11-15T00:58:13.326Z",
-    "cachedAt": "2026-11-15T00:58:13.328Z"
+    "cachedAt": "2026-11-15T00:58:13.328Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/f2fKRnNOZXRuLnXs4WxfipA0AJ8.jpg",
+      "width": 1000,
+      "height": 1500,
+      "nextAt": 1804233891449
+    }
   },
   "JWm4D0zlMBE": {
     "title": "快乐的大人第2季",
@@ -11423,7 +11535,7 @@
     "cachedAt": "2026-11-21T07:26:29.785Z",
     "doubanUrl": "https://movie.douban.com/subject/37172429/",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-04T13:28:29.128Z",
+    "externalMetadataCheckedAt": "2026-12-05T08:04:52.854Z",
     "doubanId": "37172429",
     "doubanMatchedTitle": "罪蓝之路",
     "doubanMatchedSeasonNumber": 0,
@@ -11808,7 +11920,7 @@
     "imdbUrl": "https://www.imdb.com/title/tt31867638/",
     "wikidataId": "Q125783410",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-04T13:28:29.080Z",
+    "externalMetadataCheckedAt": "2026-12-05T08:04:51.881Z",
     "cachedAt": "2026-11-27T21:28:44.675Z",
     "doubanId": "36722426",
     "doubanMatchedTitle": "恋爱兄妹2",
