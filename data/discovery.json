@@ -5824,13 +5824,13 @@
     ]
   },
   "2026-12-06": {
-    "timestamp": "2026-12-06T07:51:31.256Z",
+    "timestamp": "2026-12-06T20:44:18.959Z",
     "totalFound": 8,
     "shows": [
       {
         "title": "医到孤岛爱上你",
         "score": 7.1,
-        "playCount": 454203,
+        "playCount": 454295,
         "year": 2026,
         "actor": "李宰旭,辛睿恩,洪民基,李秀敬",
         "source": "api_index",
@@ -5842,7 +5842,7 @@
       {
         "title": "逆转",
         "score": 3.9,
-        "playCount": 168459,
+        "playCount": 168487,
         "year": 2026,
         "actor": "徐智慧,高洙,金栽经,姜泳锡",
         "source": "api_index",
@@ -5854,7 +5854,7 @@
       {
         "title": "方糖之声",
         "score": 8.1,
-        "playCount": 45328,
+        "playCount": 46325,
         "year": 2026,
         "actor": "",
         "source": "api_index",
@@ -5866,11 +5866,11 @@
       {
         "title": "神之珠",
         "score": 0,
-        "playCount": 21926,
+        "playCount": 37443,
         "year": 2026,
         "actor": "安普贤,李星民,尹筠相,金秀贤,河允庆",
         "source": "api_index",
-        "updateStatus": "更新到01",
+        "updateStatus": "更新到02",
         "contentType": "剧情",
         "mediaType": "电视剧",
         "regional": "韩国"
@@ -5878,11 +5878,11 @@
       {
         "title": "天赋",
         "score": 0,
-        "playCount": 11982,
+        "playCount": 21377,
         "year": 2026,
         "actor": "金宇彬,徐恩秀,林秀彬,韩时贤,徐现宇",
         "source": "api_index",
-        "updateStatus": "更新到01",
+        "updateStatus": "更新到02",
         "contentType": "奇幻",
         "mediaType": "电视剧",
         "regional": "韩国"
@@ -5890,7 +5890,7 @@
       {
         "title": "摩登音乐秀",
         "score": 3.9,
-        "playCount": 22211,
+        "playCount": 22218,
         "year": 2018,
         "actor": "臧鸿飞,ice,满舒克,马俊,阿肆,彭坦",
         "source": "search",
