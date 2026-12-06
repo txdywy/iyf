@@ -1629,7 +1629,14 @@
     "wikidataId": "",
     "cachedAt": "2026-08-23T16:34:18.565Z",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-22T07:08:00.419Z"
+    "externalMetadataCheckedAt": "2026-11-22T07:08:00.419Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/naFWSWYETogs3Lx4DQJBfQMn0TL.jpg",
+      "width": 500,
+      "height": 750,
+      "nextAt": 1796802692379
+    }
   },
   "jYWMjbpslLB": {
     "title": "感性露营",
@@ -2085,7 +2092,14 @@
     "externalMetadataCheckedAt": "2026-11-22T07:08:00.491Z",
     "doubanId": "36742889",
     "doubanMatchedTitle": "脱口秀和Ta的朋友们",
-    "doubanMatchedSeasonNumber": 0
+    "doubanMatchedSeasonNumber": 0,
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/j0HNHpQzWZPVUjjmBULIvG6oCWq.jpg",
+      "width": 1000,
+      "height": 1500,
+      "nextAt": 1804319491929
+    }
   },
   "x93IvAFw7l8": {
     "title": "妻子的浪漫旅行",
@@ -2214,7 +2228,14 @@
     "doubanMatchedTitle": "好，我们离婚吧",
     "doubanMatchedSeasonNumber": 0,
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-08T04:47:07.285Z"
+    "externalMetadataCheckedAt": "2026-11-08T04:47:07.285Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/guFtiHLkcI0Z2DWAy8FyAQiyTBy.jpg",
+      "width": 1200,
+      "height": 1800,
+      "nextAt": 1804319492460
+    }
   },
   "QnSyyKFjixv": {
     "title": "欲望的陷阱",
@@ -3043,7 +3064,14 @@
     "externalMetadataCheckedAt": "2026-11-22T07:08:00.491Z",
     "doubanId": "37817070",
     "doubanMatchedTitle": "脱口秀和Ta的朋友们 第三季",
-    "doubanMatchedSeasonNumber": 3
+    "doubanMatchedSeasonNumber": 3,
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/j0HNHpQzWZPVUjjmBULIvG6oCWq.jpg",
+      "width": 1000,
+      "height": 1500,
+      "nextAt": 1804319492518
+    }
   },
   "45CQ2Mk2hG2": {
     "title": "欢乐喜剧人第2季",
@@ -3201,7 +3229,14 @@
     "doubanMatchedTitle": "脱口秀和Ta的朋友们 第二季",
     "doubanMatchedSeasonNumber": 2,
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-22T07:08:00.491Z"
+    "externalMetadataCheckedAt": "2026-11-22T07:08:00.491Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/k3pVmGi544hM54UVhMsOnjd2se9.jpg",
+      "width": 1000,
+      "height": 1500,
+      "nextAt": 1804319492375
+    }
   },
   "WuTfGtF5AyJ": {
     "title": "喜剧总动员第2季",
@@ -3376,7 +3411,14 @@
     "wikidataId": "",
     "externalMetadataState": "complete",
     "externalMetadataCheckedAt": "2026-11-08T04:47:10.827Z",
-    "cachedAt": "2026-11-08T04:47:10.830Z"
+    "cachedAt": "2026-11-08T04:47:10.830Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/j2dYvo22JrtCi7XYdUBPhd6la0H.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1804319492538
+    }
   },
   "rlLx4Pkay21": {
     "title": "脱口秀大会第3季",
@@ -3542,7 +3584,14 @@
     "wikidataId": "Q128797033",
     "externalMetadataState": "complete",
     "externalMetadataCheckedAt": "2026-11-08T04:47:11.859Z",
-    "cachedAt": "2026-11-08T04:47:11.861Z"
+    "cachedAt": "2026-11-08T04:47:11.861Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/8LvUpjNqMBvIg4JLCEBQakQdg3e.jpg",
+      "width": 1000,
+      "height": 1428,
+      "nextAt": 1804319491885
+    }
   },
   "DngLFF0zUTI": {
     "title": "继续宠爱十年音乐会",
@@ -3763,26 +3812,6 @@
     "regional": "大陆",
     "notFound": true,
     "cachedAt": "2026-12-05T20:43:05.580Z"
-  },
-  "W9h7APlqb24": {
-    "title": "用税款买的书",
-    "year": 2026,
-    "mediaType": "电视剧",
-    "source": "tmdb",
-    "version": 16,
-    "negativeLookupVersion": 2,
-    "notFound": true,
-    "cachedAt": "2026-09-07T02:33:25.273Z"
-  },
-  "FwhIjZ8SgK6": {
-    "title": "虚无的十字架",
-    "year": 2026,
-    "mediaType": "电视剧",
-    "source": "tmdb",
-    "version": 16,
-    "negativeLookupVersion": 2,
-    "notFound": true,
-    "cachedAt": "2026-09-07T02:33:25.194Z"
   },
   "MNviEA2OMb2": {
     "title": "双城记",
@@ -4340,7 +4369,14 @@
     "doubanMatchedTitle": "挑情丑闻",
     "doubanMatchedSeasonNumber": 0,
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-23T07:54:30.594Z"
+    "externalMetadataCheckedAt": "2026-11-23T07:54:30.594Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/kFKpftbKr2BFe37iyLWd9wQn01c.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1804319492416
+    }
   },
   "mqwnJqgiwU7": {
     "title": "梦想改造家",
@@ -7025,7 +7061,14 @@
     "cachedAt": "2026-11-01T06:54:37.274Z",
     "doubanId": "30258074",
     "doubanMatchedTitle": "美食告白记 第二季",
-    "doubanMatchedSeasonNumber": 2
+    "doubanMatchedSeasonNumber": 2,
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/3last0MTMjt6B8beJKv6cdx09MS.jpg",
+      "width": 770,
+      "height": 1080,
+      "nextAt": 1796802692420
+    }
   },
   "GcrCssMdToA": {
     "title": "改造露营车-冬天的故事",
@@ -7452,7 +7495,14 @@
     "wikidataId": "Q131386568",
     "cachedAt": "2026-08-23T16:33:58.236Z",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-15T12:20:05.130Z"
+    "externalMetadataCheckedAt": "2026-11-15T12:20:05.130Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/etY1kHe8NTFFNHdL6FmJcNuvCLW.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1804319492540
+    }
   },
   "UurBm3jVg5E": {
     "title": "订阅男友",
@@ -7541,7 +7591,7 @@
     "title": "赌金",
     "year": 2026,
     "mediaType": "电视剧",
-    "url": "https://image.tmdb.org/t/p/original/zA7l9GJhlMehIsPe6GFK42FxHTU.jpg",
+    "url": "https://image.tmdb.org/t/p/original/4NubO2ExEQyWBkquVnICA3E7eu0.jpg",
     "source": "tmdb",
     "version": 16,
     "query": "赌金",
@@ -7554,7 +7604,14 @@
     "wikidataId": "Q134848097",
     "cachedAt": "2026-08-23T16:33:59.269Z",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-15T21:21:45.949Z"
+    "externalMetadataCheckedAt": "2026-11-15T21:21:45.949Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/4NubO2ExEQyWBkquVnICA3E7eu0.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1804319492499
+    }
   },
   "Er9DKePdV51": {
     "title": "魔女之吻",
@@ -7871,7 +7928,7 @@
     "year": 2026,
     "mediaType": "电视剧",
     "regional": "韩国",
-    "url": "https://image.tmdb.org/t/p/original/nWuOUzOHrn4VB7zRrrcZQHcB5Vx.jpg",
+    "url": "https://image.tmdb.org/t/p/original/1vvGurKSu1W6vaZD2FfdpffRR4H.jpg",
     "source": "tmdb",
     "version": 16,
     "query": "discover:279246",
@@ -7887,7 +7944,14 @@
     "doubanMatchedSeasonNumber": 0,
     "wikipediaUrl": "https://zh.wikipedia.org/wiki/%E5%86%8D%E5%A9%9A%E7%9A%87%E5%90%8E_(%E9%9B%BB%E8%A6%96%E5%8A%87)",
     "imdbUrl": "https://www.imdb.com/title/tt39325975/",
-    "wikidataId": "Q135873455"
+    "wikidataId": "Q135873455",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/1vvGurKSu1W6vaZD2FfdpffRR4H.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1804319492555
+    }
   },
   "oSxZtXW0lX3": {
     "title": "谎言",
@@ -8173,7 +8237,14 @@
     "cachedAt": "2026-11-08T04:47:08.658Z",
     "doubanId": "37071123",
     "doubanMatchedTitle": "铁拳教育",
-    "doubanMatchedSeasonNumber": 0
+    "doubanMatchedSeasonNumber": 0,
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/4GMm608cmS7lmfxLCe2yo9iYoAX.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1804319492454
+    }
   },
   "c08gRfCqHJ1": {
     "title": "新进职员姜会长",
@@ -8242,7 +8313,14 @@
     "cachedAt": "2026-11-08T04:47:09.527Z",
     "doubanId": "36680667",
     "doubanMatchedTitle": "超能路人甲",
-    "doubanMatchedSeasonNumber": 0
+    "doubanMatchedSeasonNumber": 0,
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/8uhY6EYNJH4tkdfC1zY8ZoVk7eM.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1804319491925
+    }
   },
   "6fPfX4eGl7F": {
     "title": "最后一排的男孩",
@@ -8526,7 +8604,7 @@
     "doubanMatchedSeasonNumber": 0,
     "cachedAt": "2026-12-04T08:34:46.000Z",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-05T08:04:51.883Z",
+    "externalMetadataCheckedAt": "2026-12-06T07:51:32.829Z",
     "wikipediaUrl": "",
     "imdbUrl": "https://www.imdb.com/title/tt39695941/",
     "wikidataId": "Q137882791"
@@ -8592,7 +8670,14 @@
     "cachedAt": "2026-11-08T04:47:10.732Z",
     "doubanId": "37071038",
     "doubanMatchedTitle": "依然闪亮",
-    "doubanMatchedSeasonNumber": 0
+    "doubanMatchedSeasonNumber": 0,
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/nxavVrx2DiwRsqfFOnT8KCXGCUg.jpg",
+      "width": 1680,
+      "height": 2520,
+      "nextAt": 1804319492500
+    }
   },
   "hsEq4e9uPyG": {
     "title": "柔美的细胞小将第3季",
@@ -9353,7 +9438,14 @@
     "wikidataId": "Q130241021",
     "cachedAt": "2026-08-23T16:33:59.594Z",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-15T21:21:45.968Z"
+    "externalMetadataCheckedAt": "2026-11-15T21:21:45.968Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/cLrhsrhP2jwECGteePePGGqr0rF.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1804319492340
+    }
   },
   "2yPCqfxgKQD": {
     "title": "凌晨两点的灰姑娘",
@@ -9424,7 +9516,14 @@
     "wikidataId": "Q127800838",
     "cachedAt": "2026-08-23T16:34:00.625Z",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-16T22:21:19.997Z"
+    "externalMetadataCheckedAt": "2026-11-16T22:21:19.997Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/y2yabQ40QoqTE8UzjgvrirsQMUb.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1804319491887
+    }
   },
   "vDxDtPor2PE": {
     "title": "泪之女王",
@@ -9469,7 +9568,7 @@
     "imdbUrl": "https://www.imdb.com/title/tt31324295/",
     "wikidataId": "Q121144610",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-05T08:04:51.887Z",
+    "externalMetadataCheckedAt": "2026-12-06T07:51:32.832Z",
     "cachedAt": "2026-11-01T06:54:36.828Z",
     "posterInspection": {
       "version": 1,
@@ -9496,7 +9595,7 @@
     "imdbUrl": "https://www.imdb.com/title/tt33092060/",
     "wikidataId": "Q126364716",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-05T08:04:52.316Z",
+    "externalMetadataCheckedAt": "2026-12-06T07:51:32.880Z",
     "cachedAt": "2026-11-01T06:54:36.774Z",
     "posterInspection": {
       "version": 1,
@@ -9670,7 +9769,7 @@
     "imdbUrl": "https://www.imdb.com/title/tt30446769/",
     "wikidataId": "Q124326709",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-05T08:04:52.521Z",
+    "externalMetadataCheckedAt": "2026-12-06T07:51:32.885Z",
     "cachedAt": "2026-11-01T06:54:36.817Z",
     "posterInspection": {
       "version": 1,
@@ -9982,7 +10081,14 @@
     "wikidataId": "Q127411915",
     "cachedAt": "2026-08-23T16:34:00.682Z",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-16T22:21:20.125Z"
+    "externalMetadataCheckedAt": "2026-11-16T22:21:20.125Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/czheqfmFI5qPlpSzLDLnwwS9L4u.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1804319492300
+    }
   },
   "yXRUFEylQY9": {
     "title": "照明商店",
@@ -11622,7 +11728,7 @@
     "cachedAt": "2026-11-21T07:26:29.785Z",
     "doubanUrl": "https://movie.douban.com/subject/37172429/",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-05T08:04:52.854Z",
+    "externalMetadataCheckedAt": "2026-12-06T07:51:32.888Z",
     "doubanId": "37172429",
     "doubanMatchedTitle": "罪蓝之路",
     "doubanMatchedSeasonNumber": 0,
@@ -12007,7 +12113,7 @@
     "imdbUrl": "https://www.imdb.com/title/tt31867638/",
     "wikidataId": "Q125783410",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-05T08:04:51.881Z",
+    "externalMetadataCheckedAt": "2026-12-06T07:51:32.824Z",
     "cachedAt": "2026-11-27T21:28:44.675Z",
     "doubanId": "36722426",
     "doubanMatchedTitle": "恋爱兄妹2",
