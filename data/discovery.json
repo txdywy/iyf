@@ -1,9 +1,4 @@
 {
-  "2026-10-08": {
-    "timestamp": "2026-10-08T18:20:17.832Z",
-    "totalFound": 0,
-    "shows": []
-  },
   "2026-10-09": {
     "timestamp": "2026-10-09T17:53:43.506Z",
     "totalFound": 0,
@@ -5891,6 +5886,108 @@
         "title": "摩登音乐秀",
         "score": 3.9,
         "playCount": 22218,
+        "year": 2018,
+        "actor": "臧鸿飞,ice,满舒克,马俊,阿肆,彭坦",
+        "source": "search",
+        "updateStatus": "20181202集全",
+        "contentType": "",
+        "mediaType": "综艺",
+        "regional": "大陆"
+      },
+      {
+        "title": "音乐同学会-好歌谣",
+        "score": 0,
+        "playCount": 18205,
+        "year": 2020,
+        "actor": "李寿根,郑恩地,刘世允,金信英",
+        "source": "search",
+        "updateStatus": "20200216集全",
+        "contentType": "",
+        "mediaType": "综艺",
+        "regional": "韩国"
+      },
+      {
+        "title": "我的音乐老师，你好",
+        "score": 3.3,
+        "playCount": 10883,
+        "year": 2020,
+        "actor": "尹度玹,金在奂,刘载焕]",
+        "source": "search",
+        "updateStatus": "02集全",
+        "contentType": "",
+        "mediaType": "综艺",
+        "regional": "韩国"
+      }
+    ]
+  },
+  "2026-12-07": {
+    "timestamp": "2026-12-07T08:37:17.643Z",
+    "totalFound": 8,
+    "shows": [
+      {
+        "title": "医到孤岛爱上你",
+        "score": 7.1,
+        "playCount": 454375,
+        "year": 2026,
+        "actor": "李宰旭,辛睿恩,洪民基,李秀敬",
+        "source": "api_index",
+        "updateStatus": "12集全",
+        "contentType": "剧情",
+        "mediaType": "电视剧",
+        "regional": "韩国"
+      },
+      {
+        "title": "逆转",
+        "score": 3.9,
+        "playCount": 168516,
+        "year": 2026,
+        "actor": "徐智慧,高洙,金栽经,姜泳锡",
+        "source": "api_index",
+        "updateStatus": "8集全",
+        "contentType": "爱情",
+        "mediaType": "电视剧",
+        "regional": "韩国"
+      },
+      {
+        "title": "神之珠",
+        "score": 0,
+        "playCount": 47234,
+        "year": 2026,
+        "actor": "安普贤,李星民,尹筠相,金秀贤,河允庆",
+        "source": "api_index",
+        "updateStatus": "更新到02",
+        "contentType": "剧情",
+        "mediaType": "电视剧",
+        "regional": "韩国"
+      },
+      {
+        "title": "方糖之声",
+        "score": 8.1,
+        "playCount": 46883,
+        "year": 2026,
+        "actor": "",
+        "source": "api_index",
+        "updateStatus": "10集全",
+        "contentType": "同性",
+        "mediaType": "电视剧",
+        "regional": "韩国"
+      },
+      {
+        "title": "天赋",
+        "score": 8,
+        "playCount": 28667,
+        "year": 2026,
+        "actor": "金宇彬,徐恩秀,林秀彬,韩时贤,徐现宇",
+        "source": "api_index",
+        "updateStatus": "更新到02",
+        "contentType": "奇幻",
+        "mediaType": "电视剧",
+        "regional": "韩国"
+      },
+      {
+        "title": "摩登音乐秀",
+        "score": 3.9,
+        "playCount": 22222,
         "year": 2018,
         "actor": "臧鸿飞,ice,满舒克,马俊,阿肆,彭坦",
         "source": "search",
