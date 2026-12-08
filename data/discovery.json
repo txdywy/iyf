@@ -6018,13 +6018,13 @@
     ]
   },
   "2026-12-08": {
-    "timestamp": "2026-12-08T02:20:20.117Z",
-    "totalFound": 8,
+    "timestamp": "2026-12-08T23:39:01.025Z",
+    "totalFound": 10,
     "shows": [
       {
         "title": "医到孤岛爱上你",
         "score": 7.1,
-        "playCount": 454479,
+        "playCount": 454665,
         "year": 2026,
         "actor": "李宰旭,辛睿恩,洪民基,李秀敬",
         "source": "api_index",
@@ -6035,8 +6035,8 @@
       },
       {
         "title": "神之珠",
-        "score": 7.3,
-        "playCount": 57080,
+        "score": 7.1,
+        "playCount": 64916,
         "year": 2026,
         "actor": "安普贤,李星民,尹筠相,金秀贤,河允庆",
         "source": "api_index",
@@ -6047,8 +6047,8 @@
       },
       {
         "title": "方糖之声",
-        "score": 8.1,
-        "playCount": 47813,
+        "score": 8.2,
+        "playCount": 48934,
         "year": 2026,
         "actor": "",
         "source": "api_index",
@@ -6059,8 +6059,8 @@
       },
       {
         "title": "天赋",
-        "score": 8,
-        "playCount": 35683,
+        "score": 8.1,
+        "playCount": 42030,
         "year": 2026,
         "actor": "金宇彬,徐恩秀,林秀彬,韩时贤,徐现宇",
         "source": "api_index",
@@ -6084,7 +6084,7 @@
       {
         "title": "摩登音乐秀",
         "score": 3.9,
-        "playCount": 22237,
+        "playCount": 22246,
         "year": 2018,
         "actor": "臧鸿飞,ice,满舒克,马俊,阿肆,彭坦",
         "source": "search",
@@ -6116,6 +6116,30 @@
         "contentType": "",
         "mediaType": "综艺",
         "regional": "韩国"
+      },
+      {
+        "title": "哈哈哈哈哈特别篇",
+        "score": 0,
+        "playCount": 9047,
+        "year": 2026,
+        "actor": "邓超,陈赫,鹿晗,范志毅,王勉,董宝石",
+        "source": "api_index",
+        "updateStatus": "更新到20261207(第1期下)",
+        "contentType": "真人秀",
+        "mediaType": "综艺",
+        "regional": "大陆"
+      },
+      {
+        "title": "女子推理社第3季",
+        "score": 0,
+        "playCount": 4813,
+        "year": 2026,
+        "actor": "戚薇,李一桐,李雪琴,田曦薇,张艺凡",
+        "source": "api_index",
+        "updateStatus": "更新到20261208(加载中)",
+        "contentType": "真人秀",
+        "mediaType": "综艺",
+        "regional": "大陆"
       }
     ]
   }
