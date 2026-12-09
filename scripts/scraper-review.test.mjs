@@ -4526,3 +4526,125 @@ test('a full run publishes each drama once and drops hard-excluded content even 
   assert.ok(!titles.includes('恐怖排除测试剧'), 'hard-excluded content never reaches the published list');
   assert.ok(titles.includes('正常保留测试剧'));
 });
+
+// ── 续作标题首次抓取就按原系列的第 N 季取 TMDB 海报 ──
+
+test('sequel titles name the original series and the season they continue', async () => {
+  const { sequelSeasonOf } = await import('./scrape-titles.mjs');
+  assert.deepEqual(sequelSeasonOf('第二个信号'), { seriesTitle: '信号', seasonNumber: 2 });
+  assert.deepEqual(sequelSeasonOf('第3个信号'), { seriesTitle: '信号', seasonNumber: 3 });
+  assert.deepEqual(sequelSeasonOf('信号：第二部'), { seriesTitle: '信号', seasonNumber: 2 });
+  assert.deepEqual(sequelSeasonOf('Signal Part 2'), { seriesTitle: 'Signal', seasonNumber: 2 });
+  for (const title of ['第一个信号', '第二个', '信号第2季', '杀人者的购物中心2', '我的第二个春天', '第二部']) {
+    assert.equal(sequelSeasonOf(title), null, title);
+  }
+});
+
+function sequelFixture({ seasonStatus = 200, seasonAirDate = '2026-12-07', standalone = null } = {}) {
+  const requests = [];
+  const fetchImpl = async url => {
+    const target = new URL(url);
+    requests.push(target.pathname + (target.searchParams.get('query') ? `?${target.searchParams.get('query')}` : ''));
+    if (target.pathname === '/3/search/tv' && target.searchParams.get('query') === '回声') {
+      return response({ page: 1, total_pages: 1, results: [
+        { id: 7001, name: '回声', original_name: '에코', origin_country: ['KR'], first_air_date: '2016-01-22', poster_path: '/series.jpg' },
+      ] });
+    }
+    if (target.pathname === '/3/search/tv' && standalone && target.searchParams.get('query') === standalone.name) {
+      return response({ page: 1, total_pages: 1, results: [standalone] });
+    }
+    if (target.pathname === '/3/search/tv') return response({ page: 1, total_pages: 0, results: [] });
+    if (target.pathname === '/3/tv/7001/season/2') {
+      return seasonStatus === 200 ? response({ id: 8802, name: '第 2 季', season_number: 2, air_date: seasonAirDate, poster_path: '/echo-2.jpg' })
+        : response({}, { status: seasonStatus });
+    }
+    if (target.pathname === '/3/tv/7001/season/2/images') {
+      return response({ id: 8802, posters: [{ file_path: '/echo-2.jpg', width: 2000, height: 3000 }] });
+    }
+    if (target.pathname.endsWith('/external_ids')) return response({});
+    throw new Error(`unexpected URL: ${url}`);
+  };
+  return { requests, fetchImpl };
+}
+
+function sequelShow(title = '第二个回声') {
+  return { id: 'sequel-test', title, year: 2026, mediaType: '电视剧', regional: '韩国', category: 'korean_drama',
+    coverImg: 'https://static.kubb.tv/upload/video/sequel.gif' };
+}
+
+test('a sequel title gets its own season poster from TMDB the first time it is scraped', async () => {
+  const { requests, fetchImpl } = sequelFixture();
+  const show = sequelShow();
+  const { helpers, files } = loadHelpers({ date: '2026-12-09T12:00:00Z', env: { TMDB_TOKEN: 'test' }, fetchImpl });
+  await helpers.enrichCoversFromTMDB([show]);
+  assert.equal(show.coverImg, 'https://image.tmdb.org/t/p/original/echo-2.jpg', 'the season poster, not the series poster');
+  assert.equal(show.tmdbUrl, 'https://www.themoviedb.org/tv/7001/season/2');
+  assert.equal(show.tmdbSeasonNumber, 2);
+  assert.ok(requests.includes('/3/search/tv?回声'));
+  const cache = JSON.parse(files.get(join(dataDir, 'image_cache.json')))[show.id];
+  assert.equal(helpers.isReusableTMDBCoverCache(cache, show), true, 'the next run reuses it without searching again');
+  const seriesPoster = { ...cache, url: 'https://image.tmdb.org/t/p/original/series.jpg', tmdbUrl: 'https://www.themoviedb.org/tv/7001',
+    matchedTitle: '回声', tmdbSeasonNumber: undefined };
+  assert.ok(!helpers.isReusableTMDBCoverCache(seriesPoster, show), 'the series poster never stands in for the sequel');
+  assert.ok(!helpers.isReusableTMDBCoverCache({ ...cache, tmdbSeasonNumber: 3, tmdbUrl: 'https://www.themoviedb.org/tv/7001/season/3' }, show));
+  // The synopsis comes from the same season, not from the first season's series page.
+  requests.length = 0;
+  Object.assign(show, { description: '', descriptionSource: 'ai' });
+  await helpers.enrichDescriptions([show]);
+  assert.ok(requests.includes('/3/tv/7001/season/2'), JSON.stringify(requests));
+  assert.ok(!requests.includes('/3/tv/7001'), 'never the series synopsis');
+});
+
+test('a sequel whose season is not on TMDB yet keeps the source cover and never uses the series poster', async t => {
+  for (const [label, options] of [['season missing', { seasonStatus: 404 }], ['season from another year', { seasonAirDate: '2019-05-01' }],
+    ['season without a date', { seasonAirDate: '' }]]) await t.test(label, async () => {
+    const { fetchImpl } = sequelFixture(options);
+    const show = sequelShow();
+    const { helpers, files } = loadHelpers({ date: '2026-12-09T12:00:00Z', env: { TMDB_TOKEN: 'test' }, fetchImpl });
+    await helpers.enrichCoversFromTMDB([show]);
+    assert.equal(show.coverImg, 'https://static.kubb.tv/upload/video/sequel.gif');
+    assert.equal(JSON.parse(files.get(join(dataDir, 'image_cache.json')))[show.id].notFound, true);
+  });
+});
+
+test('a standalone show named like a sequel still matches its own TMDB entry', async () => {
+  const standalone = { id: 9100, name: '第二个回声', original_name: '두번째 에코', origin_country: ['KR'], first_air_date: '2026-11-02', poster_path: '/own.jpg' };
+  const { fetchImpl } = sequelFixture({ seasonStatus: 404, standalone });
+  const show = sequelShow();
+  const { helpers, files } = loadHelpers({ date: '2026-12-09T12:00:00Z', env: { TMDB_TOKEN: 'test' }, fetchImpl });
+  await helpers.enrichCoversFromTMDB([show]);
+  assert.equal(show.coverImg, 'https://image.tmdb.org/t/p/original/own.jpg');
+  assert.equal(show.tmdbUrl, 'https://www.themoviedb.org/tv/9100');
+  const cache = JSON.parse(files.get(join(dataDir, 'image_cache.json')))[show.id];
+  assert.equal(helpers.isReusableTMDBCoverCache(cache, show), true);
+});
+
+test('the poster quality check of a sequel looks at its season gallery', async () => {
+  const { requests, fetchImpl } = sequelFixture();
+  const show = sequelShow();
+  const { helpers } = loadHelpers({ date: '2026-12-09T12:00:00Z', env: { TMDB_TOKEN: 'test' }, fetchImpl });
+  await helpers.enrichCoversFromTMDB([show], { auditPosters: true });
+  assert.ok(requests.includes('/3/tv/7001/season/2/images'), JSON.stringify(requests));
+  assert.ok(!requests.includes('/3/tv/7001/images'));
+  assert.equal(show.coverQuality, 'hd');
+});
+
+test('a sequel season never takes the original series synopsis from Wikipedia', async () => {
+  const { requests, fetchImpl } = sequelFixture();
+  const show = sequelShow();
+  const wiki = [];
+  const { helpers } = loadHelpers({ date: '2026-12-09T12:00:00Z', env: { TMDB_TOKEN: 'test' }, fetchImpl: async url => {
+    if (new URL(url).hostname.endsWith('wikipedia.org')) {
+      wiki.push(url);
+      return response({ type: 'standard', extract: '第一季的剧情简介，讲述两位刑警通过无线电跨越时空联手侦破悬案，这一段文字足够长，用来确认它不会被写进续作的简介里。' });
+    }
+    return fetchImpl(url);
+  } });
+  await helpers.enrichCoversFromTMDB([show]);
+  assert.equal(show.tmdbSeasonNumber, 2);
+  Object.assign(show, { description: '短简介', descriptionSource: 'yfsp', wikipediaUrl: 'https://zh.wikipedia.org/wiki/%E5%9B%9E%E5%A3%B0' });
+  await helpers.enrichDescriptions([show]);
+  assert.deepEqual(wiki, []);
+  assert.equal(show.description, '短简介');
+  assert.ok(requests.includes('/3/tv/7001/season/2'));
+});
