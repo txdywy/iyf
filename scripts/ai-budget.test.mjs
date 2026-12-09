@@ -101,3 +101,21 @@ test('daily quota stops all lanes immediately but leaves a usable score intact',
   assert.equal(api.isUsableAIScore(old, fixtureNow), true);
   assert.equal(old.aiScore, 73);
 });
+
+test('each free-router request is bounded to one minute', async () => {
+  const { api, timeouts } = fixture(({ ids }) => ok(ids));
+  assert.equal((await api.aiScoreShows(items(10))).size, 10);
+  assert.equal(timeouts[0], 60_000);
+});
+
+test('ordinary scoring stops starting new batches once the eight-minute shared budget is spent', async () => {
+  for (const [minutes, expectedRequests] of [[7.5, 2], [9, 1]]) {
+    const { api, requests } = fixture(({ ids, elapse, requests }) => {
+      if (requests.length === 1) elapse(minutes * 60_000);
+      return ok(ids);
+    });
+    await api.aiScoreShows(items(20));
+    assert.equal(requests.length, expectedRequests, `${minutes} minutes spent on the first batch`);
+    if (expectedRequests === 1) assert.equal(api.aiRunStatus().stopReason, 'budget');
+  }
+});

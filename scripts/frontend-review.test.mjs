@@ -10,7 +10,7 @@ import vm from 'node:vm';
 
 const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
 
-function createApp(fetchImpl = async () => { throw new Error('unexpected fetch'); }, cachedData = null, cacheTimestamp = Date.now(), storage = {}, dateImpl = Date) {
+function createApp(fetchImpl = async () => { throw new Error('unexpected fetch'); }, cachedData = null, cacheTimestamp = Date.now(), storage = {}, dateImpl = Date, warnings = []) {
   const elements = new Map();
   const document = { activeElement: null };
   const view = {
@@ -131,7 +131,7 @@ function createApp(fetchImpl = async () => { throw new Error('unexpected fetch')
   const DATA_CACHE_KEY = 'iyf:shows-cache:v3';
   const otherStorage = storage instanceof Map ? storage : new Map(Object.entries(storage));
   const context = vm.createContext({
-    console, document, location, URL, URLSearchParams, AbortController, Date: dateImpl, fetch: fetchImpl,
+    console: { ...console, warn: (...args) => warnings.push(args) }, document, location, URL, URLSearchParams, AbortController, Date: dateImpl, fetch: fetchImpl,
     setTimeout, clearTimeout, setInterval, clearInterval,
     window: view,
     history: {
@@ -212,20 +212,20 @@ const malformedRecommendationFields = {
 };
 
 for (const [field, damage] of Object.entries(malformedRecommendationFields)) {
-  test(`malformed recommendation ${field} cannot poison the cache or prevent a successful retry`, async () => {
-    const malformed = snapshot();
-    damage(malformed);
-    const recovered = snapshot(2);
-    recovered.koreanDramas[0].title = '网络恢复节目';
-    let calls = 0;
-    const client = createApp(async () => ({ ok: true, json: async () => structuredClone(++calls === 1 ? malformed : recovered) }));
+  test(`malformed recommendation ${field} is skipped without hiding the other programmes`, async () => {
+    const data = snapshot(2);
+    damage(data);
+    const warnings = [];
+    const client = createApp(async () => ({ ok: true, json: async () => structuredClone(data) }), null, Date.now(), {}, Date, warnings);
     await client.helpers.loadData();
-    assert.match(client.elements.updateInfo.textContent, /推荐数据加载失败/u);
-    assert.equal(client.getSavedData(), null, 'unusable network data must not enter local storage');
-    await assert.doesNotReject(client.helpers.loadData());
-    assert.equal(calls, 2);
-    assert.match(client.elements.showGrid.innerHTML, /网络恢复节目/u);
-    assert.equal(client.getSavedData().koreanDramas.length, 2);
+    assert.doesNotMatch(client.elements.updateInfo.textContent, /推荐数据加载失败/u, 'one bad row must not fail the whole page');
+    assert.match(client.elements.showGrid.innerHTML, /剧目1/u, 'valid programmes stay visible');
+    const saved = client.getSavedData();
+    const rowDamaged = field !== 'statistics';
+    assert.equal(saved.koreanDramas.length, rowDamaged ? 1 : 2, 'only the malformed row is dropped');
+    assert.equal(saved.koreanDramas.some(show => show.id === 'show-0'), !rowDamaged);
+    if (!rowDamaged) assert.equal(saved.stats, undefined, 'unusable statistics are dropped');
+    assert.equal(warnings.length, 1, 'the skipped data is reported once in the console');
   });
 
   test(`malformed cached recommendation ${field} cannot prevent network recovery`, async () => {
@@ -262,17 +262,29 @@ test('a cache rendering failure still reaches the network and restores usable co
 test('a structured release date cannot be cached before newest sorting consumes it', async () => {
   const malformed = snapshot(2);
   malformed.koreanDramas[0].airDate = { toString: 'broken' };
-  const recovered = snapshot(2);
-  Object.assign(recovered.koreanDramas[0], { title: '日期恢复节目', airDate: '2026-10-30' });
-  let calls = 0;
-  const client = createApp(async () => ({ ok: true, json: async () => structuredClone(++calls === 1 ? malformed : recovered) }));
+  Object.assign(malformed.koreanDramas[1], { title: '日期正常节目', airDate: '2026-10-30' });
+  const client = createApp(async () => ({ ok: true, json: async () => structuredClone(malformed) }));
   await client.helpers.loadData();
   client.elements.sortBy.value = 'newest';
   assert.doesNotThrow(() => client.helpers.applyFilters(), 'changing sort must not discover an unusable date already accepted into the snapshot');
-  assert.equal(client.getSavedData(), null);
+  assert.deepEqual(client.getSavedData().koreanDramas.map(show => show.id), ['show-1'], 'the unusable row never reaches the cache');
+  assert.match(client.elements.showGrid.innerHTML, /日期正常节目/u);
+});
+
+test('a response whose recommendation rows are all unusable still fails and recovers on retry', async () => {
+  const malformed = snapshot(2);
+  for (const show of [...malformed.koreanDramas, ...malformed.chineseVariety]) show.score = [];
+  const recovered = snapshot(2);
+  recovered.koreanDramas[0].title = '网络恢复节目';
+  let calls = 0;
+  const client = createApp(async () => ({ ok: true, json: async () => structuredClone(++calls === 1 ? malformed : recovered) }));
   await client.helpers.loadData();
+  assert.match(client.elements.updateInfo.textContent, /推荐数据加载失败/u);
+  assert.equal(client.getSavedData(), null, 'unusable network data must not enter local storage');
+  await assert.doesNotReject(client.helpers.loadData());
   assert.equal(calls, 2);
-  assert.match(client.elements.showGrid.innerHTML, /日期恢复节目/u);
+  assert.match(client.elements.showGrid.innerHTML, /网络恢复节目/u);
+  assert.equal(client.getSavedData().koreanDramas.length, 2);
 });
 
 test('a failed network render does not persist the snapshot before a retry succeeds', async () => {
@@ -297,7 +309,7 @@ test('a failed network render does not persist the snapshot before a retry succe
 test('an invalid background response preserves the validated cached snapshot and its reading position', async () => {
   const cached = snapshot(30);
   const malformed = snapshot();
-  malformed.stats = { koreanDramas: { toString: 'broken' } };
+  malformed.koreanDramas = { toString: 'broken' };
   let finishFetch;
   const client = createApp(() => new Promise(resolve => { finishFetch = resolve; }), cached);
   const pending = client.helpers.loadData();
@@ -2109,4 +2121,66 @@ test('retrying an out-of-date detail refreshes the list and hydrates the new row
   await new Promise(resolve => setImmediate(resolve));
   assert.deepEqual(requests, ['data/shows.json', 'data/details.json', 'data/shows.json', 'data/details.json']);
   assert.match(pane.innerHTML, /新版简介/u);
+});
+
+test('retrying a detail row that was skipped as malformed requests it again', async () => {
+  const data = snapshot(2);
+  data.detailRevision = 'c'.repeat(64);
+  data.koreanDramas[0].detailIndex = 0;
+  data.koreanDramas[1].detailIndex = 1;
+  const requests = [];
+  let details = { detailRevision: data.detailRevision, details: [{ description: 42 }, { description: '另一部的简介' }] };
+  const client = createApp(async url => {
+    requests.push(url);
+    return { ok: true, json: async () => url === 'data/details.json' ? details : data };
+  });
+  const { dialog, content } = detailDialog(client);
+  const pane = { innerHTML: '' };
+  dialog.querySelector = selector => selector === '[data-detail-prose]' ? pane : null;
+  client.helpers.bindDetail();
+  await client.helpers.loadData();
+  client.helpers.openDetail(data.koreanDramas[0]);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.match(pane.innerHTML, /重试简介/u);
+  details = { detailRevision: data.detailRevision, details: [{ description: '修好的简介' }, { description: '另一部的简介' }] };
+  dialog.dispatch('click', { target: { closest: selector => selector === '[data-detail-retry]' ? { hasAttribute: () => false } : null } });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(requests, ['data/shows.json', 'data/details.json', 'data/details.json']);
+  assert.match(pane.innerHTML, /修好的简介/u);
+  client.helpers.openDetail(data.koreanDramas[1]);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(requests.length, 3, 'a usable cached row is still served from the cache');
+  assert.match(content.innerHTML + pane.innerHTML, /另一部的简介/u);
+});
+
+test('row-level sanitizing keeps valid programmes while the strict build contract still rejects the payload', async () => {
+  const { createRequire } = await import('node:module');
+  const { sanitizeShowDataset, isShowDataset, sanitizeDetailDataset, isDetailDataset } = createRequire(import.meta.url)('../js/app.js');
+  const evidence = { source: 'Netflix', rank: 1, url: 'https://www.netflix.com/tudum/top10' };
+  const data = {
+    lastUpdated: '2026-12-01T00:00:00Z',
+    koreanDramas: [{ id: 'good', title: '正常剧' }, { id: 'bad', title: '坏剧', playCount: '12' }],
+    chineseVariety: [{ id: 'variety', title: '综艺' }],
+    koreanHot: { weekStart: '2026-11-24', weekEnd: '2026-11-30', shows: [
+      { id: 'hot-good', title: '热播', hotEvidence: [evidence] }, { id: 'hot-bad', title: '热播坏', hotEvidence: [] },
+    ] },
+  };
+  const result = sanitizeShowDataset(data);
+  assert.equal(result.dropped, 2);
+  assert.deepEqual(result.data.koreanDramas.map(show => show.id), ['good']);
+  assert.deepEqual(result.data.koreanHot.shows.map(show => show.id), ['hot-good']);
+  assert.equal(data.koreanDramas.length, 2, 'the network response object is not mutated');
+  assert.equal(isShowDataset(data), false, 'the build gate keeps failing on any malformed row');
+  assert.equal(isShowDataset(result.data), true);
+  const clean = sanitizeShowDataset(result.data);
+  assert.equal(clean.data, result.data, 'a clean snapshot keeps its identity so unchanged responses reuse rendered cards');
+  assert.equal(sanitizeShowDataset({ ...data, koreanDramas: 'broken' }), null, 'a broken structure is still a failed load');
+
+  const revision = 'a'.repeat(64);
+  const details = { detailRevision: revision, details: [{ description: '简介' }, { description: 42 }] };
+  const sanitizedDetails = sanitizeDetailDataset(details, revision);
+  assert.equal(sanitizedDetails.dropped, 1);
+  assert.deepEqual(sanitizedDetails.data.details, [{ description: '简介' }, null], 'row positions stay aligned with detailIndex');
+  assert.equal(isDetailDataset(details, revision), false);
+  assert.equal(isDetailDataset(sanitizedDetails.data, revision), false, 'a placeholder row never passes the build gate');
 });
