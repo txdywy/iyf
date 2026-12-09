@@ -1936,7 +1936,7 @@
           throw error;
         }
         const sanitized = sanitizeDetailDataset(rawData, revision);
-        if (!sanitized || index >= sanitized.data.details.length) throw new Error('Incomplete or invalid details');
+        if (!sanitized) throw new Error('Incomplete or invalid details');
         reportDroppedRows(sanitized.dropped, '节目简介');
         const data = sanitized.data;
         // An old request finishing after the cold list changed must not replace its cache.

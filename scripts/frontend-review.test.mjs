@@ -2184,3 +2184,24 @@ test('row-level sanitizing keeps valid programmes while the strict build contrac
   assert.equal(isDetailDataset(details, revision), false);
   assert.equal(isDetailDataset(sanitizedDetails.data, revision), false, 'a placeholder row never passes the build gate');
 });
+
+test('a missing requested detail does not poison a concurrent valid row from the same revision', async () => {
+  const data = snapshot(2);
+  data.detailRevision = 'd'.repeat(64);
+  data.koreanDramas[0].detailIndex = 9;
+  data.koreanDramas[1].detailIndex = 0;
+  let finish;
+  let count = 0;
+  const client = createApp(() => { count++; return new Promise(resolve => { finish = resolve; }); });
+  const { dialog } = detailDialog(client);
+  const pane = { innerHTML: '' };
+  dialog.querySelector = selector => selector === '[data-detail-prose]' ? pane : null;
+  client.helpers.setAllData(data);
+  client.helpers.openDetail(data.koreanDramas[0], { push: false });
+  client.helpers.openDetail(data.koreanDramas[1], { push: false });
+  assert.equal(count, 1, 'same revision uses one fetch');
+  finish({ ok: true, json: async () => ({ detailRevision: data.detailRevision, details: [{ description: '完好的节目简介' }] }) });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.match(pane.innerHTML, /完好的节目简介/u);
+  assert.doesNotMatch(pane.innerHTML, /重试简介/u);
+});

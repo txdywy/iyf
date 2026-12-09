@@ -3838,16 +3838,28 @@ async function enrichDoubanLinks(shows) {
 
 async function enrichDescriptions(shows) {
   const cache = loadImageCache();
+  const verifiedSeasons = new Map();
+  const seasonIdentity = show => {
+    if (!verifiedSeasons.has(show)) verifiedSeasons.set(show, findVerifiedKoreanSeason(show, KOREAN_EVIDENCE));
+    return verifiedSeasons.get(show);
+  };
+  const cacheEntries = new Map();
+  const cachedCover = show => {
+    if (!cacheEntries.has(show)) cacheEntries.set(show, findReusableTMDBCache(cache, show));
+    return cacheEntries.get(show);
+  };
   const descriptionTarget = show => {
-    const c = findReusableTMDBCache(cache, show);
-    const seasonNumber = seasonNumberFromTitle(show.title) || sequelSeasonNumberFromCache(show, c);
+    const verified = seasonIdentity(show);
+    const c = cachedCover(show);
+    const seasonNumber = verified?.seasonNumber || seasonNumberFromTitle(show.title) || sequelSeasonNumberFromCache(show, c);
     if (seasonNumber) {
       // 历史链接可能复制自旧错误缓存；只有取得真实系列实体证据的季缓存能提供简介身份。
-      const seriesUrl = c?.tmdbUrl;
+      const seriesUrl = verified ? `${TMDB_WEB_BASE}/tv/${verified.tmdbId}/season/${seasonNumber}` : c?.tmdbUrl;
       const seriesId = extractTMDBSeriesId(seriesUrl);
       if (!seriesId || extractTMDBSeasonNumber(seriesUrl) !== seasonNumber) return null;
       return { path: `tv/${seriesId}/season/${seasonNumber}`, seasonNumber, tmdbUrl: seriesUrl,
-        entityId: Number.isSafeInteger(c.tmdbSeasonId) && c.tmdbSeasonId > 0 ? c.tmdbSeasonId : 0 };
+        entityId: Number.isSafeInteger(c?.tmdbSeasonId) && c.tmdbSeasonId > 0 ? c.tmdbSeasonId : 0,
+        premiereDate: verified?.broadcast.premiereDate };
     }
     const tmdbId = Number(c?.tmdbId);
     if (!Number.isInteger(tmdbId) || tmdbId <= 0) return null;
@@ -3858,30 +3870,33 @@ async function enrichDescriptions(shows) {
     target?.seasonNumber && show.descriptionSource === 'tmdb' && show.descriptionTmdbSeasonUrl === target.tmdbUrl;
   const needsSeasonDescriptionMigration = (show, target) =>
     target?.seasonNumber && ['tmdb', 'wikipedia'].includes(show.descriptionSource) && !hasSeasonDescriptionEvidence(show, target);
-  const targets = shows.filter(s => {
+  const targets = new Map();
+  for (const s of shows) {
+    if (s.descriptionSource === 'verified') continue;
     const target = descriptionTarget(s);
-    if (hasSeasonDescriptionEvidence(s, target)) return false;
-    if (needsSeasonDescriptionMigration(s, target)) return true;
+    if (hasSeasonDescriptionEvidence(s, target)) continue;
+    if (needsSeasonDescriptionMigration(s, target)) {
+      targets.set(s, target);
+      continue;
+    }
     const broadcastLede = hasBroadcastLedeDescription(s);
     if (s.descriptionSource !== 'ai' && !broadcastLede &&
-        !(s.descriptionSource === 'yfsp' ? isIncompleteSourceDescription(s.description) : !s.description || s.description.length <= DESCRIPTION_UPGRADE_MAX_LENGTH)) return false;
+        !(s.descriptionSource === 'yfsp' ? isIncompleteSourceDescription(s.description) : !s.description || s.description.length <= DESCRIPTION_UPGRADE_MAX_LENGTH)) continue;
     // 同一 TMDB 条目最近已确认没有更好的中文简介时，7 天内不再重复请求。
     if (target && hasRecentLookupMiss(s.descriptionTmdbCheckedAt, s.descriptionTmdbCheckedPath, target.path) &&
-        !(broadcastLede && comparableTimestamp(s.descriptionTmdbCheckedAt) < DESCRIPTION_QUALITY_RULES_SINCE)) return false;
-    return target;
-  });
+        !(broadcastLede && comparableTimestamp(s.descriptionTmdbCheckedAt) < DESCRIPTION_QUALITY_RULES_SINCE)) continue;
+    if (target) targets.set(s, target);
+  }
 
-  if (!targets.length) {
+  if (!targets.size) {
     console.log('  无需 TMDB 简介补全，继续检查 Wikipedia');
   }
 
-  console.log(`  为 ${targets.length} 个节目补充 TMDB 剧情介绍...`);
+  console.log(`  为 ${targets.size} 个节目补充 TMDB 剧情介绍...`);
   let enriched = 0;
 
-  await mapPool(targets, 4, async (show) => {
+  await mapPool([...targets], 4, async ([show, target]) => {
     if (!hasOptionalEnrichmentBudget()) return;
-    const target = descriptionTarget(show);
-    if (!target) return;
 
     try {
       const data = await fetchTMDBJSON(`${target.path}?language=zh-CN`);
@@ -3889,6 +3904,7 @@ async function enrichDescriptions(shows) {
       if (typeof data !== 'object' || Array.isArray(data) ||
           (target.entityId && data.id !== target.entityId) ||
           (target.seasonNumber && data.season_number !== target.seasonNumber) ||
+          (target.premiereDate && data.air_date !== target.premiereDate) ||
           !Object.hasOwn(data, 'overview') || (data.overview != null && typeof data.overview !== 'string')) {
         throw new Error('TMDB description returned invalid data');
       }
@@ -3928,8 +3944,9 @@ async function enrichDescriptions(shows) {
   // 中文维基正文常为繁体；旧版未指定变体时保存的繁体简介需要按简体重取一次。
   const needsWikipediaVariant = s => s.descriptionSource === 'wikipedia' && /^https:\/\/zh\.wikipedia\.org\//u.test(s.wikipediaUrl || '') &&
     !s.descriptionWikipediaVariant;
-  const wikiTargets = shows.filter(s => !seasonNumberFromTitle(s.title) && !sequelSeasonNumberFromCache(s, findReusableTMDBCache(cache, s)) && s.wikipediaUrl &&
-    (s.descriptionSource === 'ai' || !s.description || s.description.length < 80 || needsWikipediaVariant(s)));
+  const wikiTargets = shows.filter(s => s.wikipediaUrl && s.descriptionSource !== 'verified' &&
+    (s.descriptionSource === 'ai' || !s.description || s.description.length < 80 || needsWikipediaVariant(s)) &&
+    !seasonIdentity(s) && !seasonNumberFromTitle(s.title) && !sequelSeasonNumberFromCache(s, cachedCover(s)));
   for (const show of wikiTargets) {
     if (!hasOptionalEnrichmentBudget()) break;
     try {
@@ -5486,20 +5503,23 @@ async function lookupTMDBSequelSeason(show, sequel) {
   const data = await fetchTMDBJSON(`search/tv?query=${encodeURIComponent(sequel.seriesTitle)}&language=zh-CN&page=1`);
   if (!data) return null;
   if (!Array.isArray(data.results)) throw new Error('TMDB search returned invalid data');
+  // 只有能看到完整候选集时才从系列名推断身份，避免同名翻拍取到别的系列。
+  if (data.total_pages !== 1) return null;
+  const candidates = new Map();
   for (const result of data.results) {
     if (!result || typeof result !== 'object' || !Number.isSafeInteger(result.id) || result.id <= 0 ||
         !isTMDBIdentityFieldsWellFormed(result) || !isTMDBResultRegionCompatible(show, result)) continue;
     const names = tmdbResultNames(result);
     // 只接受系列本身（名字不带季号），并且首播早于续作。
     const seriesYear = extractYear(result.first_air_date || '');
-    if (names.some(seasonKey) || (seriesYear && show.year && seriesYear >= show.year)) continue;
+    if (names.some(seasonKey) || !seriesYear || !show.year || seriesYear >= show.year) continue;
     const matchedSeriesTitle = names.find(name => matchesSequelSeries(sequel, name));
-    if (!matchedSeriesTitle) continue;
-    const season = await lookupTMDBSeasonById(show, result.id, matchedSeriesTitle,
-      { seasonNumber: sequel.seasonNumber, requireSeasonYear: true });
-    if (season) return season;
+    if (matchedSeriesTitle) candidates.set(result.id, matchedSeriesTitle);
   }
-  return null;
+  if (candidates.size !== 1) return null;
+  const [[id, matchedSeriesTitle]] = candidates;
+  return lookupTMDBSeasonById(show, id, matchedSeriesTitle,
+    { seasonNumber: sequel.seasonNumber, requireSeasonYear: true });
 }
 
 async function searchTMDBImage(show, { cacheEntry = null } = {}) {
