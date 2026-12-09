@@ -8,6 +8,9 @@ import vm from 'node:vm';
 import { YFSP_SITE_DOMAINS, yfspDomainOfHost, yfspPlayKey } from './korean-drama-sources.mjs';
 import { chooseTmdbPoster, isTmdbPosterPath } from './tmdb-poster-quality.mjs';
 import * as posterMaintenance from './tmdb-poster-maintenance.mjs';
+import { scrapeModuleGlobals } from './scrape-test-support.mjs';
+import { SEED_KDRAMAS, SEED_VARIETY, TITLE_EN_MAP } from './scrape-catalog-data.mjs';
+import { TITLE_ALIAS_MAP, titleCandidates, titleMatches } from './scrape-titles.mjs';
 import { findVerifiedKoreanSeason, applyVerifiedKoreanDrama, buildKoreanHotList, koreanDiscoveryQueue, koreanPlayIdentity, loadKoreanDramaEvidence, updateKoreanPlayObservations } from './korean-drama-sources.mjs';
 import test from 'node:test';
 
@@ -67,7 +70,7 @@ function instantSetTimeout(fn) {
 function loadScrapeHelpers({ env = {}, fetchImpl = async () => { throw new Error('unexpected fetch'); }, dateImpl = Date, initialFiles = {}, setTimeoutImpl = instantSetTimeout, clearTimeoutImpl = () => {} } = {}) {
   const writes = new Map(Object.entries(initialFiles).map(([path, content]) => [String(path), String(content)]));
   const context = {
-    ...posterMaintenance, chooseTmdbPoster, isTmdbPosterPath,
+    ...posterMaintenance, chooseTmdbPoster, isTmdbPosterPath, ...scrapeModuleGlobals(),
     console: { log() {}, warn() {}, error() {} },
     process: { env },
     fetch: fetchImpl,
@@ -152,6 +155,7 @@ function loadScrapeHelpers({ env = {}, fetchImpl = async () => { throw new Error
         assertOutputSchema,
         countIdentityOverlap,
         SEED_KDRAMAS,
+        OPTIONAL_ENRICHMENT_BUDGET_MS,
         enrichCoversFromTMDB,
         syncTMDBCoverStatus,
         applyYfspSearchFields,
@@ -2836,30 +2840,11 @@ test('TMDB and Douban cache regressions: Douban search should not accept a nearb
 });
 
 // ── Source contract smoke checks ──────────────────────────
-test('Source contract smoke checks: AI score badge should escape normalized output', async () => {
-  assert.match(app, /escapeHtml\(String\(aiScore\)\)/, 'AI score badge should escape normalized output');
-  assert.match(app, /escapeHtml\(String\(displayScore\.value\)\)/, 'score badge should escape stringified output');
+test('Source contract smoke checks: page structure and retired patterns', async () => {
+  // 前端行为（评分转义、搜索、排序、缓存版本、分批加载、自动加载等）已由 frontend-review 的行为测试覆盖；
+  // 这里只保留 HTML 结构，以及不应再出现的旧写法。
   assert.doesNotMatch(app, /card-score-float/, 'poster score overlays should not duplicate the score badge');
-  assert.match(app, /normalizeSearchText\(s\.title\)\.includes\(query\)/, 'search should tolerate missing titles');
-  assert.match(app, /function getValidTime\(/, 'date sorting should use a valid-time helper');
-  assert.match(app, /s\.isNew === true/, 'new tab should use the explicit recently-added marker');
-  assert.match(app, /s\.isClassic === true/, 'classic tab should use explicit curation markers');
-  assert.match(app, /function getRecommendationWidth\(/, 'recommendation bars should be relative to the current result set');
-  assert.match(app, /show\.updateStatus \|\| show\.updateMsg/, 'variety cards should expose their update message fallback');
-  assert.match(app, /function normalizeAIScore\(/, 'frontend should validate AI scores');
-  assert.match(app, /function getDataFreshness\(/, 'data freshness should be calculated for the update status');
-  assert.match(app, /const DATA_CACHE_VERSION = 3;/, 'front-end cache schema should be versioned for behavior changes');
-  assert.match(app, /fetchJSONWithTimeout\(DATA_URL/, 'the primary data request should have a bounded timeout');
-  assert.match(app, /function getScheduleDateKey\(/, 'TVmaze should derive dates in the source timezone');
-  assert.match(app, /function isTVmazeDrama\(/, 'TVmaze schedule should distinguish scripted dramas from variety and reality shows');
-  assert.match(app, /successfulDays/, 'TVmaze should tolerate a failed current-day request when history succeeds');
-  assert.match(app, /showRemoteTabStaleFallback/, 'remote tabs should reuse a stale cache when a refresh fails');
-  assert.match(app, /insertAdjacentHTML\('beforeend'/, 'loading more should append cards without replacing existing DOM nodes');
-  assert.match(app, /new window\.IntersectionObserver/, 'loading more should auto-trigger near the viewport bottom');
-  assert.match(app, /AUTO_LOAD_ROOT_MARGIN/, 'auto-loading should prefetch before the user reaches the exact bottom');
   assert.doesNotMatch(app, /loadMore\.addEventListener\(['"]click/, 'loading more should not require a mouse click');
-  assert.match(app, /function renderSkeletons\(/, 'slow initial loads should show layout-preserving skeletons');
-  assert.match(app, /const INITIAL_RENDER_COUNT = 24;/, 'large result sets should render in bounded batches');
   assert.match(index, /id="yearTabLabel"/, 'the current-year drama tab label should be data-driven');
   assert.match(index, /id="varietyYearTabLabel"/, 'the current-year variety tab label should be data-driven');
   assert.doesNotMatch(index, /id="tab-trakt"|id="tab-mdl"/u, 'retired snapshot tabs should not be exposed in the navigation');
@@ -2867,36 +2852,17 @@ test('Source contract smoke checks: AI score badge should escape normalized outp
   assert.match(index, /aria-live="polite"/, 'auto-load progress should be announced accessibly');
   assert.match(index, /id="loadMoreStatus"[^>]*role="status"/, 'the auto-load status should remain a separate live region');
   assert.doesNotMatch(index, /id="loadMore"[^>]*type="button"/, 'the auto-load sentinel should not advertise a click action');
-  assert.match(app, /继续下滑自动加载/, 'the fallback control should explain the auto-load behavior');
   assert.doesNotMatch(index, /id="showGrid"[^>]*aria-live=/u, 'the full card grid should not be a large live region');
   assert.doesNotMatch(app, /s\.year === 2026/, 'current-year tab should not hardcode 2026');
   assert.doesNotMatch(index, /2026新剧|2026新综艺|2026新综/, 'HTML copy should not hardcode one calendar year');
   assert.doesNotMatch(app, /new Date\([^\n]+\) - new Date\(/, 'date sorting should not subtract Date objects directly');
 });
 
-test('Source contract smoke checks: TMDB token should come from environment', async () => {
-  assert.match(scrape, /const TMDB_TOKEN = process\.env\.TMDB_TOKEN \|\| '';/, 'TMDB token should come from environment');
-  assert.match(scrape, /if \(!TMDB_TOKEN\)/, 'TMDB fetch should skip clearly when token is missing');
-  assert.match(scrape, /const OPTIONAL_ENRICHMENT_BUDGET_MS = 8 \* 60 \* 1000;/, 'optional enrichment should have a shared time budget');
-  assert.match(scrape, /getOptionalEnrichmentTimeout\(/, 'optional enrichment requests should honor the shared time budget');
-  assert.match(scrape, /redirect: 'error'/, 'YFSP verification should not follow redirects to an untrusted host');
-  assert.match(scrape, /const COVER_CACHE_VERSION = 16;/, 'TMDB matching-rule changes should invalidate prior positive cover caches');
-  assert.doesNotMatch(scrape, /entry\.version = COVER_CACHE_VERSION/, 'TMDB URL resolution migration must not promote stale cache entries');
-  assert.match(scrape, /isTMDBResultYearCompatible\(show, r, \{ yearParam \}\)/, 'TMDB search should validate result year and season before accepting a cover');
-  assert.match(scrape, /isTMDBResultSeasonCompatible\(show, \{ name: matchedTitle \}\)/, 'TMDB cache reuse should revalidate the stored matched title season');
-  assert.match(scrape, /tv\/\$\{seriesId\}\/season\/\$\{seasonNumber\}/, 'season-specific shows should resolve their TMDB season endpoint');
-  assert.match(scrape, /cachedSeasonNumber === expectedSeasonNumber/, 'season-specific TMDB caches should retain and validate their numeric season');
-  assert.match(scrape, /cachedSeasonUrlNumber === expectedSeasonNumber/, 'season-specific TMDB caches should point to the season page, not just carry a season flag');
-  assert.match(scrape, /PREVIOUS_RECOMMENDATION_RETENTION_DAYS = 45/, 'restored recommendations should have a bounded retirement window');
-  assert.match(scrape, /removeHardExcludedKDrama\(kdramaMap\)/, 'hard Korean drama exclusions should run after enrichment, not only on discovery');
-  assert.match(scrape, /const OPENROUTER_FREE_MODEL = 'openrouter\/free';/, 'AI scoring should use OpenRouter\'s maintained free router');
-  assert.match(scrape, /const AI_BATCH_SIZE = 10;/, 'AI batches should be bounded for free-router latency');
-  assert.match(scrape, /const AI_TOTAL_BUDGET_MS = 8 \* 60 \* 1000;/, 'AI work should have a bounded eight-minute shared budget');
-  assert.match(scrape, /timeout = 60000,/, 'individual free-router requests should allow a complete structured response');
-  assert.doesNotMatch(scrape, /models\.github\.ai|openai\/gpt-4\.1-mini|OPENROUTER_MODELS/, 'retired providers and static free-model lists must stay out of the runtime path');
-  assert.match(scrape, /const refreshTargets = publishedShows\s*\.filter\(s => s\.yfspUrl && s\.title && !s\.isComplete/, 'ongoing shows with existing YFSP links should refresh status on each scrape');
-  assert.match(scrape, /applyYfspSearchFields\(show, found\);/, 'YFSP search results should refresh existing show fields, not only fill blanks');
-  assert.match(scrape, /if \(parsed\.totalEpisodes\) show\.totalEpisodes = parsed\.totalEpisodes;/, 'YFSP status refresh should not erase known total episode counts');
+test('Scraper budgets keep their documented values', async () => {
+  // TMDB 令牌、版本号、重试与刷新范围等规则已由 scraper-review/ai-budget 的行为测试覆盖；
+  // 富化总预算只影响超时上限，没有可观察的独立行为，这里检查运行时取值。
+  const { helpers } = loadScrapeHelpers();
+  assert.equal(helpers.OPTIONAL_ENRICHMENT_BUDGET_MS, 8 * 60 * 1000, 'optional enrichment should have a shared eight-minute budget');
 });
 test('Source contract smoke checks: a null cache entry should allow a fresh lookup', async () => {
   const { helpers, writes } = loadScrapeHelpers({
@@ -2909,38 +2875,33 @@ test('Source contract smoke checks: a null cache entry should allow a fresh look
   const cache = JSON.parse(writes.get('/tmp/iyf-test/scripts/../data/image_cache.json'));
   assert.equal(cache['null-cache'].notFound, true, 'a null cache entry should allow a fresh lookup');
 });
-test('Source contract smoke checks: TMDB English title for 订阅男友 should be corrected', async () => {
-  assert.match(scrape, /'订阅男友': 'Boyfriend on Demand'/, 'TMDB English title for 订阅男友 should be corrected');
-  assert.match(scrape, /'大叔再出招': \['Fifties Professionals', '오십프로', '五十专家', '五十專家'\]/, '大叔再出招 should have TMDB search aliases');
-  assert.match(scrape, /'大叔再出招': 'Fifties Professionals'/, '大叔再出招 should use its TMDB English title');
-  assert.match(scrape, /'最后一排的男孩': 'Notes from the Last Row'/, '最后一排的男孩 should use its TMDB English title');
-  assert.match(scrape, /function stableDiscoveredId\(/, 'discovered shows without YFSP IDs should get stable title-based IDs');
-  assert.match(scrape, /restorePreviousRecommendations\(kdramaMap, varietyMap, prevShows\)/, 'previously accepted recommendations should be restored before each fresh discovery run');
-  assert.match(scrape, /titleMatches\(cached\.title, show\.title\)/, 'TMDB cover cache reuse should tolerate cleaned season titles');
-  assert.match(scrape, /菜鸟炊事兵.*菜鸟伙房兵/s, 'the 菜鸟炊事兵 seed should preserve the user-facing alias 菜鸟伙房兵');
+test('Hand-maintained title data keeps verified search names and aliases', async () => {
+  assert.equal(TITLE_EN_MAP['订阅男友'], 'Boyfriend on Demand', 'TMDB English title for 订阅男友 should be corrected');
+  assert.deepEqual(TITLE_ALIAS_MAP['大叔再出招'], ['Fifties Professionals', '오십프로', '五十专家', '五十專家'], '大叔再出招 should have TMDB search aliases');
+  assert.equal(TITLE_EN_MAP['大叔再出招'], 'Fifties Professionals', '大叔再出招 should use its TMDB English title');
+  assert.equal(TITLE_EN_MAP['最后一排的男孩'], 'Notes from the Last Row', '最后一排的男孩 should use its TMDB English title');
+  assert.ok(titleCandidates('菜鸟炊事兵').includes('菜鸟伙房兵'), 'the 菜鸟炊事兵 seed should preserve the user-facing alias 菜鸟伙房兵');
+  assert.ok(titleMatches('菜鸟伙房兵', '菜鸟炊事兵'));
+});
+
+test('Source contract smoke checks: frontend and data-validation contracts', async () => {
   assert.match(app, /Array\.isArray\(s\.titleAliases\)/, 'frontend search should include alternate show titles');
-  assert.match(scrape, /id: mediaKey \|\| episodeKey \|\| stableDiscoveredId\(/, 'API items without media IDs should not collapse into an empty liveShows key');
-  assert.match(scrape, /normalizeTMDBOriginalUrl\(show\.coverImg\)[\s\S]*?show\.coverSource = 'tmdb'[\s\S]*?else if \(show\.coverImg\)/, 'restored TMDB covers should keep TMDB source while enriching covers');
-  assert.doesNotMatch(scrape, /if \(show\.coverImg\) show\.yfspCoverImg = show\.coverImg;/, 'restored TMDB covers should not be treated as YFSP fallbacks');
-  assert.match(scrape, /tmdbCoverPending/, 'Korean fallback covers should carry an explicit TMDB upgrade marker');
   assert.match(publicBuild, /'tmdbCoverPending'/, 'the public payload should preserve the Korean cover upgrade marker');
   assert.match(validateData, /show\.year !== 0/, 'data validation should allow an explicit unknown year sentinel');
   // 已提交数据的内容规则（退役卡片、统计一致）由提交前运行的 validate-data.mjs 负责。
   assert.match(validateData, /RETIRED_TITLES = new Set\(\['黑暗荣耀第2季'\]\)/u, 'data validation should reject the unsupported standalone Glory season card');
   assert.match(app, /badge-cover-pending/, 'pending TMDB cover status should be visible to users');
-  assert.match(scrape, /身份重合度异常/, 'continuity checks should detect same-sized replacement catalogs');
-  assert.match(scrape, /输出包含重复节目 ID/, 'output validation should reject duplicate IDs across categories');
-  assert.match(scrape, /function hasValidTMDBSeasonLink\(/, 'season-specific output should validate its TMDB URL');
   assert.match(validateData, /season-specific title must link to its TMDB season page/, 'data validation should reject series-level links for season titles');
 });
 
-test('Source contract smoke checks: pseudo-variant/duplicate seeds should be removed to avoid repeating cards', async () => {
-  assert.doesNotMatch(scrape, /seed_var_2026_0(1b|2b|4b)|seed_var_2026_10b|seed_var_2026_23/, 'pseudo-variant/duplicate seeds should be removed to avoid repeating cards');
-  assert.doesNotMatch(scrape, /seed_var_2026_17/, '待定版地球超新鲜 seed should be removed (duplicate of seed_var_2026_28)');
-  assert.doesNotMatch(scrape, /seed_kd_s03/, 'duplicate 奇怪的律师禹英禑 seed should be removed (covered by seed_kd_c15 非常律师禹英禑)');
-  assert.match(scrape, /function dedupByTitle\(/, 'final output should dedup duplicate cards');
-  assert.match(scrape, /koreanDramas = dedupByTitle\(/, 'korean drama output should be de-duplicated');
-  assert.match(scrape, /chineseVariety = dedupByTitle\(/, 'variety output should be de-duplicated');
+test('Seed library keeps removed duplicate seeds out', async () => {
+  const seedIds = new Set([...SEED_KDRAMAS, ...SEED_VARIETY].map(seed => seed.id));
+  for (const id of ['seed_var_2026_01b', 'seed_var_2026_02b', 'seed_var_2026_04b', 'seed_var_2026_10b', 'seed_var_2026_23']) {
+    assert.ok(!seedIds.has(id), `pseudo-variant/duplicate seed ${id} should stay removed`);
+  }
+  assert.ok(!seedIds.has('seed_var_2026_17'), '待定版地球超新鲜 seed should be removed (duplicate of seed_var_2026_28)');
+  assert.ok(!seedIds.has('seed_kd_s03'), 'duplicate 奇怪的律师禹英禑 seed should be removed (covered by seed_kd_c15 非常律师禹英禑)');
+  assert.equal(seedIds.size, SEED_KDRAMAS.length + SEED_VARIETY.length, 'seed IDs are unique');
 });
 
 test('Source contract smoke checks: history-only changes should trigger the data commit step', async () => {

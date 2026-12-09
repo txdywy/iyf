@@ -7,6 +7,7 @@ import vm from 'node:vm';
 import { YFSP_SITE_DOMAINS, yfspDomainOfHost, yfspPlayKey } from './korean-drama-sources.mjs';
 import { chooseTmdbPoster, isTmdbPosterPath } from './tmdb-poster-quality.mjs';
 import * as posterMaintenance from './tmdb-poster-maintenance.mjs';
+import { scrapeModuleGlobals } from './scrape-test-support.mjs';
 import { findVerifiedKoreanSeason, applyVerifiedKoreanDrama, koreanDiscoveryQueue, koreanPlayIdentity, updateKoreanPlayObservations } from './korean-drama-sources.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -28,7 +29,7 @@ function loadHelpers({
     static now() { return now; }
   }
   const context = {
-    ...posterMaintenance, chooseTmdbPoster, isTmdbPosterPath,
+    ...posterMaintenance, chooseTmdbPoster, isTmdbPosterPath, ...scrapeModuleGlobals(),
     console: { log() {}, warn() {}, error() {} },
     process: { env }, fetch: fetchImpl, URL, AbortController, Date: FixedDate, Buffer,
     setTimeout: setTimeoutImpl, clearTimeout: clearTimeoutImpl,
@@ -4435,4 +4436,93 @@ test('verified second-season cover retries a cached miss and uses only measured 
   assert.equal(helpers.isReusableTMDBCoverCache({ ...stored, tmdbUrl: 'https://www.themoviedb.org/tv/64840' }, show), false);
   includeHd = false;
   assert.equal((await helpers.searchTMDBImage(show)).lookupState, 'not_found');
+});
+
+// ── 原“源码文本检查”改写成的行为测试 ──
+// 这些规则以前靠正则匹配 scrape.mjs 源码来守护；改成直接检查行为，代码重构不会误报，改坏行为一定会报。
+
+test('a season cover cache is reusable only when its matched title, stored season and season page all agree', () => {
+  const { helpers } = loadHelpers();
+  const show = { id: 'season-guard', title: '财阀X刑警第2季', year: 2026, mediaType: '电视剧' };
+  assert.equal(helpers.isReusableTMDBCoverCache(seasonCache(), show), true);
+  for (const altered of [
+    { matchedTitle: '财阀X刑警第3季' },
+    { tmdbSeasonNumber: 3 },
+    { tmdbUrl: 'https://www.themoviedb.org/tv/220074/season/3' },
+  ]) assert.equal(helpers.isReusableTMDBCoverCache(seasonCache(altered), show), false, JSON.stringify(altered));
+});
+
+test('status refresh searches only ongoing published shows and leaves completed ones alone', async () => {
+  const searched = [];
+  const { helpers } = loadHelpers({ fetchImpl: async url => {
+    const title = new URL(url).searchParams.get('tags');
+    searched.push(title);
+    return response({ data: { info: [{ result: [{
+      contxt: title === '连载刷新测试剧' ? 'ongoing-key' : 'complete-key', title, atypeName: '电视剧', regional: '韩国',
+      postTime: '2026-09-01', lastName: '更新到06', hot: 1000, imgPath: 'https://static.yfsp.tv/poster.jpg',
+    }] }] } });
+  } });
+  const shows = [
+    { id: 'ongoing', title: '连载刷新测试剧', year: 2026, mediaType: '电视剧', regional: '韩国', category: 'korean_drama',
+      isComplete: false, isSerial: true, yfspUrl: 'https://www.kubb.tv/play/ongoing-key' },
+    { id: 'complete', title: '完结不刷新测试剧', year: 2026, mediaType: '电视剧', regional: '韩国', category: 'korean_drama',
+      isComplete: true, isSerial: false, yfspUrl: 'https://www.kubb.tv/play/complete-key' },
+  ];
+  await helpers.enrichMissingYfspLinks(shows);
+  assert.ok(searched.includes('连载刷新测试剧'), 'an ongoing show refreshes its episode status');
+  assert.ok(!searched.includes('完结不刷新测试剧'), 'a completed show is not searched again');
+});
+
+test('source rows without media IDs get distinct title-based IDs that stay stable between runs', () => {
+  const { helpers } = loadHelpers();
+  const row = title => ({ title, mediaType: '综艺', regional: '大陆', postTime: '2026-09-01', imgPath: 'https://static.yfsp.tv/a.jpg' });
+  const first = helpers.normalizeItem(row('无编号节目甲'));
+  const again = helpers.normalizeItem(row('无编号节目甲'));
+  const other = helpers.normalizeItem(row('无编号节目乙'));
+  assert.match(first.id, /^disc_var_/u);
+  assert.equal(first.id, again.id, 'the same row keeps its ID across runs');
+  assert.notEqual(first.id, other.id, 'different rows never collapse into one card key');
+});
+
+test('without a TMDB token no TMDB request is made', async () => {
+  let requests = 0;
+  const { helpers } = loadHelpers({ env: {}, fetchImpl: async () => { requests++; return response({ results: [] }); } });
+  await helpers.searchTMDBImage({ id: 'no-token', title: '无令牌测试剧', year: 2026, mediaType: '电视剧', regional: '韩国' });
+  await helpers.enrichCoversFromTMDB([{ id: 'no-token', title: '无令牌测试剧', year: 2026, mediaType: '电视剧', regional: '韩国',
+    category: 'korean_drama', coverImg: 'https://static.yfsp.tv/poster.jpg' }]);
+  assert.equal(requests, 0);
+});
+
+test('a full run publishes each drama once and drops hard-excluded content even when restored from the last snapshot', async () => {
+  const card = (id, title, extra = {}) => ({
+    id, title, year: 2026, mediaType: '电视剧', regional: '韩国', score: 8, playCount: 100000,
+    isSerial: true, isComplete: false, scrapedAt: '2026-10-21T00:00:00Z', publishTime: '2026-09-01', updateStatus: '更新到03',
+    description: '一部轻松的爱情喜剧，讲述两位主角在职场相遇后的温暖故事。', descriptionSource: 'tmdb', contentType: '爱情·喜剧',
+    coverImg: 'https://image.tmdb.org/t/p/original/retained.jpg',
+    yfspUrl: `https://www.yfsp.tv/play/${id}`, primaryUrl: `https://www.yfsp.tv/play/${id}`, ...extra,
+  });
+  const previous = {
+    lastUpdated: '2026-10-21T00:00:00Z', stats: { totalScraped: 30 },
+    koreanDramas: [
+      card('dup-a', '重复卡片测试剧'), card('dup-b', '重复卡片测试剧', { playCount: 90000 }),
+      card('same-entity-a', '同一主体测试剧', { tmdbUrl: 'https://www.themoviedb.org/tv/777001' }),
+      card('same-entity-b', '同一主体测试剧来源译名', { tmdbUrl: 'https://www.themoviedb.org/tv/777001', playCount: 90000 }),
+      card('horror', '恐怖排除测试剧', { contentType: '恐怖·惊悚', description: '恐怖惊悚的血腥故事。' }),
+      card('keep', '正常保留测试剧'),
+    ],
+    chineseVariety: [], otherDramas: [],
+  };
+  const { helpers, files } = loadHelpers({
+    date: '2026-10-29T00:00:00.000Z',
+    initialFiles: { [join(dataDir, 'shows.json')]: JSON.stringify(previous) },
+    fetchImpl: async () => response(null, { status: 403 }),
+  });
+  await helpers.main();
+  const published = JSON.parse(files.get(join(dataDir, 'shows.json')));
+  const titles = published.koreanDramas.map(show => show.title);
+  assert.equal(titles.filter(title => title === '重复卡片测试剧').length, 1, 'duplicate cards collapse into one');
+  assert.equal(published.koreanDramas.filter(show => show.tmdbUrl === 'https://www.themoviedb.org/tv/777001').length, 1,
+    'cards that resolve to the same external entity collapse into one');
+  assert.ok(!titles.includes('恐怖排除测试剧'), 'hard-excluded content never reaches the published list');
+  assert.ok(titles.includes('正常保留测试剧'));
 });
