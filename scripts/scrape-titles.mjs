@@ -176,3 +176,26 @@ export function stripSeasonSuffix(title = '') {
 export function simplifyTitleForSearch(title = '') {
   return stripSeasonSuffix(safeText(title, 300).replace(/\s*20\d{2}\s*$/u, ''));
 }
+
+// 续作标题没有“第N季”后缀，但在 TMDB 上通常是原系列的第 N 季，
+// 例如“第二个信号”（두번째 시그널）= 信号 第 2 季、“X第二部”、“X Part 2”。
+// 只在标题本身没有季号时识别，系列名至少两个字，季号 2-19。
+export function sequelSeasonOf(title = '') {
+  const text = safeText(title, 300).trim();
+  if (!text || seasonKey(text)) return null;
+  const patterns = [
+    /^第\s*([二三四五六七八九]|十[一二三四五六七八九]?|[2-9]|1\d)\s*个\s*(.+)$/u,
+    /^(.+?)\s*[：:·]?\s*第\s*([二三四五六七八九]|十[一二三四五六七八九]?|[2-9]|1\d)\s*部$/u,
+    /^(.+?)\s*[：:]?\s*Part\s*([2-9]|1\d)$/iu,
+  ];
+  for (const [index, pattern] of patterns.entries()) {
+    const match = text.match(pattern);
+    if (!match) continue;
+    const [number, series] = index === 0 ? [match[1], match[2]] : [match[2], match[1]];
+    const seasonNumber = Number(normalizeSeasonNumber(number));
+    const seriesTitle = series.trim();
+    if (Number.isInteger(seasonNumber) && seasonNumber >= 2 && seasonNumber <= 19 &&
+        [...seriesTitle].length >= 2 && !seasonKey(seriesTitle)) return { seriesTitle, seasonNumber };
+  }
+  return null;
+}

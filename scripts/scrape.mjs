@@ -36,7 +36,7 @@ import { YFSP_SITE_DOMAINS, yfspDomainOfHost, yfspPlayKey } from './korean-drama
 import { chooseTmdbPoster, isTmdbPosterPath } from './tmdb-poster-quality.mjs';
 import { applyPosterGallery, getPosterAuditTarget, getPosterRecoveryProbe, isPosterAuditDue, notePosterAuditDeferred, notePosterAuditFailure, posterAuditDueAt, posterCoverQuality, sortPosterAuditGroups, summarizePublishedPosterCoverage } from './tmdb-poster-maintenance.mjs';
 import { applyVerifiedKoreanDrama, findVerifiedKoreanSeason, koreanDiscoveryQueue, koreanPlayIdentity, loadKoreanDramaEvidence, refreshKoreanDramaSignals, updateKoreanPlayObservations } from './korean-drama-sources.mjs';
-import { SEASON_NUMERAL_MAP, TITLE_ALIAS_MAP, areExplicitTitleAliases, editDistance, haveCompatibleTitleSeasons, normalizeSeasonNumber, normalizeTitle, normalizedTitleMatches, safeText, seasonKey, seasonNumberFromTitle, simplifyTitleForSearch, stripSeasonSuffix, titleCandidates, titleMatches } from './scrape-titles.mjs';
+import { SEASON_NUMERAL_MAP, TITLE_ALIAS_MAP, areExplicitTitleAliases, editDistance, haveCompatibleTitleSeasons, normalizeSeasonNumber, normalizeTitle, normalizedTitleMatches, safeText, seasonKey, seasonNumberFromTitle, sequelSeasonOf, simplifyTitleForSearch, stripSeasonSuffix, titleCandidates, titleMatches } from './scrape-titles.mjs';
 import { CHINESE_RUNNING_MAN_FALLBACK_COVER, DOUBAN_SUBJECT_URLS, SEED_KDRAMAS, SEED_VARIETY, TITLE_EN_MAP, TMDB_ID_MAP } from './scrape-catalog-data.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -3840,7 +3840,7 @@ async function enrichDescriptions(shows) {
   const cache = loadImageCache();
   const descriptionTarget = show => {
     const c = findReusableTMDBCache(cache, show);
-    const seasonNumber = seasonNumberFromTitle(show.title);
+    const seasonNumber = seasonNumberFromTitle(show.title) || sequelSeasonNumberFromCache(show, c);
     if (seasonNumber) {
       // 历史链接可能复制自旧错误缓存；只有取得真实系列实体证据的季缓存能提供简介身份。
       const seriesUrl = c?.tmdbUrl;
@@ -4785,6 +4785,8 @@ function isReusableTMDBCoverCache(cached, show) {
       cached.coverEvidenceKey === tmdbCoverEvidenceKey(show) && isTMDBOriginalImageUrl(cached.url) &&
       posterCoverQuality(cached) === 'hd';
   }
+  const sequel = sequelSeasonOfShow(show);
+  if (sequel && cached?.tmdbSeasonNumber != null) return isReusableSequelSeasonCache(cached, show, sequel);
   const matchedTitle = safeText(cached?.matchedTitle, 300).trim();
   const matchedSeriesTitle = safeText(cached?.matchedSeriesTitle, 300).trim();
   const expectedSeasonNumber = seasonNumberFromTitle(show?.title);
@@ -5279,8 +5281,7 @@ async function lookupTMDBByEnglishTitle(show, enTitle, mediaKind) {
   return null;
 }
 
-async function lookupTMDBSeasonById(show, seriesId, matchedSeriesTitle) {
-  const seasonNumber = seasonNumberFromTitle(show?.title);
+async function lookupTMDBSeasonById(show, seriesId, matchedSeriesTitle, { seasonNumber = seasonNumberFromTitle(show?.title), requireSeasonYear = false } = {}) {
   if (show?.mediaType === '电影' || !seasonNumber || !seriesId || !matchedSeriesTitle) return null;
 
   const data = await fetchTMDBJSON(`tv/${seriesId}/season/${seasonNumber}?language=zh-CN`);
@@ -5307,6 +5308,7 @@ async function lookupTMDBSeasonById(show, seriesId, matchedSeriesTitle) {
   const verifiedAlias = verifiedTMDBSeasonAlias(show);
   if (verifiedAlias ? seasonYear !== verifiedAlias.premiereYear :
     expectedYear && seasonYear && Math.abs(expectedYear - seasonYear) > 1) return null;
+  if (requireSeasonYear && (!expectedYear || !seasonYear)) return null;
 
   const apiSeasonTitle = safeText(data.name, 200).trim();
   const canonicalSeasonTitle = `第${seasonNumber}季`;
@@ -5452,6 +5454,54 @@ async function lookupVerifiedKoreanSeasonPoster(item) {
   };
 }
 
+// 续作标题（“第二个信号”）首次抓取时也要按原系列的第 N 季去查 TMDB，
+// 否则标题搜索找不到“第二个信号”这个名字，只能一直用源站兜底图。
+function sequelSeasonOfShow(show) {
+  return show?.mediaType === '电影' ? null : sequelSeasonOf(show?.title);
+}
+
+function matchesSequelSeries(sequel, name) {
+  const value = stripSeasonSuffix(safeText(name, 300).trim());
+  return !!value && [sequel.seriesTitle, ...titleCandidates(sequel.seriesTitle)]
+    .some(candidate => titleMatches(value, candidate));
+}
+
+// 续作海报缓存只认同一系列的同一季；系列海报（通常是第一季）不能冒充续作海报。
+function isReusableSequelSeasonCache(cached, show, sequel) {
+  const seriesId = extractTMDBSeriesId(cached?.tmdbUrl);
+  return cached?.version === COVER_CACHE_VERSION && cached.source === 'tmdb' && isTMDBOriginalImageUrl(cached.url) &&
+    cached.title === show.title && (!cached.year || cached.year === show.year) &&
+    (!cached.mediaType || cached.mediaType === show.mediaType) && (!cached.regional || cached.regional === show.regional) &&
+    seriesId > 0 && Number(cached.tmdbId) === seriesId && (!cached.tmdbSeriesId || Number(cached.tmdbSeriesId) === seriesId) &&
+    Number(cached.tmdbSeasonNumber) === sequel.seasonNumber && extractTMDBSeasonNumber(cached.tmdbUrl) === sequel.seasonNumber &&
+    matchesSequelSeries(sequel, cached.matchedSeriesTitle);
+}
+
+function sequelSeasonNumberFromCache(show, cached) {
+  const sequel = sequelSeasonOfShow(show);
+  return sequel && isReusableSequelSeasonCache(cached, show, sequel) ? sequel.seasonNumber : 0;
+}
+
+async function lookupTMDBSequelSeason(show, sequel) {
+  const data = await fetchTMDBJSON(`search/tv?query=${encodeURIComponent(sequel.seriesTitle)}&language=zh-CN&page=1`);
+  if (!data) return null;
+  if (!Array.isArray(data.results)) throw new Error('TMDB search returned invalid data');
+  for (const result of data.results) {
+    if (!result || typeof result !== 'object' || !Number.isSafeInteger(result.id) || result.id <= 0 ||
+        !isTMDBIdentityFieldsWellFormed(result) || !isTMDBResultRegionCompatible(show, result)) continue;
+    const names = tmdbResultNames(result);
+    // 只接受系列本身（名字不带季号），并且首播早于续作。
+    const seriesYear = extractYear(result.first_air_date || '');
+    if (names.some(seasonKey) || (seriesYear && show.year && seriesYear >= show.year)) continue;
+    const matchedSeriesTitle = names.find(name => matchesSequelSeries(sequel, name));
+    if (!matchedSeriesTitle) continue;
+    const season = await lookupTMDBSeasonById(show, result.id, matchedSeriesTitle,
+      { seasonNumber: sequel.seasonNumber, requireSeasonYear: true });
+    if (season) return season;
+  }
+  return null;
+}
+
 async function searchTMDBImage(show, { cacheEntry = null } = {}) {
   let hadTransientError = false;
   if (!hasOptionalEnrichmentBudget()) return { lookupState: 'unknown' };
@@ -5508,6 +5558,18 @@ async function searchTMDBImage(show, { cacheEntry = null } = {}) {
       console.warn(`  [WARN] TMDB verified season title lookup failed for "${show.title}": ${error.message}`);
       if (seriesConfirmed) return { lookupState: 'unknown' };
     }
+  }
+
+  const sequel = !expectedSeasonNumber ? sequelSeasonOfShow(show) : null;
+  if (sequel) {
+    try {
+      const season = await lookupTMDBSequelSeason(show, sequel);
+      if (season) return season;
+    } catch (error) {
+      hadTransientError = true;
+      console.warn(`  [WARN] TMDB sequel season lookup failed for "${show.title}": ${error.message}`);
+    }
+    // 找不到对应季时继续按原标题查：同名的独立作品（不是续作）仍能匹配到自己的条目。
   }
 
   // 季播剧必须优先查具体 season。系列详情的海报通常是第一季/系列海报,
@@ -5734,7 +5796,8 @@ function publishPosterQuality(show, entry) {
 
 function posterAuditTarget(show, entry) {
   if (!isPublishedCategoryCandidate(show) || !isReusableTMDBCoverCache(entry, show)) return null;
-  return getPosterAuditTarget(entry, { mediaType: show.mediaType, seasonNumber: findVerifiedKoreanSeason(show, KOREAN_EVIDENCE)?.seasonNumber || seasonNumberFromTitle(show.title) || 0 });
+  return getPosterAuditTarget(entry, { mediaType: show.mediaType, seasonNumber: findVerifiedKoreanSeason(show, KOREAN_EVIDENCE)?.seasonNumber ||
+    seasonNumberFromTitle(show.title) || sequelSeasonNumberFromCache(show, entry) || 0 });
 }
 
 async function auditPosterGroup(group, deadline, probes) {
