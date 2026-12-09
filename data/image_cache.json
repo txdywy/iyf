@@ -10681,12 +10681,29 @@
     "title": "魔鬼的计谋：死亡重启",
     "year": 2026,
     "mediaType": "综艺",
+    "regional": "韩国",
+    "url": "https://image.tmdb.org/t/p/original/pLchMEuUbr4sbpCSNsQXCD0l5E7.jpg",
     "source": "tmdb",
     "version": 16,
-    "negativeLookupVersion": 2,
-    "regional": "韩国",
-    "notFound": true,
-    "cachedAt": "2026-12-06T20:44:21.954Z"
+    "query": "verified-season:214582:3",
+    "coverEvidenceKey": "tv-season:214582:3:2026-11-10",
+    "matchedTitle": "魔鬼的计谋：死亡重启",
+    "tmdbId": 214582,
+    "tmdbUrl": "https://www.themoviedb.org/tv/214582/season/3",
+    "tmdbSeriesId": 214582,
+    "tmdbSeasonNumber": 3,
+    "doubanUrl": "https://movie.douban.com/subject/37662385/",
+    "doubanId": "37662385",
+    "doubanMatchedTitle": "魔鬼的计谋：死亡重启",
+    "doubanMatchedSeasonNumber": 0,
+    "cachedAt": "2026-12-09T13:28:00.000Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/pLchMEuUbr4sbpCSNsQXCD0l5E7.jpg",
+      "width": 1200,
+      "height": 1800,
+      "nextAt": 1804598880000
+    }
   },
   "tmdb_tv_326901": {
     "title": "崩溃爬山趣",

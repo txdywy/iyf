@@ -87,6 +87,7 @@ export function loadKoreanDramaEvidence() {
       !Array.isArray(item.aliases) || item.aliases.length > 12 || !item.aliases.every(alias => text(alias)) ||
       (item.tmdbId !== undefined && !positiveInt(item.tmdbId)) || (item.tvmazeId !== undefined && !positiveInt(item.tvmazeId)) ||
       (item.seedId !== undefined && !text(item.seedId)) || (item.excluded !== undefined && !text(item.excluded)) ||
+      (item.mediaType !== undefined && (item.mediaType !== '综艺' || !item.seasonNumber)) ||
       (item.seasonNumber !== undefined && (!positiveInt(item.seasonNumber) || item.seasonNumber < 2 ||
         item.seasonNumber > 99 || !positiveInt(item.tmdbId) || !/^\d+$/u.test(item.doubanId || '') ||
         !item.broadcast?.premiereDate?.startsWith(`${item.year}-`))) ||
@@ -128,7 +129,7 @@ function imdbOf(show) {
 }
 
 function matchesSeasonReference(show, item) {
-  if (!item.seasonNumber || show?.year !== item.year || show.mediaType !== '电视剧' ||
+  if (!item.seasonNumber || show?.year !== item.year || show.mediaType !== (item.mediaType ?? '电视剧') ||
       show.regional !== '韩国' || !namesOf(item).includes(keyOf(show.title))) return false;
   const seriesIds = [show.tmdbId, show.tmdbSeriesId, /\/tv\/(\d+)(?:[/?#-]|$)/u.exec(show.tmdbUrl || '')?.[1]]
     .map(Number).filter(positiveInt);
