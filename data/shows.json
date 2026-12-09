@@ -14595,7 +14595,7 @@
       "actor": "张东民,洪榛浩,徐明元,申东熙,河锡辰",
       "description": "这是一场考验机敏、谋略与智慧的游戏，参赛者在7天6夜中捉对厮杀，最后会是谁登上冠军宝座？",
       "descriptionSource": "yfsp",
-      "coverImg": "https://static.kubb.tv/upload/video/0d60b3cd37ff4c49b586e9ca2f794cfa.gif",
+      "coverImg": "https://image.tmdb.org/t/p/original/pLchMEuUbr4sbpCSNsQXCD0l5E7.jpg",
       "updateStatus": "全集",
       "updateMsg": "周二",
       "totalEpisodes": 0,
@@ -14618,7 +14618,7 @@
       "recommendScore": 134,
       "category": "variety",
       "yfspCoverImg": "https://static.kubb.tv/upload/video/0d60b3cd37ff4c49b586e9ca2f794cfa.gif",
-      "coverSource": "yfsp",
+      "coverSource": "tmdb",
       "yfspRefreshCheckedAt": "2026-11-22T19:51:48.994Z",
       "lastLiveAt": "2026-11-22T19:51:48.994Z",
       "firstSeenAt": "2026-11-10T19:54:52.519Z",
@@ -14633,7 +14633,11 @@
       "aiScoredAt": "2026-12-02T11:08:15.393Z",
       "aiScoreVersion": 4,
       "aiScoreInputHash": "ro802v",
-      "coverQuality": "fallback"
+      "coverQuality": "hd",
+      "tmdbUrl": "https://www.themoviedb.org/tv/214582/season/3",
+      "tmdbId": 214582,
+      "tmdbSeriesId": 214582,
+      "tmdbSeasonNumber": 3
     },
     {
       "id": "Xib0YarNcO1",

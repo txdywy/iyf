@@ -78,3 +78,14 @@ test('a newer complete chart without mapped titles does not fall back to last mo
   assert.equal(hot.weekEnd, '2026-12-13');
   assert.deepEqual(hot.shows, []);
 });
+
+test('subtitle-only Korean variety sequel is scoped to its verified season', () => {
+  const evidence = loadKoreanDramaEvidence();
+  const show = { title: '魔鬼的计谋：死亡重启', year: 2026, regional: '韩国', mediaType: '综艺', doubanId: '37662385' };
+  assert.equal(applyVerifiedKoreanDrama(show, evidence, {}).broadcast.premiereDate, '2026-11-10');
+  for (const diff of [{ mediaType: '电视剧' }, { title: '魔鬼的计谋：死亡密室' }, { doubanId: '99' },
+    { tmdbSeasonNumber: 2 }, { tmdbUrl: 'https://www.themoviedb.org/tv/11/season/3' }]) {
+    const other = { ...show, ...diff };
+    assert.equal(applyVerifiedKoreanDrama(other, evidence, {}), other);
+  }
+});
