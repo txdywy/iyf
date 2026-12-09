@@ -176,9 +176,12 @@
 
     try {
       // 保持稳定 URL，让浏览器用 ETag/Last-Modified 做条件请求。
-      const data = await fetchJSONWithTimeout(DATA_URL, { cache: 'no-cache' }, DATA_REQUEST_TIMEOUT_MS);
+      const rawData = await fetchJSONWithTimeout(DATA_URL, { cache: 'no-cache' }, DATA_REQUEST_TIMEOUT_MS);
       if (requestVersion !== _dataRequestVersion) return;
-      if (!isShowDataset(data)) throw new Error('Invalid show data');
+      const sanitized = sanitizeShowDataset(rawData);
+      if (!sanitized) throw new Error('Invalid show data');
+      reportDroppedRows(sanitized.dropped, '推荐数据');
+      const data = sanitized.data;
       const unchanged = allData && JSON.stringify(data) === JSON.stringify(allData);
       // 内容相同的响应沿用原快照对象，后续筛选仍能保留已渲染卡片。
       allData = unchanged ? allData : data;
@@ -316,8 +319,9 @@
       const cachedAt = Number(cached?.cachedAt);
       const age = Date.now() - cachedAt;
       if (!Number.isFinite(cachedAt) || age > DATA_CACHE_MAX_AGE_MS || age < -DATA_CACHE_CLOCK_SKEW_MS) return null;
-      if (!isShowDataset(cached?.data)) return null;
-      return { data: cached.data, cachedAt };
+      const sanitized = sanitizeShowDataset(cached?.data);
+      if (!sanitized) return null;
+      return { data: sanitized.data, cachedAt };
     } catch {
       return null;
     }
@@ -1911,7 +1915,8 @@
     if (_cachedDetails?.detailRevision === revision) return _cachedDetails;
     try {
       const cached = JSON.parse(localStorage.getItem(DETAILS_CACHE_KEY));
-      if (isDetailDataset(cached, revision)) return (_cachedDetails = cached);
+      const sanitized = sanitizeDetailDataset(cached, revision);
+      if (sanitized) return (_cachedDetails = sanitized.data);
     } catch {
       // A disabled storage area must not block the online detail request.
     }
@@ -1923,13 +1928,16 @@
     if (cached && index < cached.details.length) return Promise.resolve(cached);
     if (_detailsInFlight.has(revision)) return _detailsInFlight.get(revision);
     const request = fetchJSONWithTimeout(DETAILS_URL, { cache: 'no-cache' }, DATA_REQUEST_TIMEOUT_MS)
-      .then(data => {
-        if (data?.detailRevision !== revision && isDetailDataset(data, data?.detailRevision)) {
+      .then(rawData => {
+        if (rawData?.detailRevision !== revision && sanitizeDetailDataset(rawData, rawData?.detailRevision)) {
           const error = new Error('Details do not match the list revision');
           error.code = 'detail-revision-mismatch';
           throw error;
         }
-        if (!isDetailDataset(data, revision) || index >= data.details.length) throw new Error('Incomplete or invalid details');
+        const sanitized = sanitizeDetailDataset(rawData, revision);
+        if (!sanitized || index >= sanitized.data.details.length) throw new Error('Incomplete or invalid details');
+        reportDroppedRows(sanitized.dropped, '节目简介');
+        const data = sanitized.data;
         // An old request finishing after the cold list changed must not replace its cache.
         if (allData?.detailRevision === revision) {
           _cachedDetails = data;
@@ -2303,15 +2311,32 @@
     return Math.round(Math.max(0, Math.min(100, score / maximum * 100)));
   }
 
-  function isDetailDataset(value, revision) {
-    return typeof revision === 'string' && DETAIL_REVISION.test(revision) &&
-      value?.detailRevision === revision && Array.isArray(value.details) && value.details.length <= 2024 &&
-      value.details.every(row => row && typeof row === 'object' && !Array.isArray(row) &&
-        Object.keys(row).length > 0 && Object.keys(row).every(field =>
-          DETAIL_FIELDS.includes(field) && (row[field] == null || typeof row[field] === 'string')));
+  function isDetailRow(row) {
+    return row !== null && typeof row === 'object' && !Array.isArray(row) &&
+      Object.keys(row).length > 0 && Object.keys(row).every(field =>
+        DETAIL_FIELDS.includes(field) && (row[field] == null || typeof row[field] === 'string'));
   }
 
-  function isShowDataset(value) {
+  // 简介文件按下标对应列表；坏行置为 null，只让那一个节目的简介显示“暂未加载”，不拖垮其他节目。
+  function sanitizeDetailDataset(value, revision) {
+    if (typeof revision !== 'string' || !DETAIL_REVISION.test(revision) ||
+      value?.detailRevision !== revision || !Array.isArray(value.details) || value.details.length > 2024) return null;
+    let dropped = 0;
+    const details = value.details.map(row => {
+      if (row === null || isDetailRow(row)) return row;
+      dropped++;
+      return null;
+    });
+    return { data: dropped ? { ...value, details } : value, dropped };
+  }
+
+  // 构建与部署检查使用的严格契约：任何一行不合格都算失败。
+  function isDetailDataset(value, revision) {
+    return Array.isArray(value?.details) && value.details.every(isDetailRow) &&
+      sanitizeDetailDataset(value, revision)?.dropped === 0;
+  }
+
+  function createShowRowValidator(value) {
     const isRecord = item => item !== null && typeof item === 'object' && !Array.isArray(item);
     const optionalNumber = item => item == null || (typeof item === 'number' && Number.isFinite(item));
     const optionalText = item => item == null || typeof item === 'string';
@@ -2322,17 +2347,6 @@
     const broadcast = item => item == null || (isRecord(item) && ['airing', 'ended', 'upcoming', 'unknown'].includes(item.status) &&
       date(item.checkedOn) && (item.premiereDate == null || date(item.premiereDate)) && verifiedUrl(item.sourceUrl) &&
       episode(item.airedEpisodes) && episode(item.totalEpisodes) && !(item.airedEpisodes > item.totalEpisodes));
-    if (!isRecord(value) || typeof value.lastUpdated !== 'string' || !Number.isFinite(Date.parse(value.lastUpdated)) ||
-      !Array.isArray(value.koreanDramas) || !Array.isArray(value.chineseVariety) ||
-      value.koreanDramas.length > 1000 || value.chineseVariety.length > 1000 ||
-      ![value.generatedAt, value.sourceStatus].every(optionalText) ||
-      (value.detailRevision != null && (typeof value.detailRevision !== 'string' || !DETAIL_REVISION.test(value.detailRevision)))) return false;
-    if (value.stats != null && (!isRecord(value.stats) ||
-      ![value.stats.koreanDramas, value.stats.chineseVariety].every(optionalNumber))) return false;
-    const hot = value.koreanHot;
-    if (hot != null && (!isRecord(hot) || !date(hot.weekStart) || !date(hot.weekEnd) ||
-      Date.parse(hot.weekEnd) - Date.parse(hot.weekStart) !== 6 * DAY_MS || !Array.isArray(hot.shows) || hot.shows.length > 24 ||
-      !hot.shows.every(show => Array.isArray(show?.hotEvidence) && show.hotEvidence.length >= 1 && show.hotEvidence.length <= 4))) return false;
     const numericFields = ['year', 'score', 'tmdbRating', 'playCount', 'recommendScore', 'aiScore', 'currentEpisode', 'totalEpisodes'];
     const booleanFields = ['isComplete', 'isSerial', 'isClassic', 'isNew', 'tmdbCoverPending'];
     const textFields = [
@@ -2341,29 +2355,88 @@
       'primaryUrlSource', 'yfspUrl', 'tmdbUrl', 'doubanUrl', 'wikipediaUrl', 'imdbUrl',
     ];
     // 网络和本地缓存共用渲染契约；可选字段允许缺省/null，结构值不能进入隐式数值或字符串转换。
-    return [...value.koreanDramas, ...value.chineseVariety, ...(hot?.shows || [])].every(show =>
-      isRecord(show) && typeof show.id === 'string' && !!show.id.trim() &&
-      (show.detailIndex == null || (Boolean(value.detailRevision) && Number.isSafeInteger(show.detailIndex) && show.detailIndex >= 0 && show.detailIndex < 2024)) &&
-      (!value.detailRevision || DETAIL_FIELDS.every(field => !Object.prototype.hasOwnProperty.call(show, field))) &&
-      typeof show.title === 'string' && !!show.title.trim() && show.title.length <= 200 &&
-      (show.coverQuality == null || ['hd', 'low', 'unknown', 'fallback'].includes(show.coverQuality)) &&
-      numericFields.every(field => optionalNumber(show[field])) &&
-      booleanFields.every(field => show[field] == null || typeof show[field] === 'boolean') &&
-      textFields.every(field => optionalText(show[field])) &&
-      ['publicId', 'seedId'].every(field => show[field] == null ||
-        (typeof show[field] === 'string' && !!show[field].trim() && show[field].length <= 200)) &&
-      ['legacyIds', 'legacyMarkKeys'].every(field => show[field] == null ||
-        (Array.isArray(show[field]) && show[field].length <= 32 &&
-          show[field].every(key => typeof key === 'string' && !!key.trim() && key.length <= 220))) &&
-      broadcast(show.broadcast) &&
-      (show.hotEvidence == null || (Array.isArray(show.hotEvidence) && show.hotEvidence.every(item =>
-        isRecord(item) && typeof item.source === 'string' && item.source.length <= 40 &&
-        Number.isInteger(item.rank) && item.rank >= 1 && item.rank <= 10 && verifiedUrl(item.url)))) &&
-      (show.recentPlays == null || (isRecord(show.recentPlays) && Number.isSafeInteger(show.recentPlays.count) && show.recentPlays.count >= 0 &&
-        typeof show.recentPlays.from === 'string' && typeof show.recentPlays.to === 'string' &&
-        Number.isFinite(Date.parse(show.recentPlays.from)) && Date.parse(show.recentPlays.to) >= Date.parse(show.recentPlays.from))) &&
-      (show.titleAliases == null || (Array.isArray(show.titleAliases) && show.titleAliases.every(alias => typeof alias === 'string'))) &&
-      (show.rating == null || (isRecord(show.rating) && optionalNumber(show.rating.average))));
+    return {
+      isRecord, optionalNumber, optionalText, date, verifiedUrl,
+      show: show =>
+        isRecord(show) && typeof show.id === 'string' && !!show.id.trim() &&
+        (show.detailIndex == null || (Boolean(value.detailRevision) && Number.isSafeInteger(show.detailIndex) && show.detailIndex >= 0 && show.detailIndex < 2024)) &&
+        (!value.detailRevision || DETAIL_FIELDS.every(field => !Object.prototype.hasOwnProperty.call(show, field))) &&
+        typeof show.title === 'string' && !!show.title.trim() && show.title.length <= 200 &&
+        (show.coverQuality == null || ['hd', 'low', 'unknown', 'fallback'].includes(show.coverQuality)) &&
+        numericFields.every(field => optionalNumber(show[field])) &&
+        booleanFields.every(field => show[field] == null || typeof show[field] === 'boolean') &&
+        textFields.every(field => optionalText(show[field])) &&
+        ['publicId', 'seedId'].every(field => show[field] == null ||
+          (typeof show[field] === 'string' && !!show[field].trim() && show[field].length <= 200)) &&
+        ['legacyIds', 'legacyMarkKeys'].every(field => show[field] == null ||
+          (Array.isArray(show[field]) && show[field].length <= 32 &&
+            show[field].every(key => typeof key === 'string' && !!key.trim() && key.length <= 220))) &&
+        broadcast(show.broadcast) &&
+        (show.hotEvidence == null || (Array.isArray(show.hotEvidence) && show.hotEvidence.every(item =>
+          isRecord(item) && typeof item.source === 'string' && item.source.length <= 40 &&
+          Number.isInteger(item.rank) && item.rank >= 1 && item.rank <= 10 && verifiedUrl(item.url)))) &&
+        (show.recentPlays == null || (isRecord(show.recentPlays) && Number.isSafeInteger(show.recentPlays.count) && show.recentPlays.count >= 0 &&
+          typeof show.recentPlays.from === 'string' && typeof show.recentPlays.to === 'string' &&
+          Number.isFinite(Date.parse(show.recentPlays.from)) && Date.parse(show.recentPlays.to) >= Date.parse(show.recentPlays.from))) &&
+        (show.titleAliases == null || (Array.isArray(show.titleAliases) && show.titleAliases.every(alias => typeof alias === 'string'))) &&
+        (show.rating == null || (isRecord(show.rating) && optionalNumber(show.rating.average))),
+    };
+  }
+
+  // 页面加载用的宽松版本：整体结构不对才算失败；单个节目字段异常时只跳过那一条，
+  // 其余节目照常显示。返回 { data, dropped }，dropped 为跳过的条数；结构无效返回 null。
+  function sanitizeShowDataset(value) {
+    if (value === null || typeof value !== 'object' || Array.isArray(value)) return null;
+    const check = createShowRowValidator(value);
+    if (typeof value.lastUpdated !== 'string' || !Number.isFinite(Date.parse(value.lastUpdated)) ||
+      !Array.isArray(value.koreanDramas) || !Array.isArray(value.chineseVariety) ||
+      value.koreanDramas.length > 1000 || value.chineseVariety.length > 1000 ||
+      ![value.generatedAt, value.sourceStatus].every(check.optionalText) ||
+      (value.detailRevision != null && (typeof value.detailRevision !== 'string' || !DETAIL_REVISION.test(value.detailRevision)))) return null;
+    let dropped = 0;
+    const keep = rows => {
+      const valid = rows.filter(check.show);
+      dropped += rows.length - valid.length;
+      return valid.length === rows.length ? rows : valid;
+    };
+    const koreanDramas = keep(value.koreanDramas);
+    const chineseVariety = keep(value.chineseVariety);
+    // 推荐列表原本有内容却一条都不剩，说明是整体损坏，交给网络/缓存恢复路径处理。
+    if (!koreanDramas.length && !chineseVariety.length && (value.koreanDramas.length || value.chineseVariety.length)) return null;
+    let stats = value.stats;
+    if (stats != null && (!check.isRecord(stats) || ![stats.koreanDramas, stats.chineseVariety].every(check.optionalNumber))) {
+      stats = undefined;
+      dropped++;
+    }
+    let hot = value.koreanHot;
+    if (hot != null) {
+      if (!check.isRecord(hot) || !check.date(hot.weekStart) || !check.date(hot.weekEnd) ||
+        Date.parse(hot.weekEnd) - Date.parse(hot.weekStart) !== 6 * DAY_MS || !Array.isArray(hot.shows) || hot.shows.length > 24) {
+        hot = undefined;
+        dropped++;
+      } else {
+        const rows = hot.shows.filter(show => check.show(show) &&
+          Array.isArray(show.hotEvidence) && show.hotEvidence.length >= 1 && show.hotEvidence.length <= 4);
+        dropped += hot.shows.length - rows.length;
+        if (!rows.length) hot = undefined;
+        else if (rows.length !== hot.shows.length) hot = { ...hot, shows: rows };
+      }
+    }
+    if (!dropped) return { data: value, dropped: 0 };
+    const data = { ...value, koreanDramas, chineseVariety };
+    if (stats === undefined) delete data.stats;
+    if (hot === undefined) delete data.koreanHot;
+    else data.koreanHot = hot;
+    return { data, dropped };
+  }
+
+  // 构建与部署检查使用的严格契约：任何一条不合格都算失败。
+  function isShowDataset(value) {
+    return sanitizeShowDataset(value)?.dropped === 0;
+  }
+
+  function reportDroppedRows(dropped, label) {
+    if (dropped > 0 && typeof console !== 'undefined') console.warn(`${label}：已跳过 ${dropped} 条格式异常的数据`);
   }
 
   function updateSourceInfo(label, value) {
@@ -2786,5 +2859,5 @@
     });
   }
 
-  if (typeof module !== 'undefined' && module.exports) module.exports = { isShowDataset, isDetailDataset };
+  if (typeof module !== 'undefined' && module.exports) module.exports = { isShowDataset, isDetailDataset, sanitizeShowDataset, sanitizeDetailDataset };
 })();
