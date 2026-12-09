@@ -2123,6 +2123,36 @@ test('retrying an out-of-date detail refreshes the list and hydrates the new row
   assert.match(pane.innerHTML, /新版简介/u);
 });
 
+test('retrying a detail row that was skipped as malformed requests it again', async () => {
+  const data = snapshot(2);
+  data.detailRevision = 'c'.repeat(64);
+  data.koreanDramas[0].detailIndex = 0;
+  data.koreanDramas[1].detailIndex = 1;
+  const requests = [];
+  let details = { detailRevision: data.detailRevision, details: [{ description: 42 }, { description: '另一部的简介' }] };
+  const client = createApp(async url => {
+    requests.push(url);
+    return { ok: true, json: async () => url === 'data/details.json' ? details : data };
+  });
+  const { dialog, content } = detailDialog(client);
+  const pane = { innerHTML: '' };
+  dialog.querySelector = selector => selector === '[data-detail-prose]' ? pane : null;
+  client.helpers.bindDetail();
+  await client.helpers.loadData();
+  client.helpers.openDetail(data.koreanDramas[0]);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.match(pane.innerHTML, /重试简介/u);
+  details = { detailRevision: data.detailRevision, details: [{ description: '修好的简介' }, { description: '另一部的简介' }] };
+  dialog.dispatch('click', { target: { closest: selector => selector === '[data-detail-retry]' ? { hasAttribute: () => false } : null } });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(requests, ['data/shows.json', 'data/details.json', 'data/details.json']);
+  assert.match(pane.innerHTML, /修好的简介/u);
+  client.helpers.openDetail(data.koreanDramas[1]);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(requests.length, 3, 'a usable cached row is still served from the cache');
+  assert.match(content.innerHTML + pane.innerHTML, /另一部的简介/u);
+});
+
 test('row-level sanitizing keeps valid programmes while the strict build contract still rejects the payload', async () => {
   const { createRequire } = await import('node:module');
   const { sanitizeShowDataset, isShowDataset, sanitizeDetailDataset, isDetailDataset } = createRequire(import.meta.url)('../js/app.js');

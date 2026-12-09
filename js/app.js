@@ -1925,7 +1925,8 @@
 
   function loadDetails(revision, index) {
     const cached = detailsForRevision(revision);
-    if (cached && index < cached.details.length) return Promise.resolve(cached);
+    // A row dropped as malformed is cached as null; only a usable row may skip the request.
+    if (cached?.details[index]) return Promise.resolve(cached);
     if (_detailsInFlight.has(revision)) return _detailsInFlight.get(revision);
     const request = fetchJSONWithTimeout(DETAILS_URL, { cache: 'no-cache' }, DATA_REQUEST_TIMEOUT_MS)
       .then(rawData => {
