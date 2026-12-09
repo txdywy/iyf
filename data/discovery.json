@@ -1,9 +1,4 @@
 {
-  "2026-10-10": {
-    "timestamp": "2026-10-10T16:51:06.151Z",
-    "totalFound": 0,
-    "shows": []
-  },
   "2026-10-11": {
     "timestamp": "2026-10-11T17:14:44.575Z",
     "totalFound": 0,
@@ -6137,6 +6132,96 @@
         "actor": "戚薇,李一桐,李雪琴,田曦薇,张艺凡",
         "source": "api_index",
         "updateStatus": "更新到20261208(加载中)",
+        "contentType": "真人秀",
+        "mediaType": "综艺",
+        "regional": "大陆"
+      }
+    ]
+  },
+  "2026-12-09": {
+    "timestamp": "2026-12-09T11:43:50.181Z",
+    "totalFound": 7,
+    "shows": [
+      {
+        "title": "医到孤岛爱上你",
+        "score": 7.1,
+        "playCount": 454820,
+        "year": 2026,
+        "actor": "李宰旭,辛睿恩,洪民基,李秀敬",
+        "source": "api_index",
+        "updateStatus": "12集全",
+        "contentType": "剧情",
+        "mediaType": "电视剧",
+        "regional": "韩国"
+      },
+      {
+        "title": "神之珠",
+        "score": 7,
+        "playCount": 69429,
+        "year": 2026,
+        "actor": "安普贤,李星民,尹筠相,金秀贤,河允庆",
+        "source": "api_index",
+        "updateStatus": "更新到02",
+        "contentType": "剧情",
+        "mediaType": "电视剧",
+        "regional": "韩国"
+      },
+      {
+        "title": "方糖之声",
+        "score": 8.2,
+        "playCount": 49754,
+        "year": 2026,
+        "actor": "",
+        "source": "api_index",
+        "updateStatus": "10集全",
+        "contentType": "同性",
+        "mediaType": "电视剧",
+        "regional": "韩国"
+      },
+      {
+        "title": "摩登音乐秀",
+        "score": 3.9,
+        "playCount": 22253,
+        "year": 2018,
+        "actor": "臧鸿飞,ice,满舒克,马俊,阿肆,彭坦",
+        "source": "search",
+        "updateStatus": "20181202集全",
+        "contentType": "",
+        "mediaType": "综艺",
+        "regional": "大陆"
+      },
+      {
+        "title": "音乐同学会-好歌谣",
+        "score": 0,
+        "playCount": 18205,
+        "year": 2020,
+        "actor": "李寿根,郑恩地,刘世允,金信英",
+        "source": "search",
+        "updateStatus": "20200216集全",
+        "contentType": "",
+        "mediaType": "综艺",
+        "regional": "韩国"
+      },
+      {
+        "title": "我的音乐老师，你好",
+        "score": 3.3,
+        "playCount": 10884,
+        "year": 2020,
+        "actor": "尹度玹,金在奂,刘载焕]",
+        "source": "search",
+        "updateStatus": "02集全",
+        "contentType": "",
+        "mediaType": "综艺",
+        "regional": "韩国"
+      },
+      {
+        "title": "好好生活",
+        "score": 0,
+        "playCount": 0,
+        "year": 2026,
+        "actor": "",
+        "source": "tmdb_discover",
+        "updateStatus": "更新到02",
         "contentType": "真人秀",
         "mediaType": "综艺",
         "regional": "大陆"

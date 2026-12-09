@@ -1327,7 +1327,7 @@
       "url": "https://image.tmdb.org/t/p/original/dXrUTn0TD8Dh6TnjSNneKYICRJ9.jpg",
       "width": 500,
       "height": 750,
-      "nextAt": 1796717091357
+      "nextAt": 1797075831132
     }
   },
   "Cj4bMbQNsF3": {
@@ -1353,7 +1353,7 @@
       "url": "https://image.tmdb.org/t/p/original/aYSV4d5CmOG8fFb8qXFGfBky2d9.jpg",
       "width": 500,
       "height": 750,
-      "nextAt": 1796686471485
+      "nextAt": 1797075831137
     }
   },
   "0gzV9zdAg5e": {
@@ -1649,7 +1649,7 @@
       "url": "https://image.tmdb.org/t/p/original/naFWSWYETogs3Lx4DQJBfQMn0TL.jpg",
       "width": 500,
       "height": 750,
-      "nextAt": 1796802692379
+      "nextAt": 1797075831172
     }
   },
   "jYWMjbpslLB": {
@@ -2067,7 +2067,7 @@
     "imdbUrl": "https://www.imdb.com/title/tt30413181/",
     "wikidataId": "Q121879488",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-08T04:47:08.349Z",
+    "externalMetadataCheckedAt": "2026-12-09T11:43:52.307Z",
     "cachedAt": "2026-11-08T04:47:08.351Z",
     "doubanId": "36823955",
     "doubanMatchedTitle": "财阀X刑警 第二季",
@@ -3359,7 +3359,7 @@
       "url": "https://image.tmdb.org/t/p/original/Acq5TAAV7fH9Yy93DaJvxyEPPdF.jpg",
       "width": 500,
       "height": 750,
-      "nextAt": 1796717091363
+      "nextAt": 1797075831135
     }
   },
   "bP71pZj8e7B": {
@@ -3953,7 +3953,7 @@
     "imdbUrl": "https://www.imdb.com/title/tt33298903/",
     "wikidataId": "Q124799060",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-08T04:47:08.332Z",
+    "externalMetadataCheckedAt": "2026-12-09T11:43:51.976Z",
     "cachedAt": "2026-11-08T04:47:08.335Z",
     "doubanId": "37475117",
     "doubanMatchedTitle": "韩国制造 第二季",
@@ -3987,26 +3987,6 @@
     "doubanMatchedSeasonNumber": 0,
     "externalMetadataState": "complete",
     "externalMetadataCheckedAt": "2026-11-22T19:51:47.086Z"
-  },
-  "9X9GUWfmDjC": {
-    "title": "报社第2季",
-    "year": 2026,
-    "mediaType": "电视剧",
-    "url": "https://image.tmdb.org/t/p/original/zF4sAeYBPa1ezBfsS2tppseKidJ.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "season-direct:253941:2",
-    "matchedTitle": "报社第 2 季",
-    "tmdbId": 253941,
-    "tmdbUrl": "https://www.themoviedb.org/tv/253941/season/2",
-    "tmdbSeriesId": 253941,
-    "tmdbSeasonId": 524445,
-    "tmdbSeasonNumber": 2,
-    "doubanUrl": "",
-    "wikipediaUrl": "https://en.wikipedia.org/wiki/The_Paper_(2025_TV_series)",
-    "imdbUrl": "https://www.imdb.com/title/tt32159809/",
-    "wikidataId": "Q125893974",
-    "cachedAt": "2026-09-10T02:47:29.282Z"
   },
   "3yT57y07VHT": {
     "title": "中头奖还是要上班",
@@ -6245,7 +6225,14 @@
     "doubanMatchedTitle": "心动制造所",
     "doubanMatchedSeasonNumber": 0,
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-25T08:52:07.302Z"
+    "externalMetadataCheckedAt": "2026-11-25T08:52:07.302Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/6lAZEGxsGasonLTamc15icWbqvY.jpg",
+      "width": 1200,
+      "height": 1800,
+      "nextAt": 1804592631242
+    }
   },
   "Yxz2Wgu67C2": {
     "title": "警之光第4季",
@@ -7042,7 +7029,7 @@
       "url": "https://image.tmdb.org/t/p/original/rlPmAOfTbNIEynbN2EhIrDPLA4.jpg",
       "width": 500,
       "height": 750,
-      "nextAt": 1796717091431
+      "nextAt": 1797075831171
     }
   },
   "7ZGzzuqLU6l": {
@@ -7158,7 +7145,7 @@
       "url": "https://image.tmdb.org/t/p/original/3last0MTMjt6B8beJKv6cdx09MS.jpg",
       "width": 770,
       "height": 1080,
-      "nextAt": 1796802692420
+      "nextAt": 1797075831178
     }
   },
   "GcrCssMdToA": {
@@ -7742,7 +7729,14 @@
     "wikidataId": "Q137772351",
     "cachedAt": "2026-08-23T16:33:59.428Z",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-15T21:21:46.294Z"
+    "externalMetadataCheckedAt": "2026-11-15T21:21:46.294Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/uqBAEr2DdULRlSFrey7rffJMTik.jpg",
+      "width": 1279,
+      "height": 1917,
+      "nextAt": 1804592631242
+    }
   },
   "RyHxZP9EKpL": {
     "title": "菜鸟炊事兵",
@@ -8179,7 +8173,7 @@
     "imdbUrl": "https://www.imdb.com/title/tt49931644/",
     "wikidataId": "",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-08T04:47:07.670Z",
+    "externalMetadataCheckedAt": "2026-12-09T11:43:51.509Z",
     "cachedAt": "2026-11-08T04:47:07.673Z",
     "doubanId": "35605184",
     "doubanMatchedTitle": "不着边际的你",
@@ -8202,7 +8196,7 @@
     "imdbUrl": "",
     "wikidataId": "",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-08T04:47:07.764Z",
+    "externalMetadataCheckedAt": "2026-12-09T11:43:51.506Z",
     "cachedAt": "2026-11-08T04:47:07.766Z",
     "doubanId": "38574780",
     "doubanMatchedTitle": "妈妈发疯了",
@@ -8241,11 +8235,18 @@
     "imdbUrl": "https://www.imdb.com/title/tt43643492/",
     "wikidataId": "",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-08T04:47:08.257Z",
+    "externalMetadataCheckedAt": "2026-12-09T11:43:51.506Z",
     "cachedAt": "2026-11-08T04:47:08.259Z",
     "doubanId": "38223443",
     "doubanMatchedTitle": "爱情来了",
-    "doubanMatchedSeasonNumber": 0
+    "doubanMatchedSeasonNumber": 0,
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/eCOFjneZNF6QPQ7IYdTdr8fAyKX.jpg",
+      "width": 1680,
+      "height": 2520,
+      "nextAt": 1804592631206
+    }
   },
   "EpK6UTbpgT6": {
     "title": "现在不是出轨的问题",
@@ -8264,7 +8265,7 @@
     "imdbUrl": "https://www.imdb.com/title/tt41785451/",
     "wikidataId": "Q140573545",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-08T04:47:08.323Z",
+    "externalMetadataCheckedAt": "2026-12-09T11:43:51.715Z",
     "cachedAt": "2026-11-08T04:47:08.325Z",
     "doubanId": "37501131",
     "doubanMatchedTitle": "现在不是出轨的问题",
@@ -8758,7 +8759,14 @@
     "cachedAt": "2026-11-08T04:47:09.948Z",
     "doubanId": "37530009",
     "doubanMatchedTitle": "爱在连理里",
-    "doubanMatchedSeasonNumber": 0
+    "doubanMatchedSeasonNumber": 0,
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/b910TbarKoxzMBzFAVPaCGZW7r.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1804592631254
+    }
   },
   "yAm9HItUDK1": {
     "title": "我们愉快的好日子",
@@ -8781,7 +8789,14 @@
     "cachedAt": "2026-11-08T04:47:10.519Z",
     "doubanId": "38223436",
     "doubanMatchedTitle": "我们愉快的好日子",
-    "doubanMatchedSeasonNumber": 0
+    "doubanMatchedSeasonNumber": 0,
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/sGn3ZvxXGtDB5ZP6Kxs6bBxsoCf.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1804592631335
+    }
   },
   "bF1VBfvPbh2": {
     "title": "申医生",
@@ -9141,7 +9156,14 @@
     "wikidataId": "",
     "externalMetadataState": "complete",
     "externalMetadataCheckedAt": "2026-11-08T04:47:12.679Z",
-    "cachedAt": "2026-11-08T04:47:12.681Z"
+    "cachedAt": "2026-11-08T04:47:12.681Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/dJP9oRskqd30mKmDonMzXB4nIAv.jpg",
+      "width": 1076,
+      "height": 1522,
+      "nextAt": 1804592631215
+    }
   },
   "c2cxZRBWgz2": {
     "title": "姐姐家的海边产地直送第3季",
@@ -9172,7 +9194,14 @@
     "wikidataId": "Q139622572",
     "externalMetadataState": "complete",
     "externalMetadataCheckedAt": "2026-11-08T04:47:13.563Z",
-    "cachedAt": "2026-11-08T04:47:13.565Z"
+    "cachedAt": "2026-11-08T04:47:13.565Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/kdVGMcMgdj3RXiYZgESkGfrxQJP.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1804592631276
+    }
   },
   "Z6XpGL4fvC2": {
     "title": "姐姐对我来说是女人2",
@@ -9223,7 +9252,14 @@
     "wikidataId": "Q137382345",
     "externalMetadataState": "complete",
     "externalMetadataCheckedAt": "2026-11-08T04:47:13.718Z",
-    "cachedAt": "2026-11-08T04:47:13.720Z"
+    "cachedAt": "2026-11-08T04:47:13.720Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/l5VGppCIKqQZfBBY9j9dI82QIZX.jpg",
+      "width": 1971,
+      "height": 2952,
+      "nextAt": 1804592631280
+    }
   },
   "ktRaDcvLhC7": {
     "title": "放学后的泰梨老师",
@@ -9243,7 +9279,14 @@
     "wikidataId": "Q141106055",
     "externalMetadataState": "complete",
     "externalMetadataCheckedAt": "2026-11-08T04:47:13.778Z",
-    "cachedAt": "2026-11-08T04:47:13.781Z"
+    "cachedAt": "2026-11-08T04:47:13.781Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/9JGUuze9MX0Q05aLOFgZgtzY3I4.jpg",
+      "width": 900,
+      "height": 1268,
+      "nextAt": 1797075831339
+    }
   },
   "fbiPqaS4o05": {
     "title": "天机试炼场",
@@ -9263,7 +9306,14 @@
     "wikidataId": "",
     "externalMetadataState": "complete",
     "externalMetadataCheckedAt": "2026-11-08T04:47:13.810Z",
-    "cachedAt": "2026-11-08T04:47:13.812Z"
+    "cachedAt": "2026-11-08T04:47:13.812Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/7D365p1fb5vRuN0Vf672MJ6WVmp.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1804592631317
+    }
   },
   "0KZzufN5QkC": {
     "title": "心动的信号第5季",
@@ -12195,7 +12245,11 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-08T23:39:04.608Z"
+    "cachedAt": "2026-12-08T23:39:04.608Z",
+    "doubanUrl": "https://movie.douban.com/subject/39112640/",
+    "doubanId": "39112640",
+    "doubanMatchedTitle": "快乐老家 第二季",
+    "doubanMatchedSeasonNumber": 2
   },
   "OdfLNQ31mT1": {
     "title": "挖",
@@ -12309,7 +12363,14 @@
     "doubanMatchedSeasonNumber": 0,
     "wikipediaUrl": "",
     "imdbUrl": "https://www.imdb.com/title/tt41743360/",
-    "wikidataId": ""
+    "wikidataId": "",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/3kDdxXirDJwfQEmm0FbxuW9PtCM.jpg",
+      "width": 1332,
+      "height": 2000,
+      "nextAt": 1804592631208
+    }
   },
   "Fi3zKLfhEi7": {
     "title": "冬季",
@@ -12534,7 +12595,7 @@
     "year": 2026,
     "mediaType": "综艺",
     "regional": "韩国",
-    "url": "https://image.tmdb.org/t/p/original/slTqu2Eq9yEQHLNDp0sgn2IqnrB.jpg",
+    "url": "https://image.tmdb.org/t/p/original/i5zJ9VLv2NnSESkcMd50jhWq7La.jpg",
     "source": "tmdb",
     "version": 16,
     "query": "season-direct:312826:2",
@@ -12551,7 +12612,14 @@
     "wikidataId": "Q137382345",
     "externalMetadataState": "unknown",
     "externalMetadataCheckedAt": "2026-12-08T02:20:21.990Z",
-    "cachedAt": "2026-11-29T20:43:23.098Z"
+    "cachedAt": "2026-11-29T20:43:23.098Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/i5zJ9VLv2NnSESkcMd50jhWq7La.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1804592631294
+    }
   },
   "d5em2LkTiZ9": {
     "title": "女巫农场",
@@ -12930,13 +12998,33 @@
     "title": "第二个信号",
     "year": 2026,
     "mediaType": "电视剧",
+    "regional": "韩国",
+    "url": "https://image.tmdb.org/t/p/original/6iYC3LBusLlxnr44pfnxu2beYQh.jpg",
     "source": "tmdb",
     "version": 16,
-    "negativeLookupVersion": 2,
-    "regional": "韩国",
-    "doubanLookupId": "34607563",
-    "notFound": true,
-    "cachedAt": "2026-12-08T23:39:06.225Z"
+    "query": "verified-season:64840:2",
+    "coverEvidenceKey": "tv-season:64840:2:2026-12-07",
+    "matchedTitle": "第二个信号",
+    "tmdbId": 64840,
+    "tmdbUrl": "https://www.themoviedb.org/tv/64840/season/2",
+    "tmdbSeriesId": 64840,
+    "tmdbSeasonId": 525714,
+    "tmdbSeasonNumber": 2,
+    "doubanUrl": "https://movie.douban.com/subject/34607563/",
+    "doubanId": "34607563",
+    "doubanMatchedTitle": "第二个信号",
+    "doubanMatchedSeasonNumber": 0,
+    "wikipediaUrl": "",
+    "imdbUrl": "",
+    "wikidataId": "",
+    "cachedAt": "2026-12-09T11:43:52.528Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/6iYC3LBusLlxnr44pfnxu2beYQh.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1804592632528
+    }
   },
   "ynodzFhbkw2": {
     "title": "哈哈哈哈哈特别篇",
@@ -12982,5 +13070,25 @@
     "doubanId": "37114091",
     "doubanMatchedTitle": "女子推理社 第三季",
     "doubanMatchedSeasonNumber": 3
+  },
+  "tmdb_tv_343957": {
+    "title": "好好生活",
+    "year": 2026,
+    "mediaType": "综艺",
+    "regional": "大陆",
+    "url": "https://image.tmdb.org/t/p/original/oeJeYfquiOBLDaQdB9rBxEMbLgN.jpg",
+    "source": "tmdb",
+    "version": 16,
+    "query": "discover:343957",
+    "matchedTitle": "好好生活",
+    "tmdbId": 343957,
+    "tmdbUrl": "https://www.themoviedb.org/tv/343957",
+    "cachedAt": "2026-12-09T11:43:49.225Z",
+    "doubanUrl": "https://movie.douban.com/subject/39113971/",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-09T11:43:49.225Z",
+    "doubanId": "39113971",
+    "doubanMatchedTitle": "好好生活",
+    "doubanMatchedSeasonNumber": 0
   }
 }
