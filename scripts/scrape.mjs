@@ -3840,7 +3840,7 @@ async function enrichDescriptions(shows) {
   const cache = loadImageCache();
   const verifiedSeasons = new Map();
   const seasonIdentity = show => {
-    if (!verifiedSeasons.has(show)) verifiedSeasons.set(show, findVerifiedKoreanSeason(show, KOREAN_EVIDENCE));
+    if (!verifiedSeasons.has(show)) verifiedSeasons.set(show, verifiedPosterSeason(show));
     return verifiedSeasons.get(show);
   };
   const cacheEntries = new Map();
@@ -4793,7 +4793,7 @@ function verifiedKoreanTMDBIdentity(show) {
 }
 
 function isReusableTMDBCoverCache(cached, show) {
-  const verifiedSeason = findVerifiedKoreanSeason(show, KOREAN_EVIDENCE);
+  const verifiedSeason = verifiedPosterSeason(show);
   if (verifiedSeason) {
     return cached?.version === COVER_CACHE_VERSION && cached.source === 'tmdb' &&
       cached.year === show.year && cached.mediaType === show.mediaType && cached.regional === show.regional &&
@@ -5452,15 +5452,48 @@ async function lookupTMDBFromVerifiedDouban(show, identity) {
   };
 }
 
-async function lookupVerifiedKoreanSeasonPoster(item) {
+const TMDB_VERIFIED_MAINLAND_SEASONS = new Map([
+  // Zhejiang TV uses cumulative numbering for this edition.
+  // Youku labels the same April 24 premiere as S10; never use TMDB's 2022 S10.
+  // https://www.youtube.com/watch?v=8467BmChFBQ
+  ['奔跑吧第10季', { title: '奔跑吧第10季', year: 2026, tmdbId: 98031, seasonNumber: 14,
+    doubanId: '38363866', broadcast: { premiereDate: '2026-04-24' } }],
+  // https://www.mgtv.com/h/613741.html
+  // TMDB's S9 overview carries the cover even when its gallery omits it.
+  // The original file is 1000×1500 and explicitly says 第九季.
+  ['大侦探第9季', { title: '大侦探第9季', year: 2024, tmdbId: 74561, seasonNumber: 9,
+    doubanId: '36613769', broadcast: { premiereDate: '2024-02-14' },
+    measuredPoster: { file_path: '/oxeRq9DWgybCRjgceLab2iqd9ID.jpg', width: 1000, height: 1500, iso_639_1: 'zh' } }],
+].map(([title, item]) => [normalizeTitle(title), item]));
+
+function verifiedPosterSeason(show) {
+  if (show?.mediaType !== '综艺' || show.regional !== '大陆') return findVerifiedKoreanSeason(show, KOREAN_EVIDENCE);
+  const item = TMDB_VERIFIED_MAINLAND_SEASONS.get(normalizeTitle(show.title));
+  if (!item || show.year !== item.year) return null;
+  const ids = [show.tmdbId, show.tmdbSeriesId, extractTMDBSeriesId(show.tmdbUrl)].filter(Boolean);
+  const seasons = [show.tmdbSeasonNumber, extractTMDBSeasonNumber(show.tmdbUrl)].filter(Boolean);
+  const doubanUrl = safeOutputUrl(show.doubanUrl);
+  const doubanId = doubanUrl.match(/^https:\/\/movie\.douban\.com\/subject\/(\d+)(?:[/?#]|$)/u)?.[1];
+  return ids.every(id => Number(id) === item.tmdbId) && seasons.every(n => Number(n) === item.seasonNumber) &&
+    [show.doubanId, doubanId].filter(Boolean).every(id => String(id) === item.doubanId) ? item : null;
+}
+
+async function lookupVerifiedSeasonPoster(item) {
   const path = `tv/${item.tmdbId}/season/${item.seasonNumber}`;
   const season = await fetchTMDBJSON(`${path}?language=zh-CN`);
   if (!season) return { lookupState: 'not_found' };
   if (season.season_number !== item.seasonNumber || !Number.isSafeInteger(season.id) || season.id <= 0 ||
       season.air_date !== item.broadcast.premiereDate) return { lookupState: 'unknown' };
-  const gallery = await fetchTMDBJSON(`${path}/images`);
-  if (!gallery || gallery.id !== season.id || !Array.isArray(gallery.posters)) return { lookupState: 'unknown' };
-  const best = chooseTmdbPoster(gallery.posters);
+  const response = await fetchTMDBJSON(`${path}/images`);
+  if (!response || response.id !== season.id || !Array.isArray(response.posters)) return { lookupState: 'unknown' };
+  const measured = item.measuredPoster;
+  const canUseMeasured = measured && tmdbPosterPath(season.poster_path) === measured.file_path &&
+    !response.posters.some(poster => poster?.file_path === measured.file_path &&
+      Number.isSafeInteger(poster.width) && Number.isSafeInteger(poster.height) && poster.width > 0 && poster.height > 0);
+  const gallery = canUseMeasured
+    ? { ...response, posters: [...response.posters.filter(poster => poster?.file_path !== measured.file_path), measured] }
+    : response;
+  const best = chooseTmdbPoster(gallery.posters, item.measuredPoster ? { preferredLanguages: ['zh'] } : undefined);
   if (best?.quality !== 'hd') return { lookupState: 'not_found' };
   return {
     url: `${TMDB_IMG_BASE}${best.poster.file_path}`,
@@ -5525,12 +5558,12 @@ async function lookupTMDBSequelSeason(show, sequel) {
 async function searchTMDBImage(show, { cacheEntry = null } = {}) {
   let hadTransientError = false;
   if (!hasOptionalEnrichmentBudget()) return { lookupState: 'unknown' };
-  const verifiedSeason = findVerifiedKoreanSeason(show, KOREAN_EVIDENCE);
+  const verifiedSeason = verifiedPosterSeason(show);
   if (verifiedSeason) {
     try {
-      return await lookupVerifiedKoreanSeasonPoster(verifiedSeason);
+      return await lookupVerifiedSeasonPoster(verifiedSeason);
     } catch (error) {
-      console.warn(`  [WARN] verified Korean season poster lookup failed for "${show.title}": ${error.message}`);
+      console.warn(`  [WARN] verified season poster lookup failed for "${show.title}": ${error.message}`);
       return { lookupState: 'unknown' };
     }
   }
@@ -5816,7 +5849,7 @@ function publishPosterQuality(show, entry) {
 
 function posterAuditTarget(show, entry) {
   if (!isPublishedCategoryCandidate(show) || !isReusableTMDBCoverCache(entry, show)) return null;
-  return getPosterAuditTarget(entry, { mediaType: show.mediaType, seasonNumber: findVerifiedKoreanSeason(show, KOREAN_EVIDENCE)?.seasonNumber ||
+  return getPosterAuditTarget(entry, { mediaType: show.mediaType, seasonNumber: verifiedPosterSeason(show)?.seasonNumber ||
     seasonNumberFromTitle(show.title) || sequelSeasonNumberFromCache(show, entry) || 0 });
 }
 
@@ -5889,7 +5922,7 @@ async function auditExistingPosters(shows, cache, probes) {
 }
 
 function tmdbCoverEvidenceKey(show) {
-  const verified = findVerifiedKoreanSeason(show, KOREAN_EVIDENCE);
+  const verified = verifiedPosterSeason(show);
   if (verified) return `tv-season:${verified.tmdbId}:${verified.seasonNumber}:${verified.broadcast.premiereDate}`;
   const season = verifiedTMDBSeasonAlias(show);
   if (season) return `season:${season.series}:${season.premiereYear}`;
