@@ -7,7 +7,7 @@ import vm from 'node:vm';
 import { YFSP_SITE_DOMAINS, yfspDomainOfHost, yfspPlayKey } from './korean-drama-sources.mjs';
 import { chooseTmdbPoster, isTmdbPosterPath } from './tmdb-poster-quality.mjs';
 import * as posterMaintenance from './tmdb-poster-maintenance.mjs';
-import { applyVerifiedKoreanDrama, koreanDiscoveryQueue, koreanPlayIdentity, updateKoreanPlayObservations } from './korean-drama-sources.mjs';
+import { findVerifiedKoreanSeason, applyVerifiedKoreanDrama, koreanDiscoveryQueue, koreanPlayIdentity, updateKoreanPlayObservations } from './korean-drama-sources.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const source = readFileSync(join(root, 'scripts/scrape.mjs'), 'utf8');
@@ -36,7 +36,7 @@ function loadHelpers({
     writeFileSync: (path, value) => { files.set(path, value); writes.push(path); },
     renameSync: (from, to) => { files.set(to, files.get(from)); files.delete(from); },
     mkdirSync() {}, join,
-    YFSP_SITE_DOMAINS, yfspDomainOfHost, yfspPlayKey, applyVerifiedKoreanDrama, koreanDiscoveryQueue, koreanPlayIdentity, updateKoreanPlayObservations, refreshKoreanDramaSignals,
+    YFSP_SITE_DOMAINS, yfspDomainOfHost, yfspPlayKey, findVerifiedKoreanSeason, applyVerifiedKoreanDrama, koreanDiscoveryQueue, koreanPlayIdentity, updateKoreanPlayObservations, refreshKoreanDramaSignals,
     loadKoreanDramaEvidence: () => koreanEvidence,
   };
   const executable = source
@@ -4399,4 +4399,40 @@ test('missing-original HEAD probes are globally capped and deferred originals ke
   assert.equal(pending[0].coverQuality, 'hd');
   const saved = JSON.parse(files.get(join(dataDir, 'image_cache.json')))[pending[0].id];
   assert.equal(saved.posterInspection.nextAt, Date.parse('2026-09-30T15:00:00Z'));
+});
+
+test('verified second-season cover retries a cached miss and uses only measured native-HD season artwork', async () => {
+  const evidence = JSON.parse(readFileSync(join(root, 'data/korean-drama-evidence.json'), 'utf8'));
+  const id = 'signal-test';
+  const show = { id, title: '第二个信号', year: 2026, mediaType: '电视剧', regional: '韩国',
+    category: 'korean_drama', coverImg: 'https://static.yfsp.tv/poster.gif' };
+  const path = join(dataDir, 'image_cache.json');
+  const requests = [];
+  const seasonPath = '/3/tv/64840/season/2';
+  let includeHd = true;
+  const { helpers, files } = loadHelpers({ date: '2026-12-09T04:00:00Z', koreanEvidence: evidence,
+    env: { TMDB_TOKEN: 'test' }, initialFiles: { [path]: JSON.stringify({
+      [id]: { title: show.title, year: 2026, mediaType: show.mediaType, regional: show.regional,
+        version: 16, negativeLookupVersion: 2, notFound: true, cachedAt: '2026-12-09T03:00:00Z' }
+    }) }, fetchImpl: async url => {
+      const { pathname } = new URL(url);
+      requests.push(pathname);
+      if (pathname === seasonPath) return response({ id: 5900, season_number: 2, air_date: '2026-12-07', poster_path: '/low.jpg' });
+      if (pathname === seasonPath + '/images') return response({ id: 5900, posters: [
+        { file_path: '/low.jpg', width: 500, height: 750 },
+        ...(includeHd ? [{ file_path: '/hd.jpg', width: 2000, height: 3000 }] : []),
+      ] });
+      throw new Error('must not search or use the series poster');
+    } });
+  const lookupShow = { ...show };
+  await helpers.enrichCoversFromTMDB([lookupShow], { auditPosters: true });
+  assert.deepEqual(requests, [seasonPath, seasonPath + '/images']);
+  assert.match(lookupShow.coverImg, /\/original\/hd\.jpg$/u);
+  assert.equal(lookupShow.coverQuality, 'hd');
+  assert.equal(lookupShow.tmdbSeasonNumber, 2);
+  const stored = JSON.parse(files.get(path))[id];
+  assert.equal(helpers.isReusableTMDBCoverCache(stored, show), true);
+  assert.equal(helpers.isReusableTMDBCoverCache({ ...stored, tmdbUrl: 'https://www.themoviedb.org/tv/64840' }, show), false);
+  includeHd = false;
+  assert.equal((await helpers.searchTMDBImage(show)).lookupState, 'not_found');
 });

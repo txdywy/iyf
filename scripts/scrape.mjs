@@ -35,7 +35,7 @@ import { fileURLToPath } from 'url';
 import { YFSP_SITE_DOMAINS, yfspDomainOfHost, yfspPlayKey } from './korean-drama-sources.mjs';
 import { chooseTmdbPoster, isTmdbPosterPath } from './tmdb-poster-quality.mjs';
 import { applyPosterGallery, getPosterAuditTarget, getPosterRecoveryProbe, isPosterAuditDue, notePosterAuditDeferred, notePosterAuditFailure, posterAuditDueAt, posterCoverQuality, sortPosterAuditGroups, summarizePublishedPosterCoverage } from './tmdb-poster-maintenance.mjs';
-import { applyVerifiedKoreanDrama, koreanDiscoveryQueue, koreanPlayIdentity, loadKoreanDramaEvidence, refreshKoreanDramaSignals, updateKoreanPlayObservations } from './korean-drama-sources.mjs';
+import { applyVerifiedKoreanDrama, findVerifiedKoreanSeason, koreanDiscoveryQueue, koreanPlayIdentity, loadKoreanDramaEvidence, refreshKoreanDramaSignals, updateKoreanPlayObservations } from './korean-drama-sources.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = join(__dirname, '..', 'data');
@@ -5101,6 +5101,15 @@ function verifiedKoreanTMDBIdentity(show) {
 }
 
 function isReusableTMDBCoverCache(cached, show) {
+  const verifiedSeason = findVerifiedKoreanSeason(show, KOREAN_EVIDENCE);
+  if (verifiedSeason) {
+    return cached?.version === COVER_CACHE_VERSION && cached.source === 'tmdb' &&
+      cached.year === show.year && cached.mediaType === show.mediaType && cached.regional === show.regional &&
+      cached.tmdbId === verifiedSeason.tmdbId && cached.tmdbSeasonNumber === verifiedSeason.seasonNumber &&
+      cached.tmdbUrl === `${TMDB_WEB_BASE}/tv/${verifiedSeason.tmdbId}/season/${verifiedSeason.seasonNumber}` &&
+      cached.coverEvidenceKey === tmdbCoverEvidenceKey(show) && isTMDBOriginalImageUrl(cached.url) &&
+      posterCoverQuality(cached) === 'hd';
+  }
   const matchedTitle = safeText(cached?.matchedTitle, 300).trim();
   const matchedSeriesTitle = safeText(cached?.matchedSeriesTitle, 300).trim();
   const expectedSeasonNumber = seasonNumberFromTitle(show?.title);
@@ -5896,9 +5905,37 @@ async function lookupTMDBFromVerifiedDouban(show, identity) {
   };
 }
 
+async function lookupVerifiedKoreanSeasonPoster(item) {
+  const path = `tv/${item.tmdbId}/season/${item.seasonNumber}`;
+  const season = await fetchTMDBJSON(`${path}?language=zh-CN`);
+  if (!season) return { lookupState: 'not_found' };
+  if (season.season_number !== item.seasonNumber || !Number.isSafeInteger(season.id) || season.id <= 0 ||
+      season.air_date !== item.broadcast.premiereDate) return { lookupState: 'unknown' };
+  const gallery = await fetchTMDBJSON(`${path}/images`);
+  if (!gallery || gallery.id !== season.id || !Array.isArray(gallery.posters)) return { lookupState: 'unknown' };
+  const best = chooseTmdbPoster(gallery.posters);
+  if (best?.quality !== 'hd') return { lookupState: 'not_found' };
+  return {
+    url: `${TMDB_IMG_BASE}${best.poster.file_path}`,
+    tmdbUrl: `${TMDB_WEB_BASE}/${path}`,
+    matchedTitle: item.title, tmdbId: item.tmdbId, tmdbSeriesId: item.tmdbId,
+    tmdbSeasonId: season.id, tmdbSeasonNumber: item.seasonNumber, mediaKind: 'tv',
+    query: `verified-season:${item.tmdbId}:${item.seasonNumber}`, gallery,
+  };
+}
+
 async function searchTMDBImage(show, { cacheEntry = null } = {}) {
   let hadTransientError = false;
   if (!hasOptionalEnrichmentBudget()) return { lookupState: 'unknown' };
+  const verifiedSeason = findVerifiedKoreanSeason(show, KOREAN_EVIDENCE);
+  if (verifiedSeason) {
+    try {
+      return await lookupVerifiedKoreanSeasonPoster(verifiedSeason);
+    } catch (error) {
+      console.warn(`  [WARN] verified Korean season poster lookup failed for "${show.title}": ${error.message}`);
+      return { lookupState: 'unknown' };
+    }
+  }
   const expectedSeasonNumber = seasonNumberFromTitle(show?.title);
   const attemptedSeasonIds = new Set();
   const rejectedSeasonIds = new Set();
@@ -6169,7 +6206,7 @@ function publishPosterQuality(show, entry) {
 
 function posterAuditTarget(show, entry) {
   if (!isPublishedCategoryCandidate(show) || !isReusableTMDBCoverCache(entry, show)) return null;
-  return getPosterAuditTarget(entry, { mediaType: show.mediaType, seasonNumber: seasonNumberFromTitle(show.title) || 0 });
+  return getPosterAuditTarget(entry, { mediaType: show.mediaType, seasonNumber: findVerifiedKoreanSeason(show, KOREAN_EVIDENCE)?.seasonNumber || seasonNumberFromTitle(show.title) || 0 });
 }
 
 async function auditPosterGroup(group, deadline, probes) {
@@ -6241,6 +6278,8 @@ async function auditExistingPosters(shows, cache, probes) {
 }
 
 function tmdbCoverEvidenceKey(show) {
+  const verified = findVerifiedKoreanSeason(show, KOREAN_EVIDENCE);
+  if (verified) return `tv-season:${verified.tmdbId}:${verified.seasonNumber}:${verified.broadcast.premiereDate}`;
   const season = verifiedTMDBSeasonAlias(show);
   if (season) return `season:${season.series}:${season.premiereYear}`;
   const entity = verifiedKoreanTMDBIdentity(show);
@@ -6355,6 +6394,7 @@ async function enrichCoversFromTMDB(shows, { auditPosters = false } = {}) {
         source: 'tmdb',
         version: COVER_CACHE_VERSION,
         query: img.query,
+        ...(img.gallery ? { coverEvidenceKey: tmdbCoverEvidenceKey(show) } : {}),
         matchedTitle: img.matchedTitle,
         ...(img.matchedSeriesTitle ? { matchedSeriesTitle: img.matchedSeriesTitle } : {}),
         tmdbId: img.tmdbId,
@@ -6371,6 +6411,11 @@ async function enrichCoversFromTMDB(shows, { auditPosters = false } = {}) {
         externalMetadataCheckedAt: img.externalMetadataCheckedAt,
         cachedAt: new Date().toISOString(),
       };
+      if (img.gallery) {
+        const entry = cache[show.id];
+        const target = getPosterAuditTarget(entry, { mediaType: show.mediaType, seasonNumber: img.tmdbSeasonNumber });
+        applyPosterGallery(entry, target, img.gallery, { now: Date.now() });
+      }
       show.coverImg = img.url;
       show.coverSource = 'tmdb';
       show.tmdbUrl = img.tmdbUrl;
@@ -6386,7 +6431,7 @@ async function enrichCoversFromTMDB(shows, { auditPosters = false } = {}) {
         const entry = cache[show.id];
         publishPosterQuality(show, entry);
         const target = posterAuditTarget(show, entry);
-        if (target && freshAudits < POSTER_AUDIT_FRESH_QUOTA && hasOptionalEnrichmentBudget()) {
+        if (target && !img.gallery && freshAudits < POSTER_AUDIT_FRESH_QUOTA && hasOptionalEnrichmentBudget()) {
           freshAudits++;
           await auditPosterGroup({ path: target.path, items: [{ show, entry, target }] }, Infinity, recoveryProbes);
         }

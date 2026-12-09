@@ -87,6 +87,9 @@ export function loadKoreanDramaEvidence() {
       !Array.isArray(item.aliases) || item.aliases.length > 12 || !item.aliases.every(alias => text(alias)) ||
       (item.tmdbId !== undefined && !positiveInt(item.tmdbId)) || (item.tvmazeId !== undefined && !positiveInt(item.tvmazeId)) ||
       (item.seedId !== undefined && !text(item.seedId)) || (item.excluded !== undefined && !text(item.excluded)) ||
+      (item.seasonNumber !== undefined && (!positiveInt(item.seasonNumber) || item.seasonNumber < 2 ||
+        item.seasonNumber > 99 || !positiveInt(item.tmdbId) || !/^\d+$/u.test(item.doubanId || '') ||
+        !item.broadcast?.premiereDate?.startsWith(`${item.year}-`))) ||
       (item.broadcast !== undefined && !validBroadcast(item.broadcast)) ||
       (item.description !== undefined && !text(item.description, 1200)) ||
       (item.contentType !== undefined && !text(item.contentType)) ||
@@ -124,7 +127,25 @@ function imdbOf(show) {
   return /\/title\/(tt\d+)(?:[/?#]|$)/u.exec(show?.imdbUrl || '')?.[1];
 }
 
+function matchesSeasonReference(show, item) {
+  if (!item.seasonNumber || show?.year !== item.year || show.mediaType !== '电视剧' ||
+      show.regional !== '韩国' || !namesOf(item).includes(keyOf(show.title))) return false;
+  const seriesIds = [show.tmdbId, show.tmdbSeriesId, /\/tv\/(\d+)(?:[/?#-]|$)/u.exec(show.tmdbUrl || '')?.[1]]
+    .map(Number).filter(positiveInt);
+  const urlSeason = /\/season\/(\d+)(?:[/?#]|$)/u.exec(show.tmdbUrl || '')?.[1];
+  const explicitSeasons = [show.tmdbSeasonNumber, urlSeason].map(Number).filter(positiveInt);
+  const doubanId = /\/subject\/(\d+)(?:[/?#]|$)/u.exec(show.doubanUrl || '')?.[1];
+  return seriesIds.every(id => id === item.tmdbId) && explicitSeasons.every(n => n === item.seasonNumber) &&
+    [show.doubanId, doubanId].filter(Boolean).every(id => String(id) === item.doubanId);
+}
+
+export function findVerifiedKoreanSeason(show, evidence) {
+  const matches = Object.values(evidence.titles).filter(item => !item.excluded && matchesSeasonReference(show, item));
+  return matches.length === 1 ? matches[0] : null;
+}
+
 function matchesReference(show, item) {
+  if (item.seasonNumber) return matchesSeasonReference(show, item);
   if (show?.year !== item.year || showSeason(show) !== 1) return false;
   const tmdbId = Number(/\/tv\/(\d+)(?:[/?#-]|$)/u.exec(show.tmdbUrl || '')?.[1] || show.tmdbSeriesId || show.tmdbId);
   if (item.tmdbId && positiveInt(tmdbId)) return tmdbId === item.tmdbId;
@@ -135,8 +156,9 @@ function matchesReference(show, item) {
 }
 
 function matchAiring(show, rows, item) {
-  const season = showSeason(show);
-  const imdb = imdbOf(show);
+  const season = item?.seasonNumber || showSeason(show);
+  // An IMDb series ID alone cannot verify metadata for a curated season.
+  const imdb = item?.seasonNumber ? null : imdbOf(show);
   return rows.find(row => row.season === season && (item?.tvmazeId === row.id ||
     (imdb && imdb === row.imdb && row.premiereDate?.startsWith(`${show.year}-`))));
 }
@@ -374,7 +396,7 @@ export function buildKoreanHotList(catalog, evidence, signals, generatedAt) {
         ranks[id] = Math.min(ranks[id] ?? 10, row.rank);
       }
     }
-    // 接受完整的最新一期，即使该周没有可核实韩剧。旧榜仍按原日期呈现。
+    // 接受完整的最新一期，即使该周没有可核实韩剧。
     const chart = { source: 'netflix-global', weekEnd, ranks,
       url: `https://www.netflix.com/tudum/top10/tv-non-english?week=${weekEnd}` };
     charts.set(chartKey(chart), chart);
@@ -394,7 +416,7 @@ export function buildKoreanHotList(catalog, evidence, signals, generatedAt) {
     }));
     if (evidenceRows.length) rows.push({ show, evidence: evidenceRows });
   }
-  const weekEnd = rows.flatMap(row => row.evidence.map(entry => entry.weekEnd)).sort().at(-1);
+  const weekEnd = [...charts.values()].map(chart => chart.weekEnd).sort().at(-1);
   if (!weekEnd) return null;
   const ranked = rows.map(({ show, evidence: entries }) => {
     const current = entries.filter(entry => entry.weekEnd === weekEnd).sort((a, b) => a.rank - b.rank || a.source.localeCompare(b.source, 'en'));
