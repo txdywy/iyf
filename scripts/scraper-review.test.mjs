@@ -4648,3 +4648,46 @@ test('a sequel season never takes the original series synopsis from Wikipedia', 
   assert.equal(show.description, '短简介');
   assert.ok(requests.includes('/3/tv/7001/season/2'));
 });
+
+test('a verified season uses the identified season synopsis even before a cover exists', async t => {
+  const evidence = JSON.parse(readFileSync(join(root, 'data/korean-drama-evidence.json'), 'utf8'));
+  for (const sameDate of [true, false]) await t.test(sameDate ? 'confirmed premiere' : 'wrong premiere', async () => {
+    const requests = [];
+    const show = { id: 'signal-test', title: '第二个信号', year: 2026, mediaType: '电视剧', regional: '韩国',
+      description: '旧系列剧情。'.repeat(20), descriptionSource: 'tmdb', wikipediaUrl: 'https://zh.wikipedia.org/wiki/Series' };
+    const old = show.description;
+    const { helpers } = loadHelpers({ date: '2026-12-09T04:00:00Z', koreanEvidence: evidence,
+      env: { TMDB_TOKEN: 'test' },
+      fetchImpl: async url => {
+        requests.push(new URL(url).pathname);
+        return response({ id: 525714, season_number: 2, air_date: sameDate ? '2026-12-07' : '2025-12-07', overview: '实际第二季的新案' });
+      } });
+    await helpers.enrichDescriptions([show]);
+    assert.deepEqual(requests, ['/3/tv/64840/season/2']);
+    assert.equal(show.description, sameDate ? '实际第二季的新案' : old);
+    assert.equal(show.descriptionTmdbSeasonUrl, sameDate ? 'https://www.themoviedb.org/tv/64840/season/2' : undefined);
+  });
+});
+
+test('a second season inferred from a common series title does not guess at ambiguous results', async t => {
+  const series = { id: 7001, name: '回声', original_name: '에코', origin_country: ['KR'], first_air_date: '2016-01-22' };
+  for (const [label, pages, rows] of [
+    ['two eligible series', 1, [series, { ...series, id: 7200, first_air_date: '2017-10-20' }]],
+    ['incomplete candidate list', 2, [series]],
+    ['unverified original series date', 1, [{ ...series, first_air_date: '' }]],
+  ]) await t.test(label, async () => {
+    const requests = [];
+    const { helpers } = loadHelpers({ date: '2026-12-09T04:00:00Z', env: { TMDB_TOKEN: 'test' },
+      fetchImpl: async url => {
+        const target = new URL(url);
+        requests.push(target.pathname);
+        if (target.pathname !== '/3/search/tv') throw new Error('must not probe an ambiguous season');
+        return response(target.searchParams.get('query') === '回声'
+          ? { page: 1, total_pages: pages, results: rows } : { page: 1, total_pages: 0, results: [] });
+      } });
+    const result = await helpers.searchTMDBImage(sequelShow());
+    assert.ok(requests.length > 0);
+    assert.ok(requests.every(path => path === '/3/search/tv'));
+    assert.equal(result.lookupState, 'not_found');
+  });
+});
