@@ -3928,7 +3928,7 @@ async function enrichDescriptions(shows) {
   // 中文维基正文常为繁体；旧版未指定变体时保存的繁体简介需要按简体重取一次。
   const needsWikipediaVariant = s => s.descriptionSource === 'wikipedia' && /^https:\/\/zh\.wikipedia\.org\//u.test(s.wikipediaUrl || '') &&
     !s.descriptionWikipediaVariant;
-  const wikiTargets = shows.filter(s => !seasonNumberFromTitle(s.title) && s.wikipediaUrl &&
+  const wikiTargets = shows.filter(s => !seasonNumberFromTitle(s.title) && !sequelSeasonNumberFromCache(s, findReusableTMDBCache(cache, s)) && s.wikipediaUrl &&
     (s.descriptionSource === 'ai' || !s.description || s.description.length < 80 || needsWikipediaVariant(s)));
   for (const show of wikiTargets) {
     if (!hasOptionalEnrichmentBudget()) break;

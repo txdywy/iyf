@@ -4628,3 +4628,23 @@ test('the poster quality check of a sequel looks at its season gallery', async (
   assert.ok(!requests.includes('/3/tv/7001/images'));
   assert.equal(show.coverQuality, 'hd');
 });
+
+test('a sequel season never takes the original series synopsis from Wikipedia', async () => {
+  const { requests, fetchImpl } = sequelFixture();
+  const show = sequelShow();
+  const wiki = [];
+  const { helpers } = loadHelpers({ date: '2026-12-09T12:00:00Z', env: { TMDB_TOKEN: 'test' }, fetchImpl: async url => {
+    if (new URL(url).hostname.endsWith('wikipedia.org')) {
+      wiki.push(url);
+      return response({ type: 'standard', extract: '第一季的剧情简介，讲述两位刑警通过无线电跨越时空联手侦破悬案，这一段文字足够长，用来确认它不会被写进续作的简介里。' });
+    }
+    return fetchImpl(url);
+  } });
+  await helpers.enrichCoversFromTMDB([show]);
+  assert.equal(show.tmdbSeasonNumber, 2);
+  Object.assign(show, { description: '短简介', descriptionSource: 'yfsp', wikipediaUrl: 'https://zh.wikipedia.org/wiki/%E5%9B%9E%E5%A3%B0' });
+  await helpers.enrichDescriptions([show]);
+  assert.deepEqual(wiki, []);
+  assert.equal(show.description, '短简介');
+  assert.ok(requests.includes('/3/tv/7001/season/2'));
+});
