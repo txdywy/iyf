@@ -8,7 +8,7 @@ import vm from 'node:vm';
 import { YFSP_SITE_DOMAINS, yfspDomainOfHost, yfspPlayKey } from './korean-drama-sources.mjs';
 import { chooseTmdbPoster, isTmdbPosterPath } from './tmdb-poster-quality.mjs';
 import * as posterMaintenance from './tmdb-poster-maintenance.mjs';
-import { applyVerifiedKoreanDrama, buildKoreanHotList, koreanDiscoveryQueue, koreanPlayIdentity, loadKoreanDramaEvidence, updateKoreanPlayObservations } from './korean-drama-sources.mjs';
+import { findVerifiedKoreanSeason, applyVerifiedKoreanDrama, buildKoreanHotList, koreanDiscoveryQueue, koreanPlayIdentity, loadKoreanDramaEvidence, updateKoreanPlayObservations } from './korean-drama-sources.mjs';
 import test from 'node:test';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -71,7 +71,7 @@ function loadScrapeHelpers({ env = {}, fetchImpl = async () => { throw new Error
     console: { log() {}, warn() {}, error() {} },
     process: { env },
     fetch: fetchImpl,
-    YFSP_SITE_DOMAINS, yfspDomainOfHost, yfspPlayKey, applyVerifiedKoreanDrama, koreanDiscoveryQueue, koreanPlayIdentity, updateKoreanPlayObservations,
+    YFSP_SITE_DOMAINS, yfspDomainOfHost, yfspPlayKey, findVerifiedKoreanSeason, applyVerifiedKoreanDrama, koreanDiscoveryQueue, koreanPlayIdentity, updateKoreanPlayObservations,
     loadKoreanDramaEvidence: () => ({ titles: {}, charts: [] }),
     refreshKoreanDramaSignals: async () => ({ airings: [] }),
     URL,
@@ -2840,7 +2840,7 @@ test('Source contract smoke checks: AI score badge should escape normalized outp
   assert.match(app, /escapeHtml\(String\(aiScore\)\)/, 'AI score badge should escape normalized output');
   assert.match(app, /escapeHtml\(String\(displayScore\.value\)\)/, 'score badge should escape stringified output');
   assert.doesNotMatch(app, /card-score-float/, 'poster score overlays should not duplicate the score badge');
-  assert.match(app, /toText\(s\.title\)\.toLowerCase\(\)\.includes\(query\)/, 'search should tolerate missing titles');
+  assert.match(app, /normalizeSearchText\(s\.title\)\.includes\(query\)/, 'search should tolerate missing titles');
   assert.match(app, /function getValidTime\(/, 'date sorting should use a valid-time helper');
   assert.match(app, /s\.isNew === true/, 'new tab should use the explicit recently-added marker');
   assert.match(app, /s\.isClassic === true/, 'classic tab should use explicit curation markers');

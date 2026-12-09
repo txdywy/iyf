@@ -146,9 +146,9 @@
     await loadData();
   }
 
-  async function loadData() {
+  async function loadData({ retainCurrent = false } = {}) {
     const requestVersion = ++_dataRequestVersion;
-    const cached = readCachedData();
+    const cached = retainCurrent && allData ? { data: allData, cachedAt: 0 } : readCachedData();
     let renderedFromCache = false;
     _dataLoadFailed = false;
     _hotAvailabilityUnconfirmed = true;
@@ -459,7 +459,7 @@
   }
 
   function hasHotList() {
-    return !allData || (allData.koreanHot?.shows?.length || 0) > 0;
+    return !allData || Boolean(allData.koreanHot);
   }
 
   function restoreFilterControls(state) {
@@ -971,6 +971,13 @@
 
   function replaceBrokenPoster(image) {
     if (!image || image.tagName !== 'IMG' || !image.closest('.card-poster')) return;
+    // A resize endpoint can fail while the exact stored original still works.
+    // The original is already the validated src; remove candidates once only.
+    if (image.hasAttribute('srcset') && image.currentSrc && image.currentSrc !== image.src) {
+      image.removeAttribute('srcset');
+      image.removeAttribute('sizes');
+      return;
+    }
     // 海报加载失败时占位里带上片名，至少能认出是哪部。
     const placeholder = document.createElement('div');
     placeholder.className = 'placeholder';
@@ -1019,7 +1026,7 @@
     if (activeTabName === 'mine') currentShows = getAllRecommendationShows().filter(getShowMark);
     const filters = readFilterState();
     const minScore = parseFloat(filters.score);
-    const query = filters.query.toLowerCase();
+    const query = normalizeSearchText(filters.query);
     const isSchedule = activeTabName === 'tvmaze';
     // 排序：主排序键相同时可播放的卡片优先，其余保持原有相对顺序。
     const byKey = key => (a, b) => (key(b) - key(a)) || (isShowPlayable(b) - isShowPlayable(a));
@@ -1038,16 +1045,16 @@
       // 搜索
       if (query) {
         shows = shows.filter(s => {
-          const titleMatches = toText(s.title).toLowerCase().includes(query);
+          const titleMatches = normalizeSearchText(s.title).includes(query);
           if (titleMatches) return true;
           return [
             s.name,
             s.actor,
             s.contentType,
             s.network?.name ?? s.network,
-            Array.isArray(s.titleAliases) ? s.titleAliases.join(' ') : s.titleAliases,
+            ...(Array.isArray(s.titleAliases) ? s.titleAliases : []),
             s.genres,
-          ].some(value => toSearchText(value).toLowerCase().includes(query));
+          ].some(value => normalizeSearchText(value).includes(query));
         });
       }
       switch (filters.sort) {
@@ -1115,6 +1122,7 @@
         if (_dataLoadFailed) setEmptyState('热播周榜加载失败，请检查网络后重试。', '重试', loadData);
         else setEmptyState('正在加载热播周榜…');
       }
+      else if (activeTabName === 'hot' && allData?.koreanHot?.shows?.length === 0) setEmptyState('本期周榜暂无可核实的韩剧。');
       else if (hasActiveResultFilters()) setEmptyState('😢 暂无符合当前条件的推荐', '清除筛选', () => resetFilters({ focusSearch: true }));
       else if (activeTabName === 'mine') {
         const unlisted = countUnlistedMarks();
@@ -1916,7 +1924,12 @@
     if (_detailsInFlight.has(revision)) return _detailsInFlight.get(revision);
     const request = fetchJSONWithTimeout(DETAILS_URL, { cache: 'no-cache' }, DATA_REQUEST_TIMEOUT_MS)
       .then(data => {
-        if (!isDetailDataset(data, revision) || index >= data.details.length) throw new Error('Details do not match the list');
+        if (data?.detailRevision !== revision && isDetailDataset(data, data?.detailRevision)) {
+          const error = new Error('Details do not match the list revision');
+          error.code = 'detail-revision-mismatch';
+          throw error;
+        }
+        if (!isDetailDataset(data, revision) || index >= data.details.length) throw new Error('Incomplete or invalid details');
         // An old request finishing after the cold list changed must not replace its cache.
         if (allData?.detailRevision === revision) {
           _cachedDetails = data;
@@ -1937,13 +1950,25 @@
       const prose = data.details[show.detailIndex];
       if (!prose) throw new Error('Incomplete details');
       if (dialog?.open && pane) pane.innerHTML = renderDetailProse(prose);
-    } catch {
+    } catch (error) {
       if (token !== _detailRequestToken || detailRevisionFor(_detailShow) !== revision) return;
       const dialog = getDetailDialog();
       const pane = dialog?.querySelector?.('[data-detail-prose]');
       if (dialog?.open && pane) {
-        pane.innerHTML = '<p class="detail-desc" role="status">简介暂未加载。演员和播放入口仍可查看。</p><button class="detail-share" type="button" data-detail-retry>重试简介</button>';
+        const refresh = error?.code === 'detail-revision-mismatch' ? ' data-detail-refresh-list' : '';
+        pane.innerHTML = `<p class="detail-desc" role="status">简介暂未加载。演员和播放入口仍可查看。</p><button class="detail-share" type="button" data-detail-retry${refresh}>重试简介</button>`;
       }
+    }
+  }
+
+  async function retryDetail(refreshList) {
+    const revision = _openDetailRevision;
+    const token = ++_detailRequestToken;
+    if (refreshList) await loadData({ retainCurrent: true });
+    // A changed revision already reopened this exact show via the URL. Don't
+    // replay the stale click if the user navigated during the list refresh.
+    if (token === _detailRequestToken && _detailShow && _openDetailRevision === revision) {
+      await hydrateDetail(_detailShow, revision, token);
     }
   }
 
@@ -2057,13 +2082,14 @@
         dialog.close();
         return;
       }
-      if (target?.closest?.('[data-detail-retry]') && _detailShow && _openDetailRevision) {
+      const retryButton = target?.closest?.('[data-detail-retry]');
+      if (retryButton && _detailShow && _openDetailRevision) {
         const pane = dialog.querySelector('[data-detail-prose]');
         if (pane) {
           dialog.querySelector('[data-detail-close]')?.focus({ preventScroll: true });
           pane.innerHTML = '<p class="detail-desc" role="status">正在加载简介…</p>';
         }
-        void hydrateDetail(_detailShow, _openDetailRevision, ++_detailRequestToken);
+        void retryDetail(retryButton.hasAttribute('data-detail-refresh-list'));
         return;
       }
       const markButton = target?.closest?.('.card-mark');
@@ -2245,6 +2271,10 @@
   function toSearchText(value) {
     if (Array.isArray(value)) return value.map(toSearchText).join(' ');
     return toText(value);
+  }
+
+  function normalizeSearchText(value) {
+    return toSearchText(value).normalize('NFKC').toLowerCase().replace(/[\s\p{P}]+/gu, '');
   }
 
   function getShowNumber(show, kind) {

@@ -2082,3 +2082,31 @@ test('an older or mismatched sidecar cannot hydrate a newer detail dialog', asyn
   assert.match(pane.innerHTML, /简介暂未加载.*重试简介/u);
   assert.equal(client.otherStorage.has('iyf:show-details:v1'), false);
 });
+
+test('retrying an out-of-date detail refreshes the list and hydrates the new row', async () => {
+  const a = snapshot(), b = snapshot();
+  a.detailRevision = 'a'.repeat(64);
+  b.detailRevision = 'b'.repeat(64);
+  a.koreanDramas[0].detailIndex = b.koreanDramas[0].detailIndex = 0;
+  const requests = [];
+  let nextList = a;
+  const client = createApp(async url => {
+    requests.push(url);
+    return {ok: true, json: async () => url === 'data/details.json'
+      ? { detailRevision: b.detailRevision, details: [{description: '新版简介'}] } : nextList };
+  });
+  const {dialog} = detailDialog(client);
+  const pane = {innerHTML: ''};
+  dialog.querySelector = selector => selector === '[data-detail-prose]' ? pane : null;
+  client.helpers.bindDetail();
+  await client.helpers.loadData();
+  client.helpers.openDetail(a.koreanDramas[0]);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.match(pane.innerHTML, /data-detail-refresh-list/u);
+  nextList = b;
+  dialog.dispatch('click', {target: {closest: selector => selector === '[data-detail-retry]'
+    ? {hasAttribute: () => true} : null}});
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(requests, ['data/shows.json', 'data/details.json', 'data/shows.json', 'data/details.json']);
+  assert.match(pane.innerHTML, /新版简介/u);
+});
