@@ -4691,3 +4691,59 @@ test('a second season inferred from a common series title does not guess at ambi
     assert.equal(result.lookupState, 'not_found');
   });
 });
+
+test('an exact domestic season mapping never treats catalog numbering as TMDB numbering', async () => {
+  const show = { id: 'keep-running-2026', title: '奔跑吧第10季', mediaType: '综艺', regional: '大陆', year: 2026,
+    category: 'variety', coverImg: 'https://static.kubb.tv/fallback.jpg', doubanId: '38363866' };
+  const requests = [];
+  const { helpers, files } = loadHelpers({ date: '2026-12-09T19:00:00Z', env: { TMDB_TOKEN: 'test' },
+    fetchImpl: async url => {
+      const path = new URL(url).pathname; requests.push(path);
+      if (path === '/3/tv/98031/season/14') return response({ id: 40814, season_number: 14, air_date: '2026-04-24' });
+      if (path === '/3/tv/98031/season/14/images') return response({ id: 40814, posters: [{ file_path: '/low.jpg', width: 960, height: 1280 }] });
+      throw Error('wrong query');
+    } });
+  await helpers.enrichCoversFromTMDB([show]);
+  assert.deepEqual(requests, ['/3/tv/98031/season/14', '/3/tv/98031/season/14/images']);
+  assert.equal(show.coverImg, 'https://static.kubb.tv/fallback.jpg');
+  const entry = JSON.parse(files.get(join(dataDir, 'image_cache.json')))[show.id];
+  assert.equal(entry.coverEvidenceKey, 'tv-season:98031:14:2026-04-24');
+  assert.equal(entry.notFound, true);
+});
+
+test('a measured same-season default can fill an incomplete gallery without accepting conflicts', async t => {
+  const path = '/3/tv/74561/season/9';
+  const poster = '/oxeRq9DWgybCRjgceLab2iqd9ID.jpg';
+  for (const [label, seasonDiff, galleryDiff, accepted] of [
+    ['empty gallery', {}, {}, true],
+    ['default changed', { poster_path: '/different.jpg' }, {}, false],
+    ['wrong premiere', { air_date: '2023-02-14' }, {}, false],
+    ['wrong gallery identity', {}, { id: 77 }, false],
+    ['gallery explicitly reports smaller current original', {}, { posters: [{ file_path: poster, width: 800, height: 1200 }] }, false],
+  ]) await t.test(label, async () => {
+    const requests = [];
+    const show = { id: 'detective', title: '大侦探第9季', regional: '大陆', mediaType: '综艺', year: 2024,
+      category: 'variety', coverImg: 'https://static.kubb.tv/fallback.jpg', doubanId: '36613769' };
+    const { helpers, files } = loadHelpers({ date: '2026-12-09T19:00:00Z', env: { TMDB_TOKEN: 'test' },
+      fetchImpl: async url => {
+        const target = new URL(url).pathname; requests.push(target);
+        if (target === path) return response({ id: 4567, season_number: 9, air_date: '2024-02-14', poster_path: poster, ...seasonDiff });
+        if (target === path + '/images') return response({ id: 4567, posters: [], ...galleryDiff });
+        throw Error('wrong query');
+      } });
+    await helpers.enrichCoversFromTMDB([show], { auditPosters: true });
+    assert.ok(requests.length && requests.every(x => x === path || x === path + '/images'));
+    if (accepted) {
+      assert.equal(show.coverQuality, 'hd');
+      assert.equal(show.coverImg, 'https://image.tmdb.org/t/p/original' + poster);
+      const entry = JSON.parse(files.get(join(dataDir, 'image_cache.json')))[show.id];
+      assert.equal(entry.posterInspection.width, 1000);
+      assert.equal(entry.posterInspection.height, 1500);
+      assert.equal(helpers.isReusableTMDBCoverCache(entry, show), true);
+      assert.equal(helpers.isReusableTMDBCoverCache({ ...entry, tmdbSeasonNumber: 8 }, show), false);
+    } else {
+      assert.equal(show.coverImg, 'https://static.kubb.tv/fallback.jpg');
+      assert.equal(show.coverQuality, 'fallback');
+    }
+  });
+});

@@ -12953,7 +12953,7 @@
       "isSerial": false,
       "mediaType": "综艺",
       "type": 5,
-      "coverImg": "https://static.kubb.tv/upload/video/202401180822512284430.gif",
+      "coverImg": "https://image.tmdb.org/t/p/original/oxeRq9DWgybCRjgceLab2iqd9ID.jpg",
       "scrapedAt": "2026-12-09T11:43:32.422Z",
       "isLive": true,
       "isClassic": false,
@@ -12964,7 +12964,7 @@
       "primaryUrl": "https://movie.douban.com/subject/36613769/",
       "primaryUrlSource": "douban",
       "url": "https://movie.douban.com/subject/36613769/",
-      "coverSource": "yfsp",
+      "coverSource": "tmdb",
       "wikipediaUrl": "",
       "imdbUrl": "",
       "wikidataId": "",
@@ -13001,7 +13001,11 @@
       "doubanId": "36613769",
       "doubanMatchedTitle": "大侦探 第九季",
       "doubanMatchedSeasonNumber": 9,
-      "coverQuality": "fallback"
+      "coverQuality": "hd",
+      "tmdbUrl": "https://www.themoviedb.org/tv/74561/season/9",
+      "tmdbId": 74561,
+      "tmdbSeriesId": 74561,
+      "tmdbSeasonNumber": 9
     },
     {
       "id": "GDezaTazjgT",
