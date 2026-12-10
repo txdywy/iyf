@@ -64,6 +64,7 @@
   const SEARCH_PLACEHOLDER = '搜索全部韩剧和综艺的剧名/演员…';
   const SEARCH_PLACEHOLDER_SCHEDULE = '搜索时间表中的剧名…';
   let allData = null;
+  let _dataIncomplete = false;
   let _hotAvailabilityUnconfirmed = false;
   let _dataLoadFailed = false;
   let _dataLoadNotice = '';
@@ -90,6 +91,8 @@
   // 搜索跨全部分类时，来自当前标签之外的结果；卡片上标出所属分类。
   let _outsideShows = new Set();
   let _outsideResultCount = 0;
+  const _searchFields = new WeakMap();
+  const _unsavedMarks = new Map();
   let _marks = loadMarks();
   // 详情层当前展示的节目；地址里的 show= 参数与它保持一致，可直接分享。
   let _detailShow = null;
@@ -148,7 +151,7 @@
 
   async function loadData({ retainCurrent = false } = {}) {
     const requestVersion = ++_dataRequestVersion;
-    const cached = retainCurrent && allData ? { data: allData, cachedAt: 0 } : readCachedData();
+    const cached = retainCurrent && allData ? { data: allData, cachedAt: 0, incomplete: _dataIncomplete } : readCachedData();
     let renderedFromCache = false;
     _dataLoadFailed = false;
     _hotAvailabilityUnconfirmed = true;
@@ -157,6 +160,7 @@
     try {
       if (cached) {
         allData = cached.data;
+        _dataIncomplete = cached.incomplete;
         migrateMarks();
         updateYearTabLabels();
         if (!REMOTE_TAB_LABELS[activeTabName]) switchTab(activeTabName, { syncUrl: false, animate: false, scrollToTab: false });
@@ -170,6 +174,7 @@
     } catch {
       // 缓存绘制失败也要继续在线恢复，不能在发出请求前永久卡住重试。
       allData = null;
+      _dataIncomplete = false;
       _dataLoadNotice = '';
       if (!REMOTE_TAB_LABELS[activeTabName]) showDataLoading();
     }
@@ -181,18 +186,22 @@
       const sanitized = sanitizeShowDataset(rawData);
       if (!sanitized) throw new Error('Invalid show data');
       reportDroppedRows(sanitized.dropped, '推荐数据');
+      const incomplete = sanitized.dropped > 0;
+      // 有完整快照时保留它。混用两版卡片会让详情下标指向别的节目。
+      if (incomplete && renderedFromCache && !cached.incomplete) throw new Error('Incomplete show data');
       const data = sanitized.data;
       const unchanged = allData && JSON.stringify(data) === JSON.stringify(allData);
       // 内容相同的响应沿用原快照对象，后续筛选仍能保留已渲染卡片。
       allData = unchanged ? allData : data;
-      _hotAvailabilityUnconfirmed = false;
+      _dataIncomplete = incomplete;
+      _hotAvailabilityUnconfirmed = incomplete;
       migrateMarks();
-      _dataLoadFailed = false;
-      _dataLoadNotice = '';
+      _dataLoadFailed = incomplete;
+      _dataLoadNotice = incomplete ? ' · 部分推荐暂不可用' : '';
       updateYearTabLabels();
       if (!REMOTE_TAB_LABELS[activeTabName]) updateInfo();
       // 同一快照无需重建卡片，保留阅读位置与当前焦点；近期确认过的缓存也无需重写。
-      if (unchanged && renderedFromCache && (activeTabName !== 'hot' || hasHotList())) {
+      if (!incomplete && unchanged && renderedFromCache && (activeTabName !== 'hot' || hasHotList())) {
         if (!(Date.now() - cached.cachedAt < DATA_CACHE_REFRESH_AFTER_MS)) saveDataCache(data);
         syncDetailFromUrl(readUrlState(), { settled: true });
         return;
@@ -207,8 +216,8 @@
       } else if (!REMOTE_TAB_LABELS[activeTabName]) {
         switchTab(activeTabName, { syncUrl: false, animate: false, scrollToTab: false });
       }
-      saveDataCache(data);
-      syncDetailFromUrl(readUrlState(), { settled: true });
+      saveDataCache(data, incomplete);
+      syncDetailFromUrl(readUrlState(), { settled: !incomplete });
       restoreScrollMemory();
     } catch (e) {
       if (requestVersion !== _dataRequestVersion) return;
@@ -321,16 +330,17 @@
       if (!Number.isFinite(cachedAt) || age > DATA_CACHE_MAX_AGE_MS || age < -DATA_CACHE_CLOCK_SKEW_MS) return null;
       const sanitized = sanitizeShowDataset(cached?.data);
       if (!sanitized) return null;
-      return { data: sanitized.data, cachedAt };
+      return { data: sanitized.data, cachedAt, incomplete: cached.incomplete === true || sanitized.dropped > 0 };
     } catch {
       return null;
     }
   }
 
-  function saveDataCache(data) {
+  function saveDataCache(data, incomplete = false) {
     try {
       if (typeof localStorage === 'undefined') return;
-      localStorage.setItem(DATA_CACHE_KEY, JSON.stringify({ version: DATA_CACHE_VERSION, cachedAt: Date.now(), data }));
+      localStorage.setItem(DATA_CACHE_KEY, JSON.stringify({ version: DATA_CACHE_VERSION, cachedAt: Date.now(), data,
+        ...(incomplete ? { incomplete: true } : {}) }));
     } catch {
       // 隐私模式或存储空间不足时，在线渲染仍应正常工作。
     }
@@ -769,9 +779,8 @@
         shows = allData.chineseVariety || [];
         break;
       case 'new':
-        shows = [...(allData.koreanDramas || []), ...(allData.chineseVariety || [])]
-          .filter(s => s.isNew === true)
-          .sort((a, b) => getNewestSortTime(b) - getNewestSortTime(a));
+        shows = sortRecommendations([...(allData.koreanDramas || []), ...(allData.chineseVariety || [])]
+          .filter(s => s.isNew === true), getNewestSortTime, false);
         break;
       case 'classic':
         shows = [
@@ -1032,8 +1041,6 @@
     const minScore = parseFloat(filters.score);
     const query = normalizeSearchText(filters.query);
     const isSchedule = activeTabName === 'tvmaze';
-    // 排序：主排序键相同时可播放的卡片优先，其余保持原有相对顺序。
-    const byKey = key => (a, b) => (key(b) - key(a)) || (isShowPlayable(b) - isShowPlayable(a));
 
     const filterAndSort = source => {
       let shows = [...source];
@@ -1048,31 +1055,20 @@
       if (filters.hideSeen) shows = shows.filter(s => getShowMark(s) !== 'seen');
       // 搜索
       if (query) {
-        shows = shows.filter(s => {
-          const titleMatches = normalizeSearchText(s.title).includes(query);
-          if (titleMatches) return true;
-          return [
-            s.name,
-            s.actor,
-            s.contentType,
-            s.network?.name ?? s.network,
-            ...(Array.isArray(s.titleAliases) ? s.titleAliases : []),
-            s.genres,
-          ].some(value => normalizeSearchText(value).includes(query));
-        });
+        shows = shows.filter(show => normalizedShowSearchFields(show).some(value => value.includes(query)));
       }
       switch (filters.sort) {
         case 'recommend':
-          if (activeTabName !== 'hot' || source !== currentShows) shows.sort(byKey(show => getShowNumber(show, 'recommend')));
+          if (activeTabName !== 'hot' || source !== currentShows) shows = sortRecommendations(shows, show => getShowNumber(show, 'recommend'));
           break;
         case 'score':
-          shows.sort(byKey(show => getShowNumber(show, 'score')));
+          shows = sortRecommendations(shows, show => getShowNumber(show, 'score'));
           break;
         case 'newest':
-          shows = isSchedule ? sortTVmazeShows(shows) : shows.sort(byKey(getNewestSortTime));
+          shows = isSchedule ? sortTVmazeShows(shows) : sortRecommendations(shows, getNewestSortTime);
           break;
         case 'popular':
-          shows.sort(byKey(show => getShowNumber(show, 'popular')));
+          shows = sortRecommendations(shows, show => getShowNumber(show, 'popular'));
           break;
       }
       // 看过的沉到各自分组末尾，保持其余顺序。
@@ -1641,11 +1637,13 @@
         let entry;
         try { entry = JSON.parse(localStorage.getItem(storageKey)); } catch { continue; }
         if (!entry || !Number.isFinite(entry.at) || (entry.kind !== '' && !MARK_KINDS.includes(entry.kind))) continue;
+        if (_unsavedMarks.get(key)?.at < entry.at) _unsavedMarks.delete(key);
         recordMark(marks, key, entry);
       }
     } catch {
       return fallback || marks;
     }
+    for (const [key, entry] of _unsavedMarks) recordMark(marks, key, entry);
     return marks;
   }
 
@@ -1663,8 +1661,10 @@
       if (typeof localStorage === 'undefined') return;
       // 空标记遮住 v1 中已取消的记录。分开存储避免不同标签页写回整张片单。
       localStorage.setItem(MARK_ENTRY_PREFIX + key, JSON.stringify(entry));
+      _unsavedMarks.delete(key);
     } catch {
-      // 隐私模式下标记只在本次访问有效。
+      // 存储可能仍可读，防止下一次同步用旧值覆盖本次访问的修改。
+      _unsavedMarks.set(key, entry);
     }
   }
 
@@ -1696,6 +1696,7 @@
   }
 
   function migrateMarks() {
+    if (_dataIncomplete) return;
     const owners = new Map();
     // 旧版周榜副本也可能保存有目录卡片缺少的旧键。
     for (const show of [...getAllRecommendationShows(), ...(allData?.koreanHot?.shows || []).filter(show => !isHotOnlyShow(show))]) {
@@ -2257,14 +2258,22 @@
   }
 
   function getNewestSortTime(show) {
+    const joined = activeTabName === 'new' && (show?.firstSeenAt || show?.scrapedAt);
+    if (joined) return getValidTime(joined);
     const sourceTimes = [show?.firstPublishTime, show?.publishTime]
       .filter(value => typeof value === 'string' && /\d{4}-\d{2}/u.test(value) &&
         !/^\d{4}-01-01(?:[T ]00:00(?::00(?:\.0+)?)?(?:Z|[+-]00:?00)?)?$/u.test(value.trim()))
       .map(value => Date.parse(value));
     const releaseTimes = [...sourceTimes, Date.parse(show?.broadcast?.premiereDate)].filter(Number.isFinite);
-    const joined = activeTabName === 'new' && (show?.firstSeenAt || show?.scrapedAt);
-    if (joined) return getValidTime(joined);
     return releaseTimes.length ? Math.min(...releaseTimes) : getValidTime(show?.airDate || show?.year);
+  }
+
+  function sortRecommendations(shows, key, preferPlayable = true) {
+    // 日期只需为每个节目解析一次，播放链接只在主键相同时需要。
+    const playable = item => (item.playable ??= isShowPlayable(item.show));
+    return shows.map(show => ({ show, value: key(show) }))
+      .sort((a, b) => b.value - a.value || (preferPlayable ? playable(b) - playable(a) : 0))
+      .map(item => item.show);
   }
 
   function toFiniteNumber(value, fallback = 0) {
@@ -2284,6 +2293,16 @@
 
   function normalizeSearchText(value) {
     return toSearchText(value).normalize('NFKC').toLowerCase().replace(/[\s\p{P}]+/gu, '');
+  }
+
+  function normalizedShowSearchFields(show) {
+    let fields = _searchFields.get(show);
+    if (!fields) {
+      fields = [show.title, show.name, show.actor, show.contentType, show.network?.name ?? show.network,
+        ...(Array.isArray(show.titleAliases) ? show.titleAliases : []), show.genres].map(normalizeSearchText).filter(Boolean);
+      _searchFields.set(show, fields);
+    }
+    return fields;
   }
 
   function getShowNumber(show, kind) {
@@ -2341,6 +2360,7 @@
     const isRecord = item => item !== null && typeof item === 'object' && !Array.isArray(item);
     const optionalNumber = item => item == null || (typeof item === 'number' && Number.isFinite(item));
     const optionalText = item => item == null || typeof item === 'string';
+    const identity = (item, limit) => typeof item === 'string' && item.length <= limit && !!item.trim() && !/[\uD800-\uDFFF]/u.test(item);
     const date = item => typeof item === 'string' && /^\d{4}-\d{2}-\d{2}$/u.test(item) &&
       Number.isFinite(Date.parse(item)) && new Date(item).toISOString().slice(0, 10) === item;
     const episode = item => item == null || Number.isInteger(item) && item > 0 && item <= 999;
@@ -2359,7 +2379,7 @@
     return {
       isRecord, optionalNumber, optionalText, date, verifiedUrl,
       show: show =>
-        isRecord(show) && typeof show.id === 'string' && !!show.id.trim() &&
+        isRecord(show) && identity(show.id, 200) &&
         (show.detailIndex == null || (Boolean(value.detailRevision) && Number.isSafeInteger(show.detailIndex) && show.detailIndex >= 0 && show.detailIndex < 2024)) &&
         (!value.detailRevision || DETAIL_FIELDS.every(field => !Object.prototype.hasOwnProperty.call(show, field))) &&
         typeof show.title === 'string' && !!show.title.trim() && show.title.length <= 200 &&
@@ -2367,11 +2387,10 @@
         numericFields.every(field => optionalNumber(show[field])) &&
         booleanFields.every(field => show[field] == null || typeof show[field] === 'boolean') &&
         textFields.every(field => optionalText(show[field])) &&
-        ['publicId', 'seedId'].every(field => show[field] == null ||
-          (typeof show[field] === 'string' && !!show[field].trim() && show[field].length <= 200)) &&
+        ['publicId', 'seedId'].every(field => show[field] == null || identity(show[field], 200)) &&
         ['legacyIds', 'legacyMarkKeys'].every(field => show[field] == null ||
           (Array.isArray(show[field]) && show[field].length <= 32 &&
-            show[field].every(key => typeof key === 'string' && !!key.trim() && key.length <= 220))) &&
+            show[field].every(key => identity(key, 220)))) &&
         broadcast(show.broadcast) &&
         (show.hotEvidence == null || (Array.isArray(show.hotEvidence) && show.hotEvidence.every(item =>
           isRecord(item) && typeof item.source === 'string' && item.source.length <= 40 &&
@@ -2514,11 +2533,12 @@
     return _tabRequestVersion;
   }
 
-  function startRemoteTabRequest(requestVersion) {
+  function startRemoteTabRequest(requestVersion, preserveReading) {
     if (requestVersion !== _tabRequestVersion) return null;
     const controller = new AbortController();
     _tabRequestTimeouts.set(controller, setTimeout(() => controller.abort(), REMOTE_REQUEST_TIMEOUT_MS));
     _tabAbortController = controller;
+    if (preserveReading) return controller;
     _isTabLoading = true;
     currentShows = [];
     _filteredShows = [];
@@ -2538,19 +2558,18 @@
       controller === _tabAbortController;
   }
 
-  function completeRemoteTab(tab, requestVersion, controller, shows) {
+  function completeRemoteTab(tab, requestVersion, controller, shows, preserveReading) {
     if (!isActiveTabRequest(tab, requestVersion, controller)) return false;
+    const readingState = preserveReading ? captureReadingState() : null;
     _isTabLoading = false;
     currentShows = Array.isArray(shows) ? shows : [];
-    applyFilters(true);
+    applyFilters(!preserveReading, { preserveVisibleCount: preserveReading });
+    if (readingState) restoreReadingState(readingState);
     return true;
   }
 
-  function showRemoteTabStaleFallback(tab, requestVersion, controller) {
-    if (!isActiveTabRequest(tab, requestVersion, controller) || !Array.isArray(_tvmazeCache)) return false;
-    _isTabLoading = false;
-    currentShows = _tvmazeCache;
-    applyFilters(true);
+  function showRemoteTabStaleFallback(tab, requestVersion, controller, preserveReading) {
+    if (!Array.isArray(_tvmazeCache) || !completeRemoteTab(tab, requestVersion, controller, _tvmazeCache, preserveReading)) return false;
     updateSourceInfo(`${REMOTE_TAB_LABELS[tab]}（缓存可能已过期）`, new Date(_tvmazeCachedAt).toISOString());
     return true;
   }
@@ -2674,8 +2693,9 @@
   }
 
   function refreshExpiredSchedule() {
-    if (activeTabName === 'tvmaze' && !_isTabLoading && !isScheduleCacheFresh()) {
-      switchTab('tvmaze', { syncUrl: false, animate: false, scrollToTab: false });
+    if (activeTabName === 'tvmaze' && !_tabAbortController && !isScheduleCacheFresh()) {
+      // 后台更新保留现有节目和可用的筛选控件，收到结果后才替换。
+      void fetchAndRenderTVmaze(cancelPendingTabRequest(), { preserveReading: currentShows === _tvmazeCache });
     }
   }
 
@@ -2694,8 +2714,8 @@
       ((entry.number ?? 0) === (previous.latestEpisode?.number ?? 0) && Number.isFinite(candidateTime) && !Number.isFinite(previousTime));
   }
 
-  async function fetchAndRenderTVmaze(requestVersion, { delayMs = 0 } = {}) {
-    const controller = startRemoteTabRequest(requestVersion);
+  async function fetchAndRenderTVmaze(requestVersion, { delayMs = 0, preserveReading = false } = {}) {
+    const controller = startRemoteTabRequest(requestVersion, preserveReading);
     if (!controller) return;
 
     try {
@@ -2772,7 +2792,7 @@
         _tvmazeCachePartial = controller.signal.aborted || successfulDays < requestedDays || hasInvalidEntries;
       }
 
-      if (!completeRemoteTab('tvmaze', requestVersion, controller, shows)) return;
+      if (!completeRemoteTab('tvmaze', requestVersion, controller, shows, preserveReading)) return;
       const sourceLabel = _tvmazeCachePartial
         ? 'TVmaze 韩剧时间表（部分日期暂不可用，稍后重试） · 韩国电视台'
         : 'TVmaze 韩剧时间表 · 韩国电视台';
@@ -2782,7 +2802,7 @@
         setEmptyState('📡 今日暂无韩国电视剧播出');
       }
     } catch (e) {
-      if (showRemoteTabStaleFallback('tvmaze', requestVersion, controller)) return;
+      if (showRemoteTabStaleFallback('tvmaze', requestVersion, controller, preserveReading)) return;
       const message = e?.name === 'AbortError'
         ? '⌛ TVmaze 请求超时，请稍后重试'
         : '😢 TVmaze 数据加载失败，请稍后刷新';

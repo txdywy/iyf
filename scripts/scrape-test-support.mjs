@@ -3,7 +3,8 @@
 // 某个用例改动种子或映射表时不会影响后续用例，与拆分前每次重新求值源码的效果一致。
 import * as scrapeTitles from './scrape-titles.mjs';
 import * as scrapeCatalogData from './scrape-catalog-data.mjs';
+import * as seasonEvidence from './tmdb-season-evidence.mjs';
 
 export function scrapeModuleGlobals() {
-  return { ...scrapeTitles, ...structuredClone({ ...scrapeCatalogData }) };
+  return { ...scrapeTitles, ...seasonEvidence, ...structuredClone({ ...scrapeCatalogData }) };
 }

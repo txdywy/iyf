@@ -347,14 +347,14 @@ export function koreanPlayIdentity(show) {
 
 function validSamples(value) {
   return Array.isArray(value) && value.length <= 2 && value.every(sample => record(sample) &&
-    Number.isFinite(Date.parse(sample.at)) && Number.isSafeInteger(sample.count) && sample.count >= 0);
+    typeof sample.at === 'string' && Number.isFinite(Date.parse(sample.at)) && Number.isSafeInteger(sample.count) && sample.count >= 0);
 }
 
 export function updateKoreanPlayObservations(previous, observations, now) {
   const history = new Map(Object.entries(record(previous) ? previous : {}).filter(([id, samples]) =>
     /^[\w-]{1,100}$/u.test(id) && validSamples(samples) && samples.every(sample => Date.parse(sample.at) <= now)));
   for (const { id, identity, count, at } of observations) {
-    const time = Date.parse(at);
+    const time = typeof at === 'string' ? Date.parse(at) : NaN;
     if (typeof id !== 'string' || !/^[\w-]{1,100}$/u.test(id) || !Number.isSafeInteger(count) || count < 0 ||
       !Number.isFinite(time) || time > now || now - time > DAY) continue;
     const samples = history.get(id) || [];

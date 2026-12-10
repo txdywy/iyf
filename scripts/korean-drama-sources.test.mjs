@@ -35,6 +35,19 @@ test('weekly charts show paired observations for a current Kubb playback link', 
   assert.deepEqual(chart.shows.find(item => item.id === show.id).recentPlays, { count: 30, from, to });
 });
 
+test('an observation timestamp stored as an array is neither retained nor published as chart metadata', () => {
+  const evidence = loadKoreanDramaEvidence();
+  const show = { id: 'series', title: '百日谎言', year: 2026, tmdbUrl: 'https://www.themoviedb.org/tv/293607',
+    yfspUrl: 'https://www.kubb.tv/play/series' };
+  const from = '2026-11-01T00:00:00Z';
+  const to = '2026-11-02T00:00:00Z';
+  const identity = koreanPlayIdentity(show);
+  const plays = { series: [{ at: [from], count: 10, identity }, { at: to, count: 40, identity }] };
+  const chart = buildKoreanHotList([show], evidence, { plays }, to);
+  assert.equal(chart.shows.find(item => item.id === show.id).recentPlays, undefined);
+  assert.deepEqual(updateKoreanPlayObservations(plays, [{ id: show.id, identity, count: 5, at: [to] }], Date.parse(to)), {});
+});
+
 test('Final Table keeps chart aliases and old watchlist keys in the regular catalogue after leaving the chart', () => {
   const evidence = loadKoreanDramaEvidence();
   evidence.charts = evidence.charts.map(chart => {

@@ -108,6 +108,17 @@ test('each free-router request is bounded to one minute', async () => {
   assert.equal(timeouts[0], 60_000);
 });
 
+test('an output cutoff reduces the next scoring batches without retrying the same oversized request', async () => {
+  const candidates = [...items(12), ...items(5, 'variety')];
+  const { api, requests } = fixture(({ ids }) => ids.length > 5
+    ? { ok: true, json: async () => ({ model: 'example/test:free', choices: [{ finish_reason: 'length', message: { content: '' } }] }) }
+    : ok(ids));
+  assert.equal((await api.aiScoreShows(candidates)).size, 17);
+  assert.deepEqual(requests.map(request => request.ids.length), [10, 5, 5, 5, 2]);
+  assert.equal(requests[2].name, 'iyf_variety_scores');
+  assert.equal(api.aiRunStatus().missed, 0);
+});
+
 test('ordinary scoring stops starting new batches once the eight-minute shared budget is spent', async () => {
   for (const [minutes, expectedRequests] of [[7.5, 2], [9, 1]]) {
     const { api, requests } = fixture(({ ids, elapse, requests }) => {

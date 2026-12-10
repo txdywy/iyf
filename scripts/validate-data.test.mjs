@@ -45,7 +45,9 @@ function runValidation(data, env = {}, files = {}) {
     mkdirSync(fixtureScripts);
     mkdirSync(fixtureData);
     const validator = join(fixtureScripts, 'validate-data.mjs');
-    copyFileSync(join(scriptsDir, 'validate-data.mjs'), validator);
+    for (const file of ['validate-data.mjs', 'tmdb-season-evidence.mjs', 'scrape-titles.mjs', 'korean-drama-sources.mjs']) {
+      copyFileSync(join(scriptsDir, file), join(fixtureScripts, file));
+    }
     const showsPath = join(fixtureData, 'shows.json');
     const source = typeof data === 'string' ? data : JSON.stringify(data);
     writeFileSync(showsPath, source);
@@ -86,6 +88,20 @@ test('validator accepts absent optional flags and zero numeric sentinels', () =>
   Object.assign(data.chineseVariety[0], { score: 0, playCount: 0, recommendScore: 0, year: 0 });
   const result = runValidation(data);
   assert.equal(result.status, 0, result.stderr);
+});
+
+test('the published TMDB season must match the verified edition, even when local numbering differs', () => {
+  const data = dataFixture();
+  const show = Object.assign(data.chineseVariety[0], { title: '奔跑吧第10季', year: 2026, mediaType: '综艺', regional: '大陆',
+    tmdbUrl: 'https://www.themoviedb.org/tv/98031/season/14', doubanUrl: 'https://movie.douban.com/subject/38363866/' });
+  const valid = runValidation(data);
+  assert.equal(valid.status, 0, valid.stderr);
+  for (const url of ['https://www.themoviedb.org/tv/98031/season/10', 'https://www.themoviedb.org/tv/42/season/14']) {
+    show.tmdbUrl = url;
+    const invalid = runValidation(data);
+    assert.equal(invalid.status, 1);
+    assert.match(invalid.stderr, /tmdbUrl: season-specific title/u);
+  }
 });
 
 test('validator accepts true and false for every public boolean flag', () => {
