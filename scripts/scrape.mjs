@@ -38,6 +38,7 @@ import { applyPosterGallery, getPosterAuditTarget, getPosterRecoveryProbe, isPos
 import { applyVerifiedKoreanDrama, findVerifiedKoreanSeason, koreanDiscoveryQueue, koreanPlayIdentity, loadKoreanDramaEvidence, refreshKoreanDramaSignals, updateKoreanPlayObservations } from './korean-drama-sources.mjs';
 import { SEASON_NUMERAL_MAP, TITLE_ALIAS_MAP, areExplicitTitleAliases, editDistance, haveCompatibleTitleSeasons, normalizeSeasonNumber, normalizeTitle, normalizedTitleMatches, safeText, seasonKey, seasonNumberFromTitle, sequelSeasonOf, simplifyTitleForSearch, stripSeasonSuffix, titleCandidates, titleMatches } from './scrape-titles.mjs';
 import { CHINESE_RUNNING_MAN_FALLBACK_COVER, DOUBAN_SUBJECT_URLS, SEED_KDRAMAS, SEED_VARIETY, TITLE_EN_MAP, TMDB_ID_MAP } from './scrape-catalog-data.mjs';
+import { applyVerifiedVarietyPremiere, extractTMDBSeasonNumber, extractTMDBSeriesId, findVerifiedMainlandSeason, hasValidTMDBSeasonLink } from './tmdb-season-evidence.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = join(__dirname, '..', 'data');
@@ -971,6 +972,14 @@ function sameShowIdentity(a, b) {
   const aSeason = seasonKey(a.title);
   const bSeason = seasonKey(b.title);
   if (aSeason && bSeason && aSeason !== bSeason) return false;
+  if (aTmdb && aTmdb === bTmdb) {
+    const aTMDBSeason = showTMDBSeasonNumber(a);
+    const bTMDBSeason = showTMDBSeasonNumber(b);
+    if (aTMDBSeason && bTMDBSeason) {
+      if (aTMDBSeason !== bTMDBSeason) return false;
+      if (a.year && a.year === b.year) return true;
+    }
+  }
   // 来源 ID 可以证明改名，不能推翻双方已明确给出的不同实体身份。
   if (a.id && b.id && a.id === b.id) return true;
   if (!titleMatches(a.title, b.title)) return false;
@@ -1343,14 +1352,19 @@ async function searchYfspTitle(show, { deadline = Infinity } = {}) {
 
 // 连载节目提前一天轮到，以便更快刷新集数；完结节目仍按轮换获得续期机会。
 const SEARCH_FALLBACK_SERIAL_LEAD_MS = 24 * 60 * 60 * 1000;
+const SEARCH_RENEWAL_INTERVAL_MS = 3 * 24 * 60 * 60 * 1000;
+const SEARCH_SERIAL_RENEWAL_INTERVAL_MS = 24 * 60 * 60 * 1000;
 // 小于定时间隔(12 小时)，只覆盖同一轮运行里首页回退已经完成的标题搜索。
 const YFSP_REFRESH_RECENT_SEARCH_MS = 6 * 60 * 60 * 1000;
 
-function searchFallbackDueAt(show) {
-  // 未命中的目标也记录尝试时间，避免永远占据名额而让其余卡片在首页封锁期间集中退休。
-  const lastTouched = Math.max(comparableTimestamp(show.lastLiveAt), comparableTimestamp(show.scrapedAt),
-    comparableTimestamp(show.sourceSearchCheckedAt));
-  return lastTouched - (show.isSerial ? SEARCH_FALLBACK_SERIAL_LEAD_MS : 0);
+function lastSearchObservation(show, now) {
+  // 未命中的目标也记录尝试时间，避免永远占据续期名额。
+  return Math.max(0, ...[show.lastLiveAt, show.scrapedAt, show.sourceSearchCheckedAt]
+    .map(comparableTimestamp).filter(time => time <= now));
+}
+
+function searchFallbackDueAt(show, now) {
+  return lastSearchObservation(show, now) - (show.isSerial ? SEARCH_FALLBACK_SERIAL_LEAD_MS : 0);
 }
 
 function observedYfspSearchShow(found) {
@@ -1365,8 +1379,9 @@ function observedYfspSearchShow(found) {
   }, yfspDomainOfHost(new URL(found.url).hostname));
 }
 
-async function fetchSearchSnapshot(previous, { minimumItems = 30, deadline = Date.now() + 90000, observedShows = new Map() } = {}) {
+async function fetchSearchSnapshot(previous, { minimumItems = 30, deadline = Date.now() + 90000, observedShows = new Map(), renewOnly = false } = {}) {
   const shows = new Map();
+  const now = Date.now();
   const groups = ['koreanDramas', 'chineseVariety'].map(category => {
     const covered = new Set();
     const pending = new Map();
@@ -1378,12 +1393,13 @@ async function fetchSearchSnapshot(previous, { minimumItems = 30, deadline = Dat
       if (observed && observed.mediaType === show.mediaType && observed.regional === show.regional &&
         titleMatches(show.title, observed.title) && haveCompatibleTitleSeasons(show.title, observed.title) && isYearCompatible(show, observed)) {
         covered.add(key);
-      } else if (!pending.has(key)) {
+      } else if (!pending.has(key) && (!renewOnly ||
+        now - lastSearchObservation(show, now) >= (show.isSerial ? SEARCH_SERIAL_RENEWAL_INTERVAL_MS : SEARCH_RENEWAL_INTERVAL_MS))) {
         pending.set(key, show);
       }
     }
     const targets = [...pending].filter(([key]) => !covered.has(key)).map(([, show]) => show)
-      .sort((a, b) => searchFallbackDueAt(a) - searchFallbackDueAt(b) ||
+      .sort((a, b) => searchFallbackDueAt(a, now) - searchFallbackDueAt(b, now) ||
         safeText(a.title, 200).localeCompare(safeText(b.title, 200), 'zh-CN'))
       .slice(0, 30);
     const targetCount = covered.size + targets.length;
@@ -1396,7 +1412,7 @@ async function fetchSearchSnapshot(previous, { minimumItems = 30, deadline = Dat
   const minimumFallbackFloor = Math.min(30, minimumItems);
   const requiredItems = Math.max(minimumFallbackFloor, Math.min(minimumItems, attainableCoverage));
   const targets = groups.flatMap(group => group.targets.map(show => ({ show, group })));
-  console.log(`  首页不可用，按已验证标题搜索回退 (${targets.length} 部，90 秒预算)...`);
+  console.log(`  ${renewOnly ? '分类列表健康，按需搜索续期' : '首页和分类覆盖不足，按已验证标题搜索回退'} (${targets.length} 部，90 秒预算)...`);
   await mapPool(targets, 3, async ({ show, group }) => {
     // 熔断后不再标记尝试时间，避免把未真正检索的目标排到轮换队尾。
     if (Date.now() >= deadline || yfspCircuitOpen()) return;
@@ -1418,7 +1434,8 @@ async function fetchSearchSnapshot(previous, { minimumItems = 30, deadline = Dat
     targetCount: group.targetCount,
     required: group.minimumMatches,
   }));
-  console.log(`  搜索回退覆盖 ${coveredItems}/${requiredItems} 条（搜索命中 ${shows.size}/${targets.length}；韩剧 ${groups[0].covered.size}/${groups[0].targetCount}，综艺 ${groups[1].covered.size}/${groups[1].targetCount}），${healthy ? '来源健康' : '覆盖不足，保留快照时间'}`);
+  if (renewOnly) console.log(`  搜索续期命中 ${shows.size}/${targets.length} 部`);
+  else console.log(`  搜索回退覆盖 ${coveredItems}/${requiredItems} 条（搜索命中 ${shows.size}/${targets.length}；韩剧 ${groups[0].covered.size}/${groups[0].targetCount}，综艺 ${groups[1].covered.size}/${groups[1].targetCount}），${healthy ? '来源健康' : '覆盖不足，保留快照时间'}`);
   return { shows, healthy, targetCount: targets.length, requiredItems, coveredItems, categoryCoverage };
 }
 
@@ -1935,6 +1952,7 @@ async function recalculateExistingData() {
       relabelSeedCopy(show);
       reconcileShowStatus(show);
       if (scoreFn === scoreKDrama) Object.assign(show, applyVerifiedKoreanDrama(show, KOREAN_EVIDENCE, data.koreanSignals));
+      else Object.assign(show, applyVerifiedVarietyPremiere(show, KOREAN_EVIDENCE));
       if (Object.hasOwn(show, 'aiScore')) show.aiScore = normalizeAIScore(show.aiScore);
       show.recommendScore = scoreFn(show, now);
       if (show.recommendScore < 0) return null;
@@ -1969,6 +1987,7 @@ const OPENROUTER_API = 'https://openrouter.ai/api/v1/chat/completions';
 // OpenRouter 官方免费路由会从当前可用的 :free 模型中动态选择，避免静态模型 ID 退役后整轮 404。
 const OPENROUTER_FREE_MODEL = 'openrouter/free';
 const AI_BATCH_SIZE = 10;
+const AI_SHORT_BATCH_SIZE = 5;
 // 收录审核需额外判断 ok，推理型免费模型常在 10 部一批时把输出额度耗在思考上；减半后总请求数仍不超过原先“审核 + 评分”两次。
 const AI_DISCOVERY_BATCH_SIZE = 5;
 const AI_SCORE_CACHE_VERSION = 4;
@@ -2051,6 +2070,7 @@ async function callModelsAPI(messages, {
   responseSchema,
   validateRows = rows => rows,
   admission = false,
+  onTruncation,
 } = {}) {
   if (!_aiDeadline) _aiDeadline = Date.now() + AI_TOTAL_BUDGET_MS;
   if (admission && !_aiAdmissionDeadline) _aiAdmissionDeadline = Date.now() + AI_ADMISSION_BUDGET_MS;
@@ -2096,6 +2116,7 @@ async function callModelsAPI(messages, {
       continue;
     }
 
+    if (response.truncated) onTruncation?.();
     const rows = validateRows(parseJSONArrayResponse(response.content));
     if (Array.isArray(rows) && rows.length > 0) {
       _aiConsecutiveFailures = 0;
@@ -2107,6 +2128,7 @@ async function callModelsAPI(messages, {
       return rows;
     }
     console.warn(`  [AI] ${response.model}: 返回内容未通过当前批次校验${response.truncated ? '（输出被截断）' : ''}`);
+    if (response.truncated && onTruncation) return [];
     if (pinned) _aiPreferredModel = '';
   }
 
@@ -2155,8 +2177,9 @@ async function _callEndpoint(url, model, token, messages, temperature, timeout, 
     const routedModel = safeText(data?.model, 200) || model;
     const choice = data?.choices?.[0];
     const content = choice?.message?.content;
-    if (typeof content === 'string' && content.trim()) {
-      return { content, model: routedModel, truncated: choice?.finish_reason === 'length' };
+    const truncated = choice?.finish_reason === 'length';
+    if (truncated || (typeof content === 'string' && content.trim())) {
+      return { content: typeof content === 'string' ? content : '', model: routedModel, truncated };
     }
     // OpenRouter 可能以 HTTP 200 返回上游错误对象或空内容；记录分类以便定位，下一次尝试可能路由到其他模型。
     const reason = data?.error
@@ -2382,7 +2405,7 @@ function isFreshAIScore(show, now = Date.now()) {
   const scoredAt = Date.parse(show?.aiScoredAt || '');
   if (!Number.isFinite(scoredAt) || show?.aiScore == null) return false;
   if (show.aiScoreVersion !== AI_SCORE_CACHE_VERSION || show.aiScoreInputHash !== aiScoreInputHash(show)) return false;
-  const jitterDays = 5 + (parseInt(aiScoreInputHash(show), 36) % 5);
+  const jitterDays = 5 + (parseInt(show.aiScoreInputHash, 36) % 5);
   return now - scoredAt >= 0 && now - scoredAt < jitterDays * DAY_MS;
 }
 
@@ -2407,7 +2430,7 @@ function clearStaleAIScore(show) {
   return true;
 }
 
-function planAIScoreBatches(shows, now) {
+function planAIScoreBatches(shows, now, batchSize = AI_BATCH_SIZE) {
   const dueAt = show => Date.parse(show.aiScoredAt) + (5 + parseInt(show.aiScoreInputHash, 36) % 5) * DAY_MS;
   const rank = (a, b) => safeNumber(b.recommendScore) - safeNumber(a.recommendScore)
     || String(a.id).localeCompare(String(b.id));
@@ -2422,9 +2445,9 @@ function planAIScoreBatches(shows, now) {
     const queue = shows.filter(show => isUsableAIScore(show, now) === refresh);
     const grouped = categories.map(category => {
       const ordered = queue.filter(show => aiScoreCategory(show) === category).sort(byPriority);
-      return Array.from({ length: Math.ceil(ordered.length / AI_BATCH_SIZE) }, (_, i) => ({
+      return Array.from({ length: Math.ceil(ordered.length / batchSize) }, (_, i) => ({
         category,
-        shows: ordered.slice(i * AI_BATCH_SIZE, (i + 1) * AI_BATCH_SIZE),
+        shows: ordered.slice(i * batchSize, (i + 1) * batchSize),
       }));
     });
     if (refresh) batches.push(...grouped.flat().sort((a, b) => byPriority(a.shows[0], b.shows[0])));
@@ -2452,9 +2475,10 @@ async function aiScoreShows(shows) {
 
   console.log(`  [AI] 评分 ${toScore.length} 个节目 (${shows.length - toScore.length} 个已有缓存)...`);
   const results = new Map();
-  const batches = planAIScoreBatches(toScore, scoringNow);
+  let batchSize = AI_BATCH_SIZE;
 
   const runBatch = async ({ category, shows: batch }) => {
+    let truncated = false;
     const systemPrompt = category === 'variety' ? AI_VARIETY_SCORE_SYSTEM : AI_KDRAMA_SCORE_SYSTEM;
     const items = batch.map(s => ({
       id: safeText(s.id, 200),
@@ -2475,6 +2499,7 @@ async function aiScoreShows(shows) {
     ], {
       responseSchema: buildAIResponseSchema(`iyf_${category}_scores`, allowedIds, AI_RECOMMENDATION_PROPERTIES, AI_RECOMMENDATION_REQUIRED),
       validateRows: candidateRows => validateAIResultRows(candidateRows, allowedIds, validateAIRecommendation),
+      onTruncation: batch.length > AI_SHORT_BATCH_SIZE ? () => { truncated = true; } : undefined,
     });
 
     for (const item of rows) {
@@ -2486,23 +2511,32 @@ async function aiScoreShows(shows) {
         inputHash: aiScoreInputHash(show),
       });
     }
+    return truncated;
   };
-  for (const [batchIndex, batch] of batches.entries()) {
-    if (!aiAvailable()) break;
-    await runBatch(batch);
-    if (batchIndex < batches.length - 1 && aiAvailable()) await sleep(AI_BATCH_DELAY);
-  }
-  // Only retry after first-pass coverage, using the same fairness and budgets.
-  const retry = toScore.filter(show => !results.has(String(show.id)));
-  for (const batch of planAIScoreBatches(retry, scoringNow)) {
-    if (!aiAvailable()) break;
+  const needsScore = show => !results.has(String(show.id));
+  const runPass = async queue => {
+    let batches = planAIScoreBatches(queue, scoringNow, batchSize);
+    while (batches.length && aiAvailable()) {
+      const batch = batches.shift();
+      if (await runBatch(batch)) {
+        batchSize = AI_SHORT_BATCH_SIZE;
+        // 已确认超过输出预算，按短批次继续原队列，保留已收到的有效评分。
+        console.log(`  [AI] 输出被截断，本轮剩余评分改为每批最多 ${batchSize} 个节目`);
+        batches = planAIScoreBatches([...batch.shows, ...batches.flatMap(item => item.shows)].filter(needsScore), scoringNow, batchSize);
+      }
+      if (batches.length && aiAvailable()) await sleep(AI_BATCH_DELAY);
+    }
+  };
+  await runPass(toScore);
+  // 首轮结束后补评分，仍使用同一优先级和请求预算。
+  const retry = toScore.filter(needsScore);
+  if (retry.length && aiAvailable()) {
     await sleep(AI_BATCH_DELAY);
-    if (!aiAvailable()) break;
-    await runBatch(batch);
+    await runPass(retry);
   }
 
   // 仍未拿到新分的节目：哈希未变的旧分继续参与排序（isUsableAIScore），下次运行再刷新。
-  const missed = toScore.filter(s => !results.has(String(s.id)));
+  const missed = toScore.filter(needsScore);
   _aiScoreMissed = missed.length;
   if (missed.length > 0) console.log(`  [AI] ${missed.length} 部未返回评分（${missed.filter(s => isUsableAIScore(s)).length} 部沿用旧分），下次运行自动补上`);
   console.log(`  [AI] 获取到 ${results.size} 条评分结果`);
@@ -2807,10 +2841,10 @@ async function main() {
   });
   const searchSnapshot = homepageHealthy
     ? { shows: new Map(), healthy: false, targetCount: 0, requiredItems: 0, coveredItems: 0, categoryCoverage: [] }
-    : await fetchSearchSnapshot(prevShows, { minimumItems: minimumHealthyItems, observedShows: liveShows });
+    : await fetchSearchSnapshot(prevShows, { minimumItems: minimumHealthyItems, observedShows: liveShows, renewOnly: catalogSnapshot.healthy });
   for (const [id, observed] of searchSnapshot.shows) liveShows.set(id, mergeLiveSnapshots(liveShows.get(id), observed));
   noteYfspKeySpace(prevShows);
-  // 首页或分类列表任一健康即为主来源健康；搜索回退仍照常为未出现在列表里的已收录卡片续期。
+  // 首页或分类列表任一健康即为主来源健康；目录健康时只补查逾期未观测的节目。
   const primaryHealthy = homepageHealthy || catalogSnapshot.healthy;
   const sourceHealthy = primaryHealthy || searchSnapshot.healthy;
   if (!sourceHealthy) {
@@ -3044,6 +3078,7 @@ async function main() {
   }
   let excludedVariety = 0;
   for (const [id, show] of varietyMap) {
+    Object.assign(show, applyVerifiedVarietyPremiere(show, KOREAN_EVIDENCE));
     show.recommendScore = scoreVariety(show);
     // 与离线重算一致：最终规则排除的综艺不能再靠 AI 分或钳制回到 0 分而发布。
     if (show.recommendScore < 0) {
@@ -3293,6 +3328,7 @@ function externalIdentityKeys(show) {
 
 function shouldDedupByExternal(a, b) {
   if (!a?.title || !b?.title) return false;
+  if (showTMDBSeasonNumber(a) && showTMDBSeasonNumber(b)) return sameShowIdentity(a, b);
   const aSeason = seasonKey(a.title);
   const bSeason = seasonKey(b.title);
   if (aSeason || bSeason) return !!aSeason && aSeason === bSeason && sameShowIdentity(a, b);
@@ -3308,6 +3344,11 @@ function sameExplicitAliasEdition(a, b) {
 function showTMDBSeriesIdentity(show) {
   const seriesId = extractTMDBSeriesId(show.tmdbUrl) || Number(show.tmdbSeriesId) || knownTMDBSeriesId(show);
   return Number.isSafeInteger(seriesId) && seriesId > 0 ? seriesId : 0;
+}
+
+function showTMDBSeasonNumber(show) {
+  const season = extractTMDBSeasonNumber(show.tmdbUrl) || Number(show.tmdbSeasonNumber);
+  return Number.isSafeInteger(season) && season > 0 ? season : 0;
 }
 
 function dedupByTitle(list) {
@@ -3334,16 +3375,18 @@ function dedupByTitle(list) {
     const title = (show.title || '').trim();
     if (!title) continue;
     const tmdbId = tmdbIds.get(show);
+    const tmdbSeason = showTMDBSeasonNumber(show);
     const keys = externalIdentityKeys(show);
     const matches = [...groups].filter(([, group]) => group.members.some(member =>
       (edition && edition === editionKey(member) && show.year === member.year) ||
       sameExplicitAliasEdition(member, show) ||
       (shouldDedupByExternal(member, show) && externalIdentityKeys(member).some(key => keys.includes(key)))));
-    const matchesByTmdb = new Set(matches.map(([, group]) => group.tmdbId).filter(Boolean));
-    // 缺少 TMDB 身份的卡片不能把两个已确认是不同剧集的组串在一起。
-    const duplicates = tmdbId
-      ? matches.filter(([, group]) => !group.tmdbId || group.tmdbId === tmdbId)
-      : matchesByTmdb.size > 1 ? [] : matches;
+    const compatible = matches.filter(([, group]) => (!tmdbId || !group.tmdbId || tmdbId === group.tmdbId) &&
+      (!tmdbSeason || !group.tmdbSeason || tmdbSeason === group.tmdbSeason));
+    // 缺少身份的卡片不能把已确认不同的剧集或季合成一组。
+    const seriesIds = new Set(compatible.map(([, group]) => group.tmdbId).filter(Boolean));
+    const seasonNumbers = new Set(compatible.map(([, group]) => group.tmdbSeason).filter(Boolean));
+    const duplicates = seriesIds.size > 1 || seasonNumbers.size > 1 ? [] : compatible;
     if (!matches.length && [...groups.keys()].some(item => item.title.trim() === title)) continue;
     const candidates = [...duplicates.map(([winner]) => winner), show].sort((a, b) => positions.get(a) - positions.get(b));
     const winner = candidates.find(item => yfspPlayKey(safeOutputUrl(item.yfspUrl))) || candidates[0];
@@ -3360,9 +3403,11 @@ function dedupByTitle(list) {
       groups.delete(previous);
     }
     const groupTmdbId = tmdbId || duplicates.find(([, group]) => group.tmdbId)?.[1].tmdbId || 0;
+    const groupTmdbSeason = tmdbSeason || duplicates.find(([, group]) => group.tmdbSeason)?.[1].tmdbSeason || 0;
     // 播放卡片胜出时保留已确认的剧集身份，供下一轮恢复和去重使用。
     if (groupTmdbId && !tmdbIds.get(winner)) winner.tmdbSeriesId = groupTmdbId;
-    groups.set(winner, { members: [...duplicates.flatMap(([, group]) => group.members), show], tmdbId: groupTmdbId });
+    if (groupTmdbSeason && !showTMDBSeasonNumber(winner)) winner.tmdbSeasonNumber = groupTmdbSeason;
+    groups.set(winner, { members: [...duplicates.flatMap(([, group]) => group.members), show], tmdbId: groupTmdbId, tmdbSeason: groupTmdbSeason });
   }
   // 输入已按推荐分排序；按原顺序输出保留的卡片。
   return list.filter(show => groups.has(show));
@@ -3445,12 +3490,6 @@ function isRenderableShow(show) {
     isTMDBOriginalImageUrl(show.coverImg) ||
     (show.coverSource === 'yfsp' && show.tmdbCoverPending === true);
   return !!(show?.id && show?.title && hasCover && coverStatusValid && hasValidTMDBSeasonLink(show) && safeOutputUrl(show.primaryUrl));
-}
-
-function hasValidTMDBSeasonLink(show) {
-  const expectedSeason = seasonNumberFromTitle(show?.title);
-  if (!expectedSeason || !show?.tmdbUrl) return true;
-  return extractTMDBSeasonNumber(show.tmdbUrl) === expectedSeason;
 }
 
 const MAX_SNAPSHOT_BYTES = 2 * 1024 * 1024;
@@ -4856,22 +4895,35 @@ function isReusableTMDBNegativeCache(cached, show, now = Date.now()) {
     (!cached.regional || cached.regional === show.regional) && Number.isFinite(cachedAt) && cachedAt <= now;
 }
 
+function verifiedSeasonDoubanMetadata(show) {
+  const linkedSeason = extractTMDBSeasonNumber(show.tmdbUrl);
+  // 只有精确的 TMDB 季链接可以覆盖旧缓存里已串到母剧的豆瓣 ID。
+  const verified = verifiedPosterSeason(show) || (linkedSeason && verifiedPosterSeason({ ...show, doubanId: '', doubanUrl: '' }));
+  return verified?.doubanId ? {
+    doubanUrl: `${DOUBAN_MOVIE_BASE}/${verified.doubanId}/`, doubanId: verified.doubanId,
+    doubanMatchedTitle: show.title, doubanMatchedSeasonNumber: seasonNumberFromTitle(show.title) || verified.seasonNumber,
+  } : null;
+}
+
 function resolveDoubanMetadata(show, ...sources) {
+  const verified = verifiedSeasonDoubanMetadata(show);
+  if (verified) return verified;
+  const expectedSeason = seasonNumberFromTitle(show.title) || extractTMDBSeasonNumber(show.tmdbUrl) ||
+    sources.map(entry => extractTMDBSeasonNumber(entry?.tmdbUrl)).find(Boolean) || 0;
   for (const entry of [show, ...sources]) {
     if (!entry?.doubanUrl || !entry.doubanMatchedTitle) continue;
     const url = safeOutputUrl(entry.doubanUrl);
     const subjectId = url.match(/^https:\/\/movie\.douban\.com\/subject\/(\d+)\/?(?:[?#]|$)/u)?.[1];
-    const expectedSeason = seasonKey(show.title);
     const matchedSeasonNumber = seasonNumberFromTitle(entry.doubanMatchedTitle) || Number(entry.doubanMatchedSeasonNumber) || 0;
     if (subjectId && subjectId === safeText(entry.doubanId, 100) &&
         titleMatches(show.title, entry.doubanMatchedTitle) &&
         haveCompatibleTitleSeasons(show.title, entry.doubanMatchedTitle) &&
-        (!expectedSeason || matchedSeasonNumber === seasonNumberFromTitle(show.title))) {
+        (!expectedSeason || matchedSeasonNumber === expectedSeason)) {
       return { doubanUrl: url, doubanId: entry.doubanId, doubanMatchedTitle: entry.doubanMatchedTitle, doubanMatchedSeasonNumber: matchedSeasonNumber };
     }
   }
   // 系列 Wikidata 的豆瓣 ID 不证明某一季；旧季缓存也必须具备独立的条目证据。
-  return { doubanUrl: seasonKey(show.title) ? '' : sources.map(entry => safeOutputUrl(entry?.doubanUrl)).find(Boolean) || '' };
+  return { doubanUrl: expectedSeason ? '' : sources.map(entry => safeOutputUrl(entry?.doubanUrl)).find(Boolean) || '' };
 }
 
 function applyDoubanMetadata(show, metadata) {
@@ -4980,16 +5032,6 @@ async function fetchWikidataLinks(wikidataId, { deadline = Infinity } = {}) {
     console.warn(`  [WARN] Wikidata lookup failed for "${wikidataId}": ${e.message}`);
     return { lookupState: 'unknown' };
   } finally { clearTimeout(t); }
-}
-
-function extractTMDBSeriesId(url = '') {
-  const match = safeText(url, 500).match(/^https?:\/\/(?:www\.)?themoviedb\.org\/tv\/(\d+)(?:[/?#]|$)/iu);
-  return match ? Number(match[1]) : 0;
-}
-
-function extractTMDBSeasonNumber(url = '') {
-  const match = safeText(url, 500).match(/^https?:\/\/(?:www\.)?themoviedb\.org\/tv\/\d+\/season\/(\d+)(?:[/?#]|$)/iu);
-  return match ? Number(match[1]) : 0;
 }
 
 function getTMDBSeriesId(show, cacheEntry = null) {
@@ -5452,30 +5494,8 @@ async function lookupTMDBFromVerifiedDouban(show, identity) {
   };
 }
 
-const TMDB_VERIFIED_MAINLAND_SEASONS = new Map([
-  // Zhejiang TV uses cumulative numbering for this edition.
-  // Youku labels the same April 24 premiere as S10; never use TMDB's 2022 S10.
-  // https://www.youtube.com/watch?v=8467BmChFBQ
-  ['奔跑吧第10季', { title: '奔跑吧第10季', year: 2026, tmdbId: 98031, seasonNumber: 14,
-    doubanId: '38363866', broadcast: { premiereDate: '2026-04-24' } }],
-  // https://www.mgtv.com/h/613741.html
-  // TMDB's S9 overview carries the cover even when its gallery omits it.
-  // The original file is 1000×1500 and explicitly says 第九季.
-  ['大侦探第9季', { title: '大侦探第9季', year: 2024, tmdbId: 74561, seasonNumber: 9,
-    doubanId: '36613769', broadcast: { premiereDate: '2024-02-14' },
-    measuredPoster: { file_path: '/oxeRq9DWgybCRjgceLab2iqd9ID.jpg', width: 1000, height: 1500, iso_639_1: 'zh' } }],
-].map(([title, item]) => [normalizeTitle(title), item]));
-
 function verifiedPosterSeason(show) {
-  if (show?.mediaType !== '综艺' || show.regional !== '大陆') return findVerifiedKoreanSeason(show, KOREAN_EVIDENCE);
-  const item = TMDB_VERIFIED_MAINLAND_SEASONS.get(normalizeTitle(show.title));
-  if (!item || show.year !== item.year) return null;
-  const ids = [show.tmdbId, show.tmdbSeriesId, extractTMDBSeriesId(show.tmdbUrl)].filter(Boolean);
-  const seasons = [show.tmdbSeasonNumber, extractTMDBSeasonNumber(show.tmdbUrl)].filter(Boolean);
-  const doubanUrl = safeOutputUrl(show.doubanUrl);
-  const doubanId = doubanUrl.match(/^https:\/\/movie\.douban\.com\/subject\/(\d+)(?:[/?#]|$)/u)?.[1];
-  return ids.every(id => Number(id) === item.tmdbId) && seasons.every(n => Number(n) === item.seasonNumber) &&
-    [show.doubanId, doubanId].filter(Boolean).every(id => String(id) === item.doubanId) ? item : null;
+  return show?.regional === '大陆' ? findVerifiedMainlandSeason(show) : findVerifiedKoreanSeason(show, KOREAN_EVIDENCE);
 }
 
 async function lookupVerifiedSeasonPoster(item) {
@@ -5614,15 +5634,24 @@ async function searchTMDBImage(show, { cacheEntry = null } = {}) {
   }
 
   const sequel = !expectedSeasonNumber ? sequelSeasonOfShow(show) : null;
-  if (sequel) {
+  let confirmedStandalone = false;
+  const standaloneId = sequel && !extractTMDBSeasonNumber(show.tmdbUrl) ? showTMDBSeriesIdentity(show) : 0;
+  if (standaloneId) {
     try {
-      const season = await lookupTMDBSequelSeason(show, sequel);
-      if (season) return season;
+      const direct = await lookupTMDBById(show, standaloneId, 'tv', {
+        query: `exact:${standaloneId}`,
+        verifyIdentity: data => {
+          if ((show.year && extractYear(data.first_air_date) !== show.year) || !isTMDBResultRegionCompatible(show, data)) return null;
+          const name = tmdbResultNames(data).find(title => normalizeTitle(title) === normalizeTitle(show.title));
+          confirmedStandalone = Boolean(name);
+          return name;
+        },
+      });
+      if (direct) return direct;
     } catch (error) {
       hadTransientError = true;
-      console.warn(`  [WARN] TMDB sequel season lookup failed for "${show.title}": ${error.message}`);
+      console.warn(`  [WARN] TMDB standalone lookup failed for "${show.title}": ${error.message}`);
     }
-    // 找不到对应季时继续按原标题查：同名的独立作品（不是续作）仍能匹配到自己的条目。
   }
 
   // 季播剧必须优先查具体 season。系列详情的海报通常是第一季/系列海报,
@@ -5677,6 +5706,14 @@ async function searchTMDBImage(show, { cacheEntry = null } = {}) {
         const data = await fetchTMDBJSON(`search/${mediaKind}?query=${encodeURIComponent(query)}&language=zh-CN&page=1${yearParam}`);
         if (!data) continue;
         if (!Array.isArray(data.results)) throw new Error('TMDB search returned invalid data');
+        const expected = [...titleCandidates(show.title), enTitle, sequel ? null : query].filter(Boolean);
+        const matchedName = result => tmdbResultNames(result).find(name => expected.some(value => sequel
+          ? normalizeTitle(name) === normalizeTitle(value) : titleMatches(name, value)));
+        if (sequel && !show.year) {
+          const candidates = new Set(data.results.filter(result => Number.isSafeInteger(result?.id) && result.id > 0 &&
+            isTMDBIdentityFieldsWellFormed(result) && isTMDBResultRegionCompatible(show, result) && matchedName(result)).map(result => result.id));
+          if (data.total_pages !== 1 || candidates.size !== 1) continue;
+        }
         // 只接受能被标题或人工映射词验证的结果,避免把第一条无关结果写入缓存。
         for (const r of (data.results || [])) {
           if (!r || typeof r !== 'object' || Array.isArray(r) || !Number.isSafeInteger(r.id) || r.id <= 0) {
@@ -5693,10 +5730,7 @@ async function searchTMDBImage(show, { cacheEntry = null } = {}) {
           if (rejectedSeasonIds.has(Number(r.id))) continue;
           if (!isTMDBResultRegionCompatible(show, r)) continue;
           const names = tmdbResultNames(r);
-          const expected = [...titleCandidates(show.title), enTitle, query].filter(Boolean);
-          const matchedTitle = names.find(name =>
-            expected.some(value => titleMatches(name, value))
-          );
+          const matchedTitle = matchedName(r);
           if (!matchedTitle) continue;
 
           if (expectedSeasonNumber) {
@@ -5721,7 +5755,9 @@ async function searchTMDBImage(show, { cacheEntry = null } = {}) {
             continue;
           }
 
-          if (isTMDBResultYearCompatible(show, r, { yearParam })) {
+          const yearMatches = sequel && show.year ? extractYear(r.first_air_date) === show.year : isTMDBResultYearCompatible(show, r, { yearParam });
+          if (yearMatches) {
+            confirmedStandalone = confirmedStandalone || Boolean(sequel);
             // Search may omit poster_path even when the verified entity has a gallery.
             if (!posterPath) {
               const images = await fetchTMDBJSON(`${mediaKind}/${r.id}/images`);
@@ -5761,6 +5797,16 @@ async function searchTMDBImage(show, { cacheEntry = null } = {}) {
       console.warn(`  [WARN] verified Douban title lookup failed for "${show.title}": ${error.message}`);
     }
   }
+  // 只有原标题没有核实到独立节目时，才按标题提示推断母剧及其对应季。
+  if (sequel && show.year && !confirmedStandalone && !hadTransientError && hasOptionalEnrichmentBudget()) {
+    try {
+      const season = await lookupTMDBSequelSeason(show, sequel);
+      if (season) return season;
+    } catch (error) {
+      hadTransientError = true;
+      console.warn(`  [WARN] TMDB sequel season lookup failed for "${show.title}": ${error.message}`);
+    }
+  }
   return { lookupState: hadTransientError ? 'unknown' : 'not_found', ...(doubanLookupId ? { doubanLookupId } : {}) };
 }
 
@@ -5771,6 +5817,8 @@ async function refreshCachedExternalMetadata(shows, cache) {
   for (const show of shows) {
     const cached = findReusableTMDBCache(cache, show);
     if (!cached || !Number.isSafeInteger(cached.tmdbId) || cached.tmdbId <= 0) continue;
+    // 已有精确的季资料时，系列 external_ids 无法补充该季的独立外链。
+    if (extractTMDBSeasonNumber(cached.tmdbUrl) && verifiedPosterSeason(show)) continue;
     // 旧缓存按上次抓取时间渐进迁移；没有可靠时间的条目先进入短暂退避。
     let state = Object.hasOwn(EXTERNAL_METADATA_TTL_MS, cached.externalMetadataState) ? cached.externalMetadataState : 'unknown';
     let checkedAt = comparableTimestamp(cached.externalMetadataCheckedAt || cached.cachedAt);
@@ -5936,6 +5984,9 @@ async function enrichCoversFromTMDB(shows, { auditPosters = false } = {}) {
 
   // 1. TMDB 缓存优先。韩剧没有 TMDB 原图时保留 YFSP 图发布，并标记待升级状态。
   for (const show of shows) {
+    // 先用确切的已核实季链接修复旧豆瓣值，再判断该季的封面缓存能否复用。
+    const verifiedDouban = extractTMDBSeasonNumber(show.tmdbUrl) && verifiedSeasonDoubanMetadata(show);
+    if (verifiedDouban) applyDoubanMetadata(show, verifiedDouban);
     const originalCover = normalizeTMDBOriginalUrl(show.coverImg);
     if (originalCover) {
       show.coverImg = originalCover;

@@ -96,11 +96,16 @@ jobs:
           OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL }}
           TMDB_TOKEN: ${{ secrets.TMDB_TOKEN }}
 
-      - name: Validate scraped data
-        run: node scripts/validate-data.mjs
+      - name: Build Pages artifact
+        run: node scripts/build-site.mjs
         env:
           # 抓取运行必须确认抓取器确实写出了本次数据(generatedAt)；推荐快照时间过旧只警告。
           IYF_REQUIRE_FRESH_DATA: ${{ steps.mode.outputs.scrape == 'true' && '1' || '' }}
+
+      - name: Prepare GitHub Pages backup artifact
+        run: |
+          cp -a site "$RUNNER_TEMP/iyf-github-pages"
+          node scripts/prepare-github-pages.mjs --output "$RUNNER_TEMP/iyf-github-pages/404.html"
 
       - name: Commit updated data
         id: commit
@@ -185,16 +190,6 @@ jobs:
           fi
           echo "publish=true" >> "$GITHUB_OUTPUT"
           echo "sha=$(git_local rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-
-      - name: Build Pages artifact
-        if: steps.commit.outputs.publish == 'true'
-        run: node scripts/build-site.mjs
-
-      - name: Prepare GitHub Pages backup artifact
-        if: steps.commit.outputs.publish == 'true'
-        run: |
-          cp -a site "$RUNNER_TEMP/iyf-github-pages"
-          node scripts/prepare-github-pages.mjs --output "$RUNNER_TEMP/iyf-github-pages/404.html"
 
       - name: Check whether the exact scheduled artifact is already live
         id: published

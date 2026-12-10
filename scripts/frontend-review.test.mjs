@@ -127,6 +127,7 @@ function createApp(fetchImpl = async () => { throw new Error('unexpected fetch')
   const location = { href: 'https://example.test/#korean', search: '', hash: '#korean' };
   let savedData = cachedData;
   let savedAt = cacheTimestamp;
+  let savedIncomplete = false;
   let cacheWrites = 0;
   const DATA_CACHE_KEY = 'iyf:shows-cache:v3';
   const otherStorage = storage instanceof Map ? storage : new Map(Object.entries(storage));
@@ -149,10 +150,10 @@ function createApp(fetchImpl = async () => { throw new Error('unexpected fetch')
       get length() { return otherStorage.size; },
       key: index => [...otherStorage.keys()][index],
       getItem: key => key !== DATA_CACHE_KEY ? (otherStorage.get(key) ?? null)
-        : savedData ? JSON.stringify({ version: 3, cachedAt: savedAt, data: savedData }) : null,
+        : savedData ? JSON.stringify({ version: 3, cachedAt: savedAt, data: savedData, incomplete: savedIncomplete }) : null,
       setItem(key, value) {
         if (key !== DATA_CACHE_KEY) { otherStorage.set(key, value); return; }
-        cacheWrites++; ({ data: savedData, cachedAt: savedAt } = JSON.parse(value));
+        cacheWrites++; ({ data: savedData, cachedAt: savedAt, incomplete: savedIncomplete } = JSON.parse(value));
       },
     },
   });
@@ -170,7 +171,7 @@ function createApp(fetchImpl = async () => { throw new Error('unexpected fetch')
   })();`), context, { timeout: 1000 });
   return {
     helpers: context.helpers, elements: Object.fromEntries(elements), document, view, location, history: context.history, tabs,
-    getSavedData: () => savedData, getCacheWrites: () => cacheWrites, otherStorage,
+    getSavedData: () => savedData, getSavedIncomplete: () => savedIncomplete === true, getCacheWrites: () => cacheWrites, otherStorage,
   };
 }
 
@@ -207,6 +208,7 @@ const malformedRecommendationFields = {
   playCount: data => { data.koreanDramas[0].playCount = {}; },
   completeFlag: data => { data.koreanDramas[0].isComplete = 'false'; },
   titleAliases: data => { data.koreanDramas[0].titleAliases = [{ toString: 'broken' }]; },
+  publicId: data => { data.koreanDramas[0].publicId = `broken-${String.fromCharCode(0xD800)}`; },
   statistics: data => { data.stats = { koreanDramas: { toString: 'broken' } }; },
   description: data => { data.koreanDramas[0].description = { toString: 'broken' }; },
 };
@@ -241,6 +243,58 @@ for (const [field, damage] of Object.entries(malformedRecommendationFields)) {
     assert.equal(client.getSavedData().koreanDramas[0].title, '坏缓存恢复节目');
   });
 }
+
+test('a partially damaged response preserves the complete cached detail, share URL and cache', async () => {
+  const cached = snapshot(2);
+  const partial = structuredClone(cached);
+  partial.koreanDramas[0].totalEpisodes = 'invalid';
+  const client = createApp(async () => ({ ok: true, json: async () => partial }), cached);
+  const { dialog, content } = detailDialog(client);
+  client.history.replaceState(null, '', '/?show=show-0#korean');
+  await client.helpers.loadData();
+  assert.equal(dialog.open, true);
+  assert.match(content.innerHTML, /剧目0/u);
+  assert.equal(client.location.search, '?show=show-0');
+  assert.equal(client.getCacheWrites(), 0);
+  assert.deepEqual(client.getSavedData(), cached);
+});
+
+test('a partial cold response and its cached copy do not confirm that a shared programme is gone', async () => {
+  const full = snapshot(2);
+  const partial = structuredClone(full);
+  partial.koreanDramas[0].score = [];
+  let response = partial;
+  const client = createApp(async () => ({ ok: true, json: async () => response }));
+  const { dialog } = detailDialog(client);
+  client.history.replaceState(null, '', '/?show=show-0#korean');
+  await client.helpers.loadData();
+  assert.equal(dialog.open, false);
+  assert.equal(client.location.search, '?show=show-0');
+  assert.match(client.elements.showGrid.innerHTML, /剧目1/u);
+
+  response = full;
+  await client.helpers.loadData();
+  assert.equal(dialog.open, true);
+  assert.equal(client.getSavedData().koreanDramas.length, 2);
+});
+
+test('an identical complete response promotes a partial cache and immediately renders migrated marks', async () => {
+  const full = snapshot();
+  full.koreanDramas[0].legacyIds = ['old-id'];
+  let response = { ...full, stats: { koreanDramas: {} } };
+  const client = createApp(async () => ({ ok: true, json: async () => response }), null, Date.now(), {
+    'iyf:mark:v2:id:old-id': JSON.stringify({ kind: 'want', at: 10 }),
+  });
+  client.history.replaceState(null, '', '/#mine');
+  await client.helpers.init();
+  assert.equal(client.getSavedIncomplete(), true);
+  assert.equal(client.elements.showGrid.children.length, 0);
+  response = full;
+  await client.helpers.loadData();
+  assert.equal(client.getSavedIncomplete(), false);
+  assert.match(client.elements.showGrid.innerHTML, /剧目0/u);
+  assert.equal(client.helpers.getShowMark(full.koreanDramas[0]), 'want');
+});
 
 test('a cache rendering failure still reaches the network and restores usable content', async () => {
   const cached = snapshot();
@@ -1721,6 +1775,27 @@ test('active filters without their own toggle appear as removable chips', () => 
   assert.deepEqual(removable(), [], 'the 8+ threshold already has its own toggle chip');
 });
 
+test('search matches normalized individual aliases and indexes new snapshot objects separately', () => {
+  const { helpers, elements } = createApp();
+  const data = snapshot(2);
+  data.koreanDramas[0].titleAliases = ['旧译名', 'Ｆｉｎａｌ——Ｔａｂｌｅ'];
+  helpers.setAllData(data);
+  elements.searchInput.value = 'final table';
+  helpers.switchTab('korean', { animate: false });
+  assert.match(elements.showGrid.innerHTML, /剧目0/u);
+  assert.doesNotMatch(elements.showGrid.innerHTML, /剧目1/u);
+
+  elements.searchInput.value = '旧译名final';
+  helpers.applyFilters();
+  assert.equal(elements.showGrid.children.length, 0);
+  const fresh = structuredClone(data);
+  fresh.koreanDramas[0].titleAliases = ['新译名'];
+  helpers.setAllData(fresh);
+  elements.searchInput.value = '新译名';
+  helpers.switchTab('korean', { animate: false });
+  assert.equal(elements.showGrid.children.length, 1);
+});
+
 test('missing posters name the show and the load-more status states the remaining count first', () => {
   const { helpers, elements } = createApp();
   const data = snapshot(30);
@@ -1747,6 +1822,20 @@ test('a renamed seed migrates an old watchlist entry and shares the stable ID', 
   assert.equal(JSON.parse(otherStorage.get('iyf:mark:v2:id:seed-3')).at, 100);
   assert.match(helpers.getDetailShareUrl(show), /show=seed-3#variety$/u);
   assert.equal(helpers.findShowById('live-2'), show);
+});
+
+test('read-only browser storage keeps earlier watchlist changes in the current tab', () => {
+  const storage = new Map([['iyf:hide-seen:v2', 'false']]);
+  storage.set = () => { throw new Error('Quota exceeded'); };
+  const { helpers } = createApp(undefined, null, Date.now(), storage);
+  const [first, second] = snapshot(2).koreanDramas;
+  helpers.setMark(helpers.getMarkKey(first), 'want');
+  helpers.setMark(helpers.getMarkKey(second), 'seen');
+  assert.equal(helpers.getShowMark(first), 'want');
+  assert.equal(helpers.getShowMark(second), 'seen');
+  helpers.setMark(helpers.getMarkKey(first), 'want');
+  assert.equal(helpers.getShowMark(first), '');
+  assert.equal(helpers.getShowMark(second), 'seen');
 });
 
 test('independent tabs save marks and removals without replacing another show', () => {
@@ -2039,6 +2128,40 @@ test('an open TVmaze tab can refresh an expired calendar date on return', async 
   instant += 2 * 60_000;
   helpers.refreshExpiredSchedule();
   assert.equal(dates[calls], '2026-12-03');
+});
+
+test('refreshing TVmaze on visibility change retains the current card and keyboard focus', async () => {
+  let now = Date.parse('2026-12-02T04:00:00Z');
+  class FixedDate extends Date {
+    constructor(...args) { super(...(args.length ? args : [now])); }
+    static now() { return now; }
+  }
+  let nextTitle = '原时间表节目';
+  let resume;
+  let gate;
+  const client = createApp(async url => {
+    if (url === 'data/shows.json') return { ok: true, json: async () => snapshot() };
+    await gate;
+    return { ok: true, json: async () => [tvmazeRow(1, nextTitle)] };
+  }, null, now, {}, FixedDate);
+  const { helpers, elements, document } = client;
+  const listeners = new Map();
+  document.addEventListener = (name, callback) => listeners.set(name, callback);
+  await helpers.init();
+  await helpers.switchTab('tvmaze');
+  const oldLink = elements.showGrid.children[0].querySelector('a[href]');
+  oldLink.focus();
+  gate = new Promise(resolve => { resume = resolve; });
+  now += 16 * 60_000;
+  nextTitle = '已更新时间表节目';
+  document.visibilityState = 'visible';
+  listeners.get('visibilitychange')();
+  assert.equal(document.activeElement, oldLink);
+  assert.equal(elements.showGrid.contains(oldLink), true);
+  resume();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.match(elements.showGrid.innerHTML, /已更新时间表节目/u);
+  assert.equal(document.activeElement, elements.showGrid.children[0].querySelector('a[href]'));
 });
 
 test('sidecar is lazy and cached by revision while legacy inline detail remains usable', async () => {

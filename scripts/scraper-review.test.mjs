@@ -4140,6 +4140,31 @@ test('crediting observed shows does not raise the previous per-category coverage
   assert.deepEqual(Array.from(result.categoryCoverage, group => group.required), [18, 18]);
 });
 
+test('a healthy catalogue renews only absent titles whose last reliable check is due', async () => {
+  const date = '2026-12-10T03:00:00Z';
+  const previous = searchSnapshotFixture(5);
+  for (const group of Object.values(previous)) {
+    Object.assign(group[0], { isSerial: true, lastLiveAt: '2026-12-09T05:00:00Z' });
+    Object.assign(group[1], { isSerial: true, lastLiveAt: '2026-12-09T01:00:00Z' });
+    group[2].sourceSearchCheckedAt = '2026-12-08T03:00:00Z';
+    group[3].scrapedAt = '2026-12-06T03:00:00Z';
+    group[4].lastLiveAt = '2026-12-11T03:00:00Z';
+  }
+  const available = Object.values(previous).flat();
+  const observedShows = new Map([[previous.koreanDramas[3].id, previous.koreanDramas[3]]]);
+  const searched = new Set();
+  const { helpers } = loadHelpers({ date, fetchImpl: async url => {
+    const title = new URL(url).searchParams.get('tags');
+    searched.add(title);
+    return searchSnapshotResponse(available.find(show => show.title === title));
+  } });
+  const result = await helpers.fetchSearchSnapshot(previous, { observedShows, renewOnly: true });
+  assert.equal(result.targetCount, 5);
+  assert.equal(result.shows.size, 5);
+  assert.deepEqual([...searched].sort(), [previous.koreanDramas[1], previous.koreanDramas[4],
+    previous.chineseVariety[1], previous.chineseVariety[3], previous.chineseVariety[4]].map(show => show.title).sort());
+});
+
 test('TMDB variety discovery rejects derivative compilations and does not count TMDB genre names as light evidence', () => {
   const { helpers } = loadHelpers();
   const accept = helpers.TMDB_VARIETY_DISCOVERY.accept;
@@ -4607,16 +4632,29 @@ test('a sequel whose season is not on TMDB yet keeps the source cover and never 
   });
 });
 
-test('a standalone show named like a sequel still matches its own TMDB entry', async () => {
+test('a standalone show named like a sequel prioritizes its own TMDB entry even without a source year', async () => {
   const standalone = { id: 9100, name: '第二个回声', original_name: '두번째 에코', origin_country: ['KR'], first_air_date: '2026-11-02', poster_path: '/own.jpg' };
-  const { fetchImpl } = sequelFixture({ seasonStatus: 404, standalone });
-  const show = sequelShow();
-  const { helpers, files } = loadHelpers({ date: '2026-12-09T12:00:00Z', env: { TMDB_TOKEN: 'test' }, fetchImpl });
-  await helpers.enrichCoversFromTMDB([show]);
-  assert.equal(show.coverImg, 'https://image.tmdb.org/t/p/original/own.jpg');
-  assert.equal(show.tmdbUrl, 'https://www.themoviedb.org/tv/9100');
-  const cache = JSON.parse(files.get(join(dataDir, 'image_cache.json')))[show.id];
-  assert.equal(helpers.isReusableTMDBCoverCache(cache, show), true);
+  for (const year of [2026, 0]) {
+    const { requests, fetchImpl } = sequelFixture({ standalone });
+    const show = { ...sequelShow(), year };
+    const { helpers, files } = loadHelpers({ date: '2026-12-09T12:00:00Z', env: { TMDB_TOKEN: 'test' }, fetchImpl });
+    await helpers.enrichCoversFromTMDB([show]);
+    assert.equal(show.coverImg, 'https://image.tmdb.org/t/p/original/own.jpg');
+    assert.equal(show.tmdbUrl, 'https://www.themoviedb.org/tv/9100');
+    assert.ok(!requests.includes('/3/tv/7001/season/2'), 'the exact independent title takes priority even if the inferred season exists');
+    const cache = JSON.parse(files.get(join(dataDir, 'image_cache.json')))[show.id];
+    assert.equal(helpers.isReusableTMDBCoverCache(cache, show), true);
+  }
+});
+
+test('an undated sequel-like title does not pick between independent namesakes', async () => {
+  const candidate = { id: 9100, name: '第二个回声', origin_country: ['KR'], first_air_date: '2026-11-02', poster_path: '/own.jpg' };
+  const { helpers } = loadHelpers({ env: { TMDB_TOKEN: 'test' }, fetchImpl: async url => {
+    assert.equal(new URL(url).pathname, '/3/search/tv');
+    return response({ total_pages: 1, results: [candidate, { ...candidate, id: 9200, first_air_date: '2024-11-02' }] });
+  } });
+  const result = await helpers.searchTMDBImage({ ...sequelShow(), year: 0 });
+  assert.equal(result.lookupState, 'not_found');
 });
 
 test('the poster quality check of a sequel looks at its season gallery', async () => {
@@ -4669,6 +4707,43 @@ test('a verified season uses the identified season synopsis even before a cover 
   });
 });
 
+test('a verified named sequel keeps its independent Douban subject across cover cache refreshes', async () => {
+  const requests = [];
+  const koreanEvidence = JSON.parse(readFileSync(join(root, 'data/korean-drama-evidence.json'), 'utf8'));
+  const show = { id: 'signal-test', title: '第二个信号', year: 2026, mediaType: '电视剧', regional: '韩国',
+    category: 'korean_drama', coverImg: 'https://static.kubb.tv/fallback.jpg' };
+  const { helpers, files } = loadHelpers({ date: '2026-12-09T04:00:00Z', koreanEvidence, env: { TMDB_TOKEN: 'test' }, fetchImpl: async url => {
+    const path = new URL(url).pathname;
+    requests.push(path);
+    if (path === '/3/tv/64840/season/2') return response({ id: 525714, season_number: 2, air_date: '2026-12-07' });
+    if (path === '/3/tv/64840/season/2/images') return response({ id: 525714, posters: [{ file_path: '/s2.jpg', width: 1200, height: 1800 }] });
+    throw Error('unexpected series metadata lookup');
+  } });
+  await helpers.enrichCoversFromTMDB([show]);
+  const cachePath = join(dataDir, 'image_cache.json');
+  const cache = JSON.parse(files.get(cachePath));
+  Object.assign(cache[show.id], { externalMetadataState: 'unknown', externalMetadataCheckedAt: '2026-10-01T00:00:00Z' });
+  const original = structuredClone(show);
+  for (const previous of [{}, { doubanUrl: 'https://movie.douban.com/subject/26310143/', doubanId: '26310143', doubanMatchedTitle: '信号' }]) {
+    const previousShow = { ...original };
+    const previousCache = structuredClone(cache);
+    for (const field of ['doubanUrl', 'doubanId', 'doubanMatchedTitle', 'doubanMatchedSeasonNumber']) {
+      delete previousShow[field];
+      delete previousCache[show.id][field];
+    }
+    Object.assign(previousShow, previous);
+    Object.assign(previousCache[show.id], previous);
+    files.set(cachePath, JSON.stringify(previousCache));
+    requests.length = 0;
+    await helpers.enrichCoversFromTMDB([previousShow]);
+    assert.equal(previousShow.doubanUrl, 'https://movie.douban.com/subject/34607563/');
+    assert.equal(previousShow.tmdbUrl, 'https://www.themoviedb.org/tv/64840/season/2');
+    assert.equal(previousShow.coverImg, 'https://image.tmdb.org/t/p/original/s2.jpg');
+    assert.deepEqual(requests, []);
+    assert.equal(helpers.isReusableTMDBCoverCache(JSON.parse(files.get(cachePath))[show.id], previousShow), true);
+  }
+});
+
 test('a second season inferred from a common series title does not guess at ambiguous results', async t => {
   const series = { id: 7001, name: '回声', original_name: '에코', origin_country: ['KR'], first_air_date: '2016-01-22' };
   for (const [label, pages, rows] of [
@@ -4709,6 +4784,39 @@ test('an exact domestic season mapping never treats catalog numbering as TMDB nu
   const entry = JSON.parse(files.get(join(dataDir, 'image_cache.json')))[show.id];
   assert.equal(entry.coverEvidenceKey, 'tv-season:98031:14:2026-04-24');
   assert.equal(entry.notFound, true);
+});
+
+test('an HD poster for a verified domestic season passes final publication checks', async () => {
+  const show = { id: 'keep-running-2026', title: '奔跑吧第10季', mediaType: '综艺', regional: '大陆', year: 2026,
+    category: 'variety', coverImg: 'https://static.kubb.tv/fallback.jpg' };
+  const { helpers } = loadHelpers({ date: '2026-12-09T19:00:00Z', env: { TMDB_TOKEN: 'test' }, fetchImpl: async url => {
+    const path = new URL(url).pathname;
+    if (path === '/3/tv/98031/season/14') return response({ id: 40814, season_number: 14, air_date: '2026-04-24' });
+    if (path === '/3/tv/98031/season/14/images') return response({ id: 40814, posters: [{ file_path: '/hd.jpg', width: 1500, height: 2250 }] });
+    throw Error('wrong query');
+  } });
+  await helpers.enrichCoversFromTMDB([show]);
+  helpers.normalizeOutputShow(show);
+  assert.equal(show.tmdbUrl, 'https://www.themoviedb.org/tv/98031/season/14');
+  assert.equal(show.doubanUrl, 'https://movie.douban.com/subject/38363866/');
+  for (const title of [show.title, '奔跑吧第十季', '奔跑吧10']) {
+    assert.equal(helpers.isRenderableShow({ ...show, title }), true, title);
+  }
+  assert.equal(helpers.isRenderableShow({ ...show, tmdbUrl: 'https://www.themoviedb.org/tv/98031/season/10' }), false);
+});
+
+test('numbered and named editions of the same TMDB season retain both share IDs', () => {
+  const { helpers } = loadHelpers();
+  const base = { id: 'named', title: '第二个信号', tmdbUrl: 'https://www.themoviedb.org/tv/64840/season/2',
+    year: 2026, mediaType: '电视剧', regional: '韩国' };
+  const numbered = { ...base, id: 'numbered', title: '信号第2季', yfspUrl: 'https://www.kubb.tv/play/numbered' };
+  assert.equal(helpers.sameShowIdentity(base, numbered), true);
+  const result = helpers.dedupByTitle([base, numbered]);
+  assert.deepEqual(Array.from(result, show => show.id), ['numbered']);
+  assert.ok(numbered.legacyIds.includes('named'));
+  const otherSeason = { ...base, id: 'first', tmdbUrl: 'https://www.themoviedb.org/tv/64840/season/1' };
+  assert.equal(helpers.sameShowIdentity(base, otherSeason), false);
+  assert.equal(helpers.dedupByTitle([base, otherSeason]).length, 2);
 });
 
 test('a measured same-season default can fill an incomplete gallery without accepting conflicts', async t => {

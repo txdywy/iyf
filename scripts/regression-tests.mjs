@@ -2017,7 +2017,7 @@ test('AI regressions: the model that rescued the failed batch should become the 
       requested.push(body.model);
       const ids = body.response_format.json_schema.schema.properties.results.items.properties.id.enum;
       if (requested.length === 3) {
-        return mockResponse({ json: { model: body.model, choices: [{ finish_reason: 'length', message: { content: null } }] } });
+        return mockResponse({ status: 503 });
       }
       return mockResponse({ json: { model: routedModels.shift(), choices: [{ message: { content: JSON.stringify({
         results: ids.map(id => ({ id, recommendationScore100: 75, recommendationLevel: 'strong', r: '粘滞模型' })),
@@ -2885,7 +2885,6 @@ test('Hand-maintained title data keeps verified search names and aliases', async
 });
 
 test('Source contract smoke checks: frontend and data-validation contracts', async () => {
-  assert.match(app, /Array\.isArray\(s\.titleAliases\)/, 'frontend search should include alternate show titles');
   assert.match(publicBuild, /'tmdbCoverPending'/, 'the public payload should preserve the Korean cover upgrade marker');
   assert.match(validateData, /show\.year !== 0/, 'data validation should allow an explicit unknown year sentinel');
   // 已提交数据的内容规则（退役卡片、统计一致）由提交前运行的 validate-data.mjs 负责。

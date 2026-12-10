@@ -83,6 +83,18 @@ test('a failed data push stops before publishing and is never swallowed', () => 
   assert.ok(step.indexOf('exit 1') < step.indexOf('echo "publish=true"'), 'the failure exit precedes the publish output');
 });
 
+test('both public payloads are built successfully before scraped data can be pushed', () => {
+  const steps = jobBlock(deploy, 'scrape');
+  const build = steps.indexOf('- name: Build Pages artifact');
+  const backup = steps.indexOf('- name: Prepare GitHub Pages backup artifact');
+  const commit = steps.indexOf('- name: Commit updated data');
+  assert.ok(build > steps.indexOf('- name: Run Scraper') && backup > build && commit > backup);
+  const preparation = steps.slice(build, commit);
+  assert.match(preparation, /run: node scripts\/build-site\.mjs/u);
+  assert.match(preparation, /IYF_REQUIRE_FRESH_DATA: \$\{\{ steps\.mode\.outputs\.scrape == 'true'/u);
+  assert.doesNotMatch(preparation, /continue-on-error|always\(\)/u);
+});
+
 test('the Cloudflare job timeout covers the verifier deadline with margin', () => {
   const minutes = Number(/timeout-minutes: (\d+)/u.exec(jobBlock(deploy, 'deploy-cloudflare'))?.[1]);
   assert.ok(minutes >= 15, `deploy-cloudflare timeout ${minutes} must exceed the ~11.7 minute worst case`);

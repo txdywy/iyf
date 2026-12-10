@@ -7,6 +7,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertBuildOutputPath, resolveBuildOutput } from './build-output-path.mjs';
 import { applyVerifiedKoreanDrama, buildKoreanHotList, loadKoreanDramaEvidence, projectKoreanBroadcast } from './korean-drama-sources.mjs';
+import { applyVerifiedVarietyPremiere } from './tmdb-season-evidence.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const { isShowDataset, isDetailDataset } = createRequire(import.meta.url)('../js/app.js');
@@ -74,7 +75,7 @@ const publicData = {
     chineseVariety: source.chineseVariety.length,
   },
   koreanDramas: koreanDramas.map(projectShow),
-  chineseVariety: source.chineseVariety.map(projectShow),
+  chineseVariety: source.chineseVariety.map(show => projectShow(applyVerifiedVarietyPremiere(show, koreanEvidence))),
   ...(hot ? { koreanHot: { weekStart: hot.weekStart, weekEnd: hot.weekEnd, shows: hot.shows.map(show => ({
     ...projectShow(show), hotEvidence: show.hotEvidence, ...(show.recentPlays ? { recentPlays: show.recentPlays } : {}),
   })) } } : {}),

@@ -16,7 +16,7 @@ const assetPath = (sourceRoot, path) => path.replace(/\.(css|js)$/u, `.${createH
 function createBuildFixture(directory, sourceData = JSON.parse(read(join(root, 'data/shows.json')))) {
   for (const path of [
     'scripts/build-site.mjs', 'scripts/build-site-index.mjs', 'scripts/build-public-data.mjs', 'scripts/build-output-path.mjs', 'scripts/prepare-github-pages.mjs', 'scripts/validate-data.mjs',
-    'scripts/korean-drama-sources.mjs', 'data/korean-drama-evidence.json',
+    'scripts/korean-drama-sources.mjs', 'scripts/tmdb-season-evidence.mjs', 'scripts/scrape-titles.mjs', 'data/korean-drama-evidence.json',
     'index.html', 'css/style.css', 'js/app.js', '404.html', '_headers', 'robots.txt',
   ]) {
     const target = join(directory, path);
@@ -182,6 +182,26 @@ test('the public payload omits private source and AI run diagnostics', t => {
   const optional = Object.hasOwn(published, 'koreanHot') ? ['koreanHot'] : [];
   assert.deepEqual(Object.keys(published).sort(), ['chineseVariety', 'detailRevision', 'generatedAt', 'koreanDramas', ...optional, 'lastUpdated', 'sourceStatus', 'stats']);
   if (optional.length) assert.ok(Array.isArray(published.koreanHot.shows), 'koreanHot must carry a shows array when present');
+});
+
+test('verified variety premiere dates reach the public list without overriding source completion', t => {
+  const temporary = mkdtempSync(join(tmpdir(), 'iyf-build-season-'));
+  t.after(() => rmSync(temporary, { recursive: true, force: true }));
+  const sourceData = JSON.parse(read(join(root, 'data/shows.json')));
+  const show = { id: 'devils-plan-fixture', title: '魔鬼的计谋：死亡重启', year: 2026, mediaType: '综艺', regional: '韩国',
+    score: 8, playCount: 30, recommendScore: 90, isComplete: true, totalEpisodes: 12, publishTime: '2026-11-24',
+    coverImg: 'https://image.tmdb.org/t/p/original/fixture.jpg', primaryUrl: 'https://www.themoviedb.org/tv/214582/season/3' };
+  const sourceRoot = createBuildFixture(join(temporary, 'source'), {
+    ...sourceData, chineseVariety: [show], stats: { ...sourceData.stats, chineseVariety: 1 },
+  });
+  const output = join(temporary, 'site');
+  const result = build(output, sourceRoot);
+  assert.equal(result.status, 0, result.stderr);
+  const [published] = JSON.parse(read(join(output, 'data/shows.json'))).chineseVariety;
+  assert.equal(published.firstPublishTime, '2026-11-10T00:00:00.000Z');
+  assert.equal(published.isComplete, true);
+  assert.equal(published.totalEpisodes, 12);
+  assert.equal(published.broadcast, undefined);
 });
 
 test('GitHub Pages 404 preparation uses the project prefix without changing other files', t => {
