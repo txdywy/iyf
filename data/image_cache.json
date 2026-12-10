@@ -1405,7 +1405,7 @@
       "url": "https://image.tmdb.org/t/p/original/lBdsqTtwmoSjhdIcLT7W5Td4I7t.jpg",
       "width": 500,
       "height": 750,
-      "nextAt": 1796891839320
+      "nextAt": 1797193220640
     }
   },
   "V58UNe249y7": {
@@ -1724,7 +1724,13 @@
     "doubanMatchedTitle": "说唱巅峰对决2026",
     "doubanMatchedSeasonNumber": 0,
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-08T02:20:22.078Z"
+    "externalMetadataCheckedAt": "2026-12-08T02:20:22.078Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/sfZawhbu32LxTJAzYfgFObfXl0i.jpg",
+      "nextAt": 1796937620748,
+      "failures": 1
+    }
   },
   "d8cPi6no7w6": {
     "title": "孤单又灿烂的神：鬼怪十周年特辑",
@@ -1743,7 +1749,14 @@
     "wikidataId": "",
     "cachedAt": "2026-08-23T16:34:14.175Z",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-08T17:59:51.557Z"
+    "externalMetadataCheckedAt": "2026-11-08T17:59:51.557Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/h65WDxm6GjdPKf78B30zm4Y3xoC.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1804710020720
+    }
   },
   "ihZeoA7mtc6": {
     "title": "公寓黑风暴",
@@ -1869,7 +1882,14 @@
     "wikidataId": "",
     "cachedAt": "2026-08-23T16:34:18.470Z",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-09T06:54:30.101Z"
+    "externalMetadataCheckedAt": "2026-11-09T06:54:30.101Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/7oV37bvyNSQRTUNFlqSvoCJtiDV.jpg",
+      "width": 683,
+      "height": 1024,
+      "nextAt": 1797193220799
+    }
   },
   "mHLrqVBpTu1": {
     "title": "家乡美食大赛",
@@ -1888,7 +1908,14 @@
     "wikidataId": "",
     "cachedAt": "2026-08-23T16:34:16.426Z",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-21T19:30:27.256Z"
+    "externalMetadataCheckedAt": "2026-11-21T19:30:27.256Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/1ZOAVVMtbtnDmBxwlzfv8iU53ZP.jpg",
+      "width": 1711,
+      "height": 2566,
+      "nextAt": 1804710020840
+    }
   },
   "DdYQPGILmRE": {
     "title": "我们的排练",
@@ -1907,7 +1934,14 @@
     "wikidataId": "",
     "cachedAt": "2026-08-23T16:34:04.610Z",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-08T17:59:51.473Z"
+    "externalMetadataCheckedAt": "2026-11-08T17:59:51.473Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/8CyNfMAjNlteTNPw4KRZYx0Z657.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1804710020823
+    }
   },
   "1mEIBBsVuy4": {
     "title": "谋杀俱乐部",
@@ -1926,7 +1960,14 @@
     "wikidataId": "",
     "cachedAt": "2026-08-23T16:34:16.326Z",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-08T17:59:51.690Z"
+    "externalMetadataCheckedAt": "2026-11-08T17:59:51.690Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/oeGpGMRJnCJFNI3J2vVUktX8gTF.jpg",
+      "width": 1365,
+      "height": 2048,
+      "nextAt": 1804710020861
+    }
   },
   "by4YL00y8hq": {
     "title": "宇宙年糕店",
@@ -1945,7 +1986,14 @@
     "wikidataId": "",
     "cachedAt": "2026-08-23T16:34:14.266Z",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-08T17:59:51.639Z"
+    "externalMetadataCheckedAt": "2026-11-08T17:59:51.639Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/dp8lfZ4iRErqgQzFufNuFAgC8G4.jpg",
+      "width": 1130,
+      "height": 1695,
+      "nextAt": 1804710020782
+    }
   },
   "MX7hym7GpfO": {
     "title": "一路向海的少年",
@@ -2247,7 +2295,14 @@
     "doubanMatchedTitle": "我剩下的恋爱",
     "doubanMatchedSeasonNumber": 0,
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-09T06:54:30.139Z"
+    "externalMetadataCheckedAt": "2026-11-09T06:54:30.139Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/umXrq6v4D6PDhYSgLfK3j22bT4z.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1804710020828
+    }
   },
   "BVjGYk8aZ20": {
     "title": "不想睡的星期五",
@@ -2317,7 +2372,14 @@
     "wikidataId": "Q140423087",
     "cachedAt": "2026-08-23T16:33:58.052Z",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-15T12:20:05.111Z"
+    "externalMetadataCheckedAt": "2026-11-15T12:20:05.111Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/n7RTW6BCq6pIbl5jsDxXNORZdxj.jpg",
+      "width": 1686,
+      "height": 2530,
+      "nextAt": 1804710020760
+    }
   },
   "seed_kd_2026_05": {
     "title": "在你的灿烂季节",
@@ -2405,7 +2467,7 @@
       "url": "https://image.tmdb.org/t/p/original/mUecywjNB5G2U0CPQEn4AEWoYpJ.jpg",
       "width": 800,
       "height": 1200,
-      "nextAt": 1796891839262
+      "nextAt": 1797193220643
     }
   },
   "mTmMCoTFAX1": {
@@ -4046,23 +4108,6 @@
     "externalMetadataState": "complete",
     "externalMetadataCheckedAt": "2026-11-22T19:51:47.095Z"
   },
-  "yP3ZRGAT5tT": {
-    "title": "天赐娘子·小镖师",
-    "year": 2026,
-    "mediaType": "电视剧",
-    "url": "https://image.tmdb.org/t/p/original/iYaFKNWMSFOiq4l243dk5hboQYb.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "天赐娘子·小镖师",
-    "matchedTitle": "天赐娘子·小镖师",
-    "tmdbId": 334518,
-    "tmdbUrl": "https://www.themoviedb.org/tv/334518",
-    "doubanUrl": "",
-    "wikipediaUrl": "",
-    "imdbUrl": "",
-    "wikidataId": "",
-    "cachedAt": "2026-09-11T15:45:46.968Z"
-  },
   "5hsiZRhY942": {
     "title": "打歌",
     "year": 2026,
@@ -5100,7 +5145,14 @@
     "doubanMatchedTitle": "少年，注意",
     "doubanMatchedSeasonNumber": 0,
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-18T07:44:00.657Z"
+    "externalMetadataCheckedAt": "2026-11-18T07:44:00.657Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/qH7cbJ8F0YQ0xZv4loMq0TpWb4x.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1804710020667
+    }
   },
   "iDX0SrHhDrC": {
     "title": "现在就出发第4季",
@@ -8233,7 +8285,14 @@
     "cachedAt": "2026-11-08T04:47:07.766Z",
     "doubanId": "38574780",
     "doubanMatchedTitle": "妈妈发疯了",
-    "doubanMatchedSeasonNumber": 0
+    "doubanMatchedSeasonNumber": 0,
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/ompsSXBylrYpkUFGN8aNegQGyzJ.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1804710020782
+    }
   },
   "zdCuQmsq2YC": {
     "title": "最后一桌",
@@ -8359,7 +8418,14 @@
     "wikidataId": "Q140374307",
     "externalMetadataState": "complete",
     "externalMetadataCheckedAt": "2026-12-10T03:21:55.569Z",
-    "cachedAt": "2026-11-08T04:47:08.506Z"
+    "cachedAt": "2026-11-08T04:47:08.506Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/4A5Sl89zZ0WRKj5QrhMxgBFiQYc.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1804710020633
+    }
   },
   "QurmsFXmzV3": {
     "title": "婚姻之后",
@@ -8464,8 +8530,8 @@
     "wikipediaUrl": "https://zh.wikipedia.org/wiki/%E6%96%B0%E9%80%B2%E7%A4%BE%E5%93%A1%E5%A7%9C%E6%9C%83%E9%95%B7",
     "imdbUrl": "https://www.imdb.com/title/tt42206645/",
     "wikidataId": "Q136714294",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-08T04:47:09.365Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-10T20:20:21.260Z",
     "cachedAt": "2026-11-08T04:47:09.368Z",
     "doubanId": "37172409",
     "doubanMatchedTitle": "新进职员姜会长",
@@ -8494,8 +8560,8 @@
     "wikipediaUrl": "https://zh.wikipedia.org/wiki/%E5%A4%A7%E5%8F%94%E5%86%8D%E5%87%BA%E6%8B%9B",
     "imdbUrl": "https://www.imdb.com/title/tt41962163/",
     "wikidataId": "Q138315168",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-08T04:47:09.371Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-10T20:20:21.263Z",
     "cachedAt": "2026-11-08T04:47:09.374Z",
     "doubanId": "37435811",
     "doubanMatchedTitle": "大叔再出招",
@@ -8524,8 +8590,8 @@
     "wikipediaUrl": "https://zh.wikipedia.org/wiki/%E8%B6%85%E8%83%BD%E8%B7%AF%E4%BA%BA%E7%94%B2",
     "imdbUrl": "https://www.imdb.com/title/tt34440854/",
     "wikidataId": "Q130748503",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-08T04:47:09.525Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-10T20:20:21.265Z",
     "cachedAt": "2026-11-08T04:47:09.527Z",
     "doubanId": "36680667",
     "doubanMatchedTitle": "超能路人甲",
@@ -8584,8 +8650,8 @@
     "wikipediaUrl": "https://ko.wikipedia.org/wiki/%EC%95%84%EC%A3%BC%EB%A5%B4_%EC%8A%A4%ED%94%84%EB%A7%81",
     "imdbUrl": "https://www.imdb.com/title/tt42338645/",
     "wikidataId": "Q139618046",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-08T04:47:09.576Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-10T20:20:21.319Z",
     "cachedAt": "2026-11-08T04:47:09.578Z",
     "doubanId": "37040807",
     "doubanMatchedTitle": "蔚蓝之春",
@@ -8644,8 +8710,8 @@
     "wikipediaUrl": "https://zh.wikipedia.org/wiki/%E6%88%91%E7%9A%84%E7%8E%8B%E5%AE%A4%E6%AD%BB%E5%B0%8D%E9%A0%AD",
     "imdbUrl": "https://www.imdb.com/title/tt38828946/",
     "wikidataId": "Q136763742",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-08T04:47:09.689Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-10T20:20:21.318Z",
     "cachedAt": "2026-11-08T04:47:09.691Z",
     "doubanId": "37261471",
     "doubanMatchedTitle": "我的王室死对头",
@@ -8674,8 +8740,8 @@
     "wikipediaUrl": "https://zh.wikipedia.org/wiki/%E7%A7%98%E6%88%80%E7%A8%BD%E6%A0%B8%E4%B8%AD",
     "imdbUrl": "https://www.imdb.com/title/tt39010903/",
     "wikidataId": "Q137651959",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-08T04:47:09.712Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-10T20:20:21.319Z",
     "cachedAt": "2026-11-08T04:47:09.714Z",
     "doubanId": "37369763",
     "doubanMatchedTitle": "隐秘的监察",
@@ -9053,7 +9119,7 @@
     "year": 2026,
     "mediaType": "综艺",
     "regional": "韩国",
-    "url": "https://image.tmdb.org/t/p/original/qXsINRwVfV5PCQyjPVEjEXayIRq.jpg",
+    "url": "https://image.tmdb.org/t/p/original/29sJuupmDOHfK9et5Gb6vwEUXw4.jpg",
     "source": "tmdb",
     "version": 16,
     "query": "街头餐厅斗士",
@@ -9066,7 +9132,14 @@
     "wikidataId": "",
     "externalMetadataState": "complete",
     "externalMetadataCheckedAt": "2026-11-08T04:47:11.942Z",
-    "cachedAt": "2026-11-08T04:47:11.944Z"
+    "cachedAt": "2026-11-08T04:47:11.944Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/29sJuupmDOHfK9et5Gb6vwEUXw4.jpg",
+      "width": 1045,
+      "height": 1567,
+      "nextAt": 1804710020705
+    }
   },
   "dYFS8oZkjND": {
     "title": "豆豆农场",
@@ -9086,7 +9159,14 @@
     "wikidataId": "",
     "externalMetadataState": "complete",
     "externalMetadataCheckedAt": "2026-11-08T04:47:12.024Z",
-    "cachedAt": "2026-11-08T04:47:12.026Z"
+    "cachedAt": "2026-11-08T04:47:12.026Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/99QxcEJ2821IyeqBYgrbnWjKiNN.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1804710020685
+    }
   },
   "Hy0y7MlablO": {
     "title": "寅娜知音",
@@ -10311,7 +10391,14 @@
     "wikidataId": "",
     "cachedAt": "2026-08-23T16:34:11.761Z",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-19T20:49:59.594Z"
+    "externalMetadataCheckedAt": "2026-11-19T20:49:59.594Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/4RkGjxv4VVqPI4zqhy2NSfeTPCL.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1804710020679
+    }
   },
   "YyHhwKvBULB": {
     "title": "风华合伙人",
@@ -10805,7 +10892,7 @@
     "doubanUrl": "https://movie.douban.com/subject/37662385/",
     "doubanId": "37662385",
     "doubanMatchedTitle": "魔鬼的计谋：死亡重启",
-    "doubanMatchedSeasonNumber": 0,
+    "doubanMatchedSeasonNumber": 3,
     "cachedAt": "2026-12-09T13:28:00.000Z",
     "posterInspection": {
       "version": 1,
@@ -10869,7 +10956,14 @@
     "wikidataId": "",
     "externalMetadataState": "complete",
     "externalMetadataCheckedAt": "2026-11-17T08:38:44.256Z",
-    "cachedAt": "2026-11-17T08:38:44.261Z"
+    "cachedAt": "2026-11-17T08:38:44.261Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/peQVEJPOdAAi6b0TTNusyddhVTX.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1804710020740
+    }
   },
   "MvjiznkhEzl": {
     "title": "指环王：力量之戒第3季",
@@ -11440,7 +11534,7 @@
     "tmdbSeasonNumber": 9,
     "doubanUrl": "https://movie.douban.com/subject/36613769/",
     "doubanId": "36613769",
-    "doubanMatchedTitle": "大侦探 第九季",
+    "doubanMatchedTitle": "大侦探第9季",
     "doubanMatchedSeasonNumber": 9,
     "cachedAt": "2026-12-09T18:46:05.052Z",
     "posterInspection": {
@@ -13170,7 +13264,7 @@
     "doubanUrl": "https://movie.douban.com/subject/34607563/",
     "doubanId": "34607563",
     "doubanMatchedTitle": "第二个信号",
-    "doubanMatchedSeasonNumber": 0,
+    "doubanMatchedSeasonNumber": 2,
     "wikipediaUrl": "",
     "imdbUrl": "",
     "wikidataId": "",
