@@ -190,7 +190,7 @@
       // 有完整快照时保留它。混用两版卡片会让详情下标指向别的节目。
       if (incomplete && renderedFromCache && !cached.incomplete) throw new Error('Incomplete show data');
       const data = sanitized.data;
-      const unchanged = allData && JSON.stringify(data) === JSON.stringify(allData);
+      const unchanged = allData && _dataIncomplete === incomplete && JSON.stringify(data) === JSON.stringify(allData);
       // 内容相同的响应沿用原快照对象，后续筛选仍能保留已渲染卡片。
       allData = unchanged ? allData : data;
       _dataIncomplete = incomplete;

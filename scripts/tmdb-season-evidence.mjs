@@ -1,5 +1,9 @@
 import { findVerifiedKoreanSeason } from './korean-drama-sources.mjs';
-import { normalizeTitle, safeText, seasonNumberFromTitle } from './scrape-titles.mjs';
+import { normalizeTitle, safeText, seasonNumberFromTitle, stripSeasonSuffix } from './scrape-titles.mjs';
+
+function mainlandSeasonKey(title) {
+  return `${normalizeTitle(stripSeasonSuffix(title))}:${seasonNumberFromTitle(title)}`;
+}
 
 const MAINLAND_SEASONS = new Map([
   // Youku 的第十季沿用浙江卫视的累计季号，对应 TMDB 第十四季。
@@ -11,7 +15,7 @@ const MAINLAND_SEASONS = new Map([
   { title: '大侦探第9季', year: 2024, tmdbId: 74561, seasonNumber: 9,
     doubanId: '36613769', broadcast: { premiereDate: '2024-02-14' },
     measuredPoster: { file_path: '/oxeRq9DWgybCRjgceLab2iqd9ID.jpg', width: 1000, height: 1500, iso_639_1: 'zh' } },
-].map(item => [normalizeTitle(item.title), item]));
+].map(item => [mainlandSeasonKey(item.title), item]));
 
 export function extractTMDBSeriesId(url) {
   const match = /^https?:\/\/(?:www\.)?themoviedb\.org\/tv\/(\d+)(?:[/?#]|$)/iu.exec(safeText(url, 500));
@@ -25,8 +29,8 @@ export function extractTMDBSeasonNumber(url) {
 
 function mainlandReference(show) {
   if (show?.mediaType !== '综艺' || show.regional !== '大陆') return null;
-  const item = MAINLAND_SEASONS.get(normalizeTitle(show.title));
-  return item?.year === show.year ? item : null;
+  const item = MAINLAND_SEASONS.get(mainlandSeasonKey(show.title));
+  return item && item.year === show.year ? item : null;
 }
 
 export function findVerifiedMainlandSeason(show) {

@@ -171,7 +171,7 @@ function createApp(fetchImpl = async () => { throw new Error('unexpected fetch')
   })();`), context, { timeout: 1000 });
   return {
     helpers: context.helpers, elements: Object.fromEntries(elements), document, view, location, history: context.history, tabs,
-    getSavedData: () => savedData, getCacheWrites: () => cacheWrites, otherStorage,
+    getSavedData: () => savedData, getSavedIncomplete: () => savedIncomplete === true, getCacheWrites: () => cacheWrites, otherStorage,
   };
 }
 
@@ -276,6 +276,24 @@ test('a partial cold response and its cached copy do not confirm that a shared p
   await client.helpers.loadData();
   assert.equal(dialog.open, true);
   assert.equal(client.getSavedData().koreanDramas.length, 2);
+});
+
+test('an identical complete response promotes a partial cache and immediately renders migrated marks', async () => {
+  const full = snapshot();
+  full.koreanDramas[0].legacyIds = ['old-id'];
+  let response = { ...full, stats: { koreanDramas: {} } };
+  const client = createApp(async () => ({ ok: true, json: async () => response }), null, Date.now(), {
+    'iyf:mark:v2:id:old-id': JSON.stringify({ kind: 'want', at: 10 }),
+  });
+  client.history.replaceState(null, '', '/#mine');
+  await client.helpers.init();
+  assert.equal(client.getSavedIncomplete(), true);
+  assert.equal(client.elements.showGrid.children.length, 0);
+  response = full;
+  await client.helpers.loadData();
+  assert.equal(client.getSavedIncomplete(), false);
+  assert.match(client.elements.showGrid.innerHTML, /剧目0/u);
+  assert.equal(client.helpers.getShowMark(full.koreanDramas[0]), 'want');
 });
 
 test('a cache rendering failure still reaches the network and restores usable content', async () => {

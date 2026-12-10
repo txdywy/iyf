@@ -4632,17 +4632,29 @@ test('a sequel whose season is not on TMDB yet keeps the source cover and never 
   });
 });
 
-test('a standalone show named like a sequel still matches its own TMDB entry', async () => {
+test('a standalone show named like a sequel prioritizes its own TMDB entry even without a source year', async () => {
   const standalone = { id: 9100, name: '第二个回声', original_name: '두번째 에코', origin_country: ['KR'], first_air_date: '2026-11-02', poster_path: '/own.jpg' };
-  const { requests, fetchImpl } = sequelFixture({ standalone });
-  const show = sequelShow();
-  const { helpers, files } = loadHelpers({ date: '2026-12-09T12:00:00Z', env: { TMDB_TOKEN: 'test' }, fetchImpl });
-  await helpers.enrichCoversFromTMDB([show]);
-  assert.equal(show.coverImg, 'https://image.tmdb.org/t/p/original/own.jpg');
-  assert.equal(show.tmdbUrl, 'https://www.themoviedb.org/tv/9100');
-  assert.ok(!requests.includes('/3/tv/7001/season/2'), 'the exact independent title takes priority even if the inferred season exists');
-  const cache = JSON.parse(files.get(join(dataDir, 'image_cache.json')))[show.id];
-  assert.equal(helpers.isReusableTMDBCoverCache(cache, show), true);
+  for (const year of [2026, 0]) {
+    const { requests, fetchImpl } = sequelFixture({ standalone });
+    const show = { ...sequelShow(), year };
+    const { helpers, files } = loadHelpers({ date: '2026-12-09T12:00:00Z', env: { TMDB_TOKEN: 'test' }, fetchImpl });
+    await helpers.enrichCoversFromTMDB([show]);
+    assert.equal(show.coverImg, 'https://image.tmdb.org/t/p/original/own.jpg');
+    assert.equal(show.tmdbUrl, 'https://www.themoviedb.org/tv/9100');
+    assert.ok(!requests.includes('/3/tv/7001/season/2'), 'the exact independent title takes priority even if the inferred season exists');
+    const cache = JSON.parse(files.get(join(dataDir, 'image_cache.json')))[show.id];
+    assert.equal(helpers.isReusableTMDBCoverCache(cache, show), true);
+  }
+});
+
+test('an undated sequel-like title does not pick between independent namesakes', async () => {
+  const candidate = { id: 9100, name: '第二个回声', origin_country: ['KR'], first_air_date: '2026-11-02', poster_path: '/own.jpg' };
+  const { helpers } = loadHelpers({ env: { TMDB_TOKEN: 'test' }, fetchImpl: async url => {
+    assert.equal(new URL(url).pathname, '/3/search/tv');
+    return response({ total_pages: 1, results: [candidate, { ...candidate, id: 9200, first_air_date: '2024-11-02' }] });
+  } });
+  const result = await helpers.searchTMDBImage({ ...sequelShow(), year: 0 });
+  assert.equal(result.lookupState, 'not_found');
 });
 
 test('the poster quality check of a sequel looks at its season gallery', async () => {
@@ -4711,17 +4723,25 @@ test('a verified named sequel keeps its independent Douban subject across cover 
   const cachePath = join(dataDir, 'image_cache.json');
   const cache = JSON.parse(files.get(cachePath));
   Object.assign(cache[show.id], { externalMetadataState: 'unknown', externalMetadataCheckedAt: '2026-10-01T00:00:00Z' });
-  for (const field of ['doubanUrl', 'doubanId', 'doubanMatchedTitle', 'doubanMatchedSeasonNumber']) {
-    delete show[field];
-    delete cache[show.id][field];
+  const original = structuredClone(show);
+  for (const previous of [{}, { doubanUrl: 'https://movie.douban.com/subject/26310143/', doubanId: '26310143', doubanMatchedTitle: '信号' }]) {
+    const previousShow = { ...original };
+    const previousCache = structuredClone(cache);
+    for (const field of ['doubanUrl', 'doubanId', 'doubanMatchedTitle', 'doubanMatchedSeasonNumber']) {
+      delete previousShow[field];
+      delete previousCache[show.id][field];
+    }
+    Object.assign(previousShow, previous);
+    Object.assign(previousCache[show.id], previous);
+    files.set(cachePath, JSON.stringify(previousCache));
+    requests.length = 0;
+    await helpers.enrichCoversFromTMDB([previousShow]);
+    assert.equal(previousShow.doubanUrl, 'https://movie.douban.com/subject/34607563/');
+    assert.equal(previousShow.tmdbUrl, 'https://www.themoviedb.org/tv/64840/season/2');
+    assert.equal(previousShow.coverImg, 'https://image.tmdb.org/t/p/original/s2.jpg');
+    assert.deepEqual(requests, []);
+    assert.equal(helpers.isReusableTMDBCoverCache(JSON.parse(files.get(cachePath))[show.id], previousShow), true);
   }
-  files.set(cachePath, JSON.stringify(cache));
-  requests.length = 0;
-  await helpers.enrichCoversFromTMDB([show]);
-  assert.equal(show.doubanUrl, 'https://movie.douban.com/subject/34607563/');
-  assert.equal(show.tmdbUrl, 'https://www.themoviedb.org/tv/64840/season/2');
-  assert.deepEqual(requests, []);
-  assert.equal(helpers.isReusableTMDBCoverCache(JSON.parse(files.get(cachePath))[show.id], show), true);
 });
 
 test('a second season inferred from a common series title does not guess at ambiguous results', async t => {
@@ -4779,7 +4799,9 @@ test('an HD poster for a verified domestic season passes final publication check
   helpers.normalizeOutputShow(show);
   assert.equal(show.tmdbUrl, 'https://www.themoviedb.org/tv/98031/season/14');
   assert.equal(show.doubanUrl, 'https://movie.douban.com/subject/38363866/');
-  assert.equal(helpers.isRenderableShow(show), true);
+  for (const title of [show.title, '奔跑吧第十季', '奔跑吧10']) {
+    assert.equal(helpers.isRenderableShow({ ...show, title }), true, title);
+  }
   assert.equal(helpers.isRenderableShow({ ...show, tmdbUrl: 'https://www.themoviedb.org/tv/98031/season/10' }), false);
 });
 

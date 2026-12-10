@@ -4895,15 +4895,20 @@ function isReusableTMDBNegativeCache(cached, show, now = Date.now()) {
     (!cached.regional || cached.regional === show.regional) && Number.isFinite(cachedAt) && cachedAt <= now;
 }
 
-function resolveDoubanMetadata(show, ...sources) {
+function verifiedSeasonDoubanMetadata(show) {
   const linkedSeason = extractTMDBSeasonNumber(show.tmdbUrl);
   // 只有精确的 TMDB 季链接可以覆盖旧缓存里已串到母剧的豆瓣 ID。
   const verified = verifiedPosterSeason(show) || (linkedSeason && verifiedPosterSeason({ ...show, doubanId: '', doubanUrl: '' }));
-  if (verified?.doubanId) return {
+  return verified?.doubanId ? {
     doubanUrl: `${DOUBAN_MOVIE_BASE}/${verified.doubanId}/`, doubanId: verified.doubanId,
     doubanMatchedTitle: show.title, doubanMatchedSeasonNumber: seasonNumberFromTitle(show.title) || verified.seasonNumber,
-  };
-  const expectedSeason = seasonNumberFromTitle(show.title) || linkedSeason ||
+  } : null;
+}
+
+function resolveDoubanMetadata(show, ...sources) {
+  const verified = verifiedSeasonDoubanMetadata(show);
+  if (verified) return verified;
+  const expectedSeason = seasonNumberFromTitle(show.title) || extractTMDBSeasonNumber(show.tmdbUrl) ||
     sources.map(entry => extractTMDBSeasonNumber(entry?.tmdbUrl)).find(Boolean) || 0;
   for (const entry of [show, ...sources]) {
     if (!entry?.doubanUrl || !entry.doubanMatchedTitle) continue;
@@ -5636,7 +5641,7 @@ async function searchTMDBImage(show, { cacheEntry = null } = {}) {
       const direct = await lookupTMDBById(show, standaloneId, 'tv', {
         query: `exact:${standaloneId}`,
         verifyIdentity: data => {
-          if (extractYear(data.first_air_date) !== show.year || !isTMDBResultRegionCompatible(show, data)) return null;
+          if ((show.year && extractYear(data.first_air_date) !== show.year) || !isTMDBResultRegionCompatible(show, data)) return null;
           const name = tmdbResultNames(data).find(title => normalizeTitle(title) === normalizeTitle(show.title));
           confirmedStandalone = Boolean(name);
           return name;
@@ -5701,6 +5706,14 @@ async function searchTMDBImage(show, { cacheEntry = null } = {}) {
         const data = await fetchTMDBJSON(`search/${mediaKind}?query=${encodeURIComponent(query)}&language=zh-CN&page=1${yearParam}`);
         if (!data) continue;
         if (!Array.isArray(data.results)) throw new Error('TMDB search returned invalid data');
+        const expected = [...titleCandidates(show.title), enTitle, sequel ? null : query].filter(Boolean);
+        const matchedName = result => tmdbResultNames(result).find(name => expected.some(value => sequel
+          ? normalizeTitle(name) === normalizeTitle(value) : titleMatches(name, value)));
+        if (sequel && !show.year) {
+          const candidates = new Set(data.results.filter(result => Number.isSafeInteger(result?.id) && result.id > 0 &&
+            isTMDBIdentityFieldsWellFormed(result) && isTMDBResultRegionCompatible(show, result) && matchedName(result)).map(result => result.id));
+          if (data.total_pages !== 1 || candidates.size !== 1) continue;
+        }
         // 只接受能被标题或人工映射词验证的结果,避免把第一条无关结果写入缓存。
         for (const r of (data.results || [])) {
           if (!r || typeof r !== 'object' || Array.isArray(r) || !Number.isSafeInteger(r.id) || r.id <= 0) {
@@ -5717,9 +5730,7 @@ async function searchTMDBImage(show, { cacheEntry = null } = {}) {
           if (rejectedSeasonIds.has(Number(r.id))) continue;
           if (!isTMDBResultRegionCompatible(show, r)) continue;
           const names = tmdbResultNames(r);
-          const expected = [...titleCandidates(show.title), enTitle, sequel ? null : query].filter(Boolean);
-          const matchedTitle = names.find(name => expected.some(value => sequel
-            ? normalizeTitle(name) === normalizeTitle(value) : titleMatches(name, value)));
+          const matchedTitle = matchedName(r);
           if (!matchedTitle) continue;
 
           if (expectedSeasonNumber) {
@@ -5744,7 +5755,7 @@ async function searchTMDBImage(show, { cacheEntry = null } = {}) {
             continue;
           }
 
-          const yearMatches = sequel ? extractYear(r.first_air_date) === show.year : isTMDBResultYearCompatible(show, r, { yearParam });
+          const yearMatches = sequel && show.year ? extractYear(r.first_air_date) === show.year : isTMDBResultYearCompatible(show, r, { yearParam });
           if (yearMatches) {
             confirmedStandalone = confirmedStandalone || Boolean(sequel);
             // Search may omit poster_path even when the verified entity has a gallery.
@@ -5787,7 +5798,7 @@ async function searchTMDBImage(show, { cacheEntry = null } = {}) {
     }
   }
   // 只有原标题没有核实到独立节目时，才按标题提示推断母剧及其对应季。
-  if (sequel && !confirmedStandalone && !hadTransientError && hasOptionalEnrichmentBudget()) {
+  if (sequel && show.year && !confirmedStandalone && !hadTransientError && hasOptionalEnrichmentBudget()) {
     try {
       const season = await lookupTMDBSequelSeason(show, sequel);
       if (season) return season;
@@ -5973,6 +5984,9 @@ async function enrichCoversFromTMDB(shows, { auditPosters = false } = {}) {
 
   // 1. TMDB 缓存优先。韩剧没有 TMDB 原图时保留 YFSP 图发布，并标记待升级状态。
   for (const show of shows) {
+    // 先用确切的已核实季链接修复旧豆瓣值，再判断该季的封面缓存能否复用。
+    const verifiedDouban = extractTMDBSeasonNumber(show.tmdbUrl) && verifiedSeasonDoubanMetadata(show);
+    if (verifiedDouban) applyDoubanMetadata(show, verifiedDouban);
     const originalCover = normalizeTMDBOriginalUrl(show.coverImg);
     if (originalCover) {
       show.coverImg = originalCover;
