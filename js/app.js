@@ -56,6 +56,9 @@
   const MARKS_MAX_ENTRIES = 2000;
   const MARK_KINDS = ['want', 'seen'];
   const MARK_LABELS = { want: '想看', seen: '看过' };
+  // 拖动想看卡片时，手指离屏幕上下边缘多近开始自动滚动，以及每帧最多滚多少。
+  const WANT_DRAG_EDGE_PX = 72;
+  const WANT_DRAG_MAX_SCROLL_PX = 18;
   // 快捷类型标签：至少 3 部、且不超过当前分类一半（“剧情”“真人秀”这类几乎全选的类型没有筛选意义）。
   const QUICK_GENRE_MIN_COUNT = 3;
   const QUICK_GENRE_MAX_SHARE = 0.5;
@@ -94,6 +97,11 @@
   const _searchFields = new WeakMap();
   const _unsavedMarks = new Map();
   let _marks = loadMarks();
+  // 标记种类（不含想看顺序）每变一次加一；片单里的拖动手柄随标记出现，卡片复用要随之失效。
+  let _marksRevision = 0;
+  // 正在拖动的想看卡片；拖动结束后的那次点击不打开详情。
+  let _wantDrag = null;
+  let _suppressCardClickUntil = 0;
   // 详情层当前展示的节目；地址里的 show= 参数与它保持一致，可直接分享。
   let _detailShow = null;
   let _openDetailRevision = '';
@@ -119,6 +127,7 @@
     bindLoadMore();
     bindPosterFallbacks();
     bindCardActions();
+    bindWantReorder();
     bindQuickFilters();
     bindDetail();
     bindTabOverflowHint();
@@ -138,6 +147,7 @@
       for (const button of dialog?.querySelectorAll?.('.card-mark') || []) {
         button.setAttribute('aria-pressed', String(button.dataset.mark === getShowMark(_detailShow)));
       }
+      updateDetailWantOrder();
     });
     window.addEventListener('popstate', handleUrlStateChange);
     window.addEventListener('hashchange', handleUrlStateChange);
@@ -1014,6 +1024,10 @@
     grid?.addEventListener('click', event => {
       // 卡片整体是指向 ?show= 的链接：普通点击就地打开详情层，带修饰键或中键时按浏览器默认在新标签打开。
       const openLink = event?.target?.closest?.('.card-open');
+      if (openLink && Date.now() < _suppressCardClickUntil) {
+        event.preventDefault?.();
+        return;
+      }
       if (openLink) {
         if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         const show = findShowById(openLink.dataset?.showId);
@@ -1071,8 +1085,8 @@
           shows = sortRecommendations(shows, show => getShowNumber(show, 'popular'));
           break;
       }
-      // 看过的沉到各自分组末尾，保持其余顺序。
-      return isSchedule ? shows : [...shows.filter(s => getShowMark(s) !== 'seen'), ...shows.filter(s => getShowMark(s) === 'seen')];
+      // 想看的按用户排好的顺序置顶，看过的沉到各自分组末尾，其余保持排序结果。
+      return isSchedule ? shows : pinWantShows(shows);
     };
 
     let shows = filterAndSort(currentShows);
@@ -1145,6 +1159,7 @@
       _renderedContext.tab === activeTabName &&
       _renderedContext.year === dataYear &&
       _renderedContext.maximum === _recommendationMaximum &&
+      _renderedContext.marks === getRenderMarksRevision() &&
       _renderedShowCount > 0 &&
       _renderedShowCount <= visibleShows.length &&
       grid.children?.length === _renderedShowCount &&
@@ -1165,9 +1180,14 @@
       grid.innerHTML = visibleShows.map((show, i) => renderer(show, i, dataYear, referenceTime)).join('');
     }
     _renderedShowItems = visibleShows;
-    _renderedContext = { data: allData, tab: activeTabName, year: dataYear, maximum: _recommendationMaximum };
+    _renderedContext = { data: allData, tab: activeTabName, year: dataYear, maximum: _recommendationMaximum, marks: getRenderMarksRevision() };
     _renderedShowCount = visibleShows.length;
     updateLoadMore(visibleShows.length, shows.length);
+  }
+
+  // 其他标签的标记变化在卡片上就地更新；片单里拖动手柄随标记出现或消失，要重新生成。
+  function getRenderMarksRevision() {
+    return activeTabName === 'mine' ? _marksRevision : 0;
   }
 
   function updateLoadMore(visibleCount, totalCount) {
@@ -1255,6 +1275,7 @@
           <div class="card-badges">${posterBadges.join('')}</div>
           ${playUrl ? '<span class="card-play-tag">可播放</span>' : ''}
           <span class="card-mark-pill"${mark ? '' : ' hidden'}>${MARK_LABELS[mark] || ''}</span>
+          ${activeTabName === 'mine' && mark === 'want' ? renderDragHandle(show) : ''}
         </div>
         <div class="card-body">
           <div class="recommend-bar" style="width:${recommendWidth}%" role="img" aria-label="相对推荐度 ${recommendWidth}%"></div>
@@ -1263,6 +1284,11 @@
         </div>
       </article>
     `;
+  }
+
+  // 片单里每部想看的海报右下角有一个拖动手柄；聚焦后也能用方向键移动。
+  function renderDragHandle(show) {
+    return `<button class="card-drag" type="button" aria-label="调整想看顺序：${escapeHtml(show.title)}" aria-describedby="wantOrderHelp"><span aria-hidden="true">⠿</span></button>`;
   }
 
   function getHotRank(show) {
@@ -1304,6 +1330,7 @@
           ${tags.length ? `<div class="card-meta">${tags.join('')}</div>` : ''}
           <p class="detail-status"><span class="card-status ${isShowOngoing(show) ? 'ongoing' : ''}">${escapeHtml(getStatusText(show))}</span>${year ? ` · ${year}` : ''}${viewsText ? ` · <span class="card-views"><span aria-hidden="true">👁</span> ${viewsText}</span>` : ''}</p>
           ${actors ? `<p class="detail-actors"><span class="detail-label">主演</span>${escapeHtml(actors)}</p>` : ''}
+          ${renderDetailWantOrderRow(show)}
         </div>
         <div class="detail-text">
           <div data-detail-prose>${pending ? '<p class="detail-desc" role="status">正在加载简介…</p>' : renderDetailProse(prose)}</div>
@@ -1317,6 +1344,11 @@
         <button class="detail-share" type="button" data-detail-share>分享</button>
       </div>
     `;
+  }
+
+  function renderDetailWantOrderRow(show) {
+    const html = renderDetailWantOrder(show);
+    return `<div class="detail-want-order" data-want-order role="group" aria-label="想看顺序"${html ? '' : ' hidden'}>${html}</div>`;
   }
 
   function renderDetailProse(prose) {
@@ -1475,6 +1507,7 @@
     if (query) activeFilters.push(`搜索“${query}”`);
     if (query && _outsideResultCount) activeFilters.push(`含其他分类 ${_outsideResultCount} 个`);
     if (unlistedText) activeFilters.push(`另有 ${unlistedText}`);
+    if (activeTabName === 'mine' && _filteredShows.filter(show => getShowMark(show) === 'want').length > 1) activeFilters.push('按住 ⠿ 拖动调整想看顺序');
     const hot = activeTabName === 'hot' ? allData?.koreanHot : null;
     if (hot) activeFilters.unshift(`榜期 ${hot.weekStart} 至 ${hot.weekEnd}`);
     const suffix = activeFilters.length ? ` · ${activeFilters.join(' · ')}` : '';
@@ -1614,7 +1647,8 @@
 
   // ── 看过 / 想看 ──────────────────────────────────────
   function loadMarks(fallback) {
-    const marks = { want: Object.create(null), seen: Object.create(null), removed: Object.create(null), hideSeen: false };
+    // order 是想看的排列位置（数字越小越靠前）；没有位置的按标记时间排在后面。
+    const marks = { want: Object.create(null), seen: Object.create(null), removed: Object.create(null), order: Object.create(null), hideSeen: false };
     try {
       if (typeof localStorage === 'undefined') return fallback || marks;
       let stored;
@@ -1650,12 +1684,15 @@
   function recordMark(marks, key, entry) {
     for (const kind of MARK_KINDS) delete marks[kind][key];
     delete marks.removed[key];
+    delete marks.order[key];
     if (entry.kind) marks[entry.kind][key] = entry.at;
     else if (!entry.migrated) marks.removed[key] = entry;
+    if (entry.kind === 'want' && Number.isFinite(entry.pos)) marks.order[key] = entry.pos;
   }
 
-  function saveMark(key, kind, at = Date.now(), migrated = false) {
-    const entry = { kind, at, ...(kind ? {} : migrated ? { migrated: true } : { cleared: true }) };
+  function saveMark(key, kind, at = Date.now(), migrated = false, pos) {
+    const entry = { kind, at, ...(kind ? {} : migrated ? { migrated: true } : { cleared: true }),
+      ...(kind === 'want' && Number.isFinite(pos) ? { pos } : {}) };
     recordMark(_marks, key, entry);
     try {
       if (typeof localStorage === 'undefined') return;
@@ -1712,7 +1749,7 @@
       if (!key) continue;
       const candidates = [key, alias].flatMap(entry => {
         const records = MARK_KINDS.filter(kind => entry in _marks[kind])
-          .map(kind => ({ kind, entry, at: _marks[kind][entry] }));
+          .map(kind => ({ kind, entry, at: _marks[kind][entry], pos: kind === 'want' ? _marks.order[entry] : undefined }));
         const removed = _marks.removed[entry];
         // 旧格式未区分用户取消与迁移清理，只在正式键上采用旧格式的取消时间。
         if (removed && (entry === key || removed.cleared === true)) records.push({ ...removed, entry });
@@ -1720,7 +1757,7 @@
       });
       if (!candidates.some(candidate => candidate.entry === alias)) continue;
       const latest = candidates.sort((a, b) => b.at - a.at || Number(Boolean(a.kind)) - Number(Boolean(b.kind)))[0];
-      if (latest.entry === alias) saveMark(key, latest.kind, latest.at);
+      if (latest.entry === alias) saveMark(key, latest.kind, latest.at, false, latest.pos);
       saveMark(alias, '', latest.at, true);
     }
   }
@@ -1730,6 +1767,58 @@
     if (!allData) return 0;
     const listed = new Set(getAllRecommendationShows().map(getMarkKey));
     return MARK_KINDS.reduce((count, kind) => count + Object.keys(_marks[kind]).filter(key => !listed.has(key)).length, 0);
+  }
+
+  function pinWantShows(shows) {
+    const want = [];
+    const rest = [];
+    const seen = [];
+    for (const show of shows) {
+      const mark = getShowMark(show);
+      (mark === 'want' ? want : mark === 'seen' ? seen : rest).push(show);
+    }
+    want.sort((a, b) => compareWantKeys(getMarkKey(a), getMarkKey(b)));
+    return [...want, ...rest, ...seen];
+  }
+
+  // 想看的先后：用户排过的按位置，没排过的（含新标记）按标记时间接在后面。
+  function getWantRank(key) {
+    const pos = _marks.order[key];
+    return Number.isFinite(pos) ? pos : _marks.want[key];
+  }
+
+  function compareWantKeys(a, b) {
+    return getWantRank(a) - getWantRank(b) || _marks.want[a] - _marks.want[b] || (a < b ? -1 : a > b ? 1 : 0);
+  }
+
+  // 保存几部想看节目的新先后。它们按新顺序填回原来占的位置，
+  // 被筛掉或暂不在推荐里的想看保持原位，所以在搜索结果里排序也不会打乱其余片单。
+  function saveWantOrder(orderedKeys) {
+    _marks = loadMarks(_marks);
+    const moved = [...new Set(orderedKeys)].filter(key => key in _marks.want);
+    const movedSet = new Set(moved);
+    let next = 0;
+    const merged = Object.keys(_marks.want).sort(compareWantKeys).map(key => movedSet.has(key) ? moved[next++] : key);
+    merged.forEach((key, index) => {
+      if (_marks.order[key] !== index + 1) saveMark(key, 'want', _marks.want[key], false, index + 1);
+    });
+    return merged;
+  }
+
+  // 把 key 移到 keys 里的第 index 位（超出两端时停在两端），返回新顺序。
+  function moveKey(keys, key, index) {
+    const rest = keys.filter(item => item !== key);
+    const target = Math.max(0, Math.min(rest.length, index));
+    return [...rest.slice(0, target), key, ...rest.slice(target)];
+  }
+
+  // 当前数据里所有想看节目，按片单顺序；详情层的“提前/置顶”按它计算名次。
+  function getListedWantKeys() {
+    const keys = new Set();
+    for (const show of getAllRecommendationShows()) {
+      if (getShowMark(show) === 'want') keys.add(getMarkKey(show));
+    }
+    return [...keys].sort(compareWantKeys);
   }
 
   // 同一节目只有一个标记：'want'、'seen' 或空。
@@ -1752,6 +1841,7 @@
       }
     }
     saveMark(key, next);
+    _marksRevision++;
     return next;
   }
 
@@ -1783,10 +1873,228 @@
         pill.hidden = !mark;
       }
     }
+    updateDetailWantOrder();
     if (activeTabName === 'mine' || readFilterState().hideSeen) {
       applyFilters(false, { preserveVisibleCount: true });
     } else {
       updateQuickFilters();
+    }
+  }
+
+  // ── 想看顺序：拖动、方向键和详情层按钮 ─────────────────
+  // 只有片单里想看的卡片带手柄。手柄 touch-action: none，按住它拖动不会滚动页面，
+  // 按住卡片其他地方仍正常滚动；松手后按新顺序保存。
+  function bindWantReorder() {
+    const grid = document.getElementById('showGrid');
+    if (!grid) return;
+    grid.addEventListener('pointerdown', event => {
+      const handle = event?.target?.closest?.('.card-drag');
+      if (!handle || _wantDrag || activeTabName !== 'mine') return;
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      const card = handle.closest('.show-card');
+      if (!card) return;
+      event.preventDefault?.();
+      startWantDrag(grid, card, event);
+    });
+    grid.addEventListener('pointermove', event => {
+      if (!_wantDrag || event.pointerId !== _wantDrag.pointerId) return;
+      event.preventDefault?.();
+      _wantDrag.x = event.clientX;
+      _wantDrag.y = event.clientY;
+      updateWantDrag();
+    });
+    grid.addEventListener('pointerup', event => {
+      if (_wantDrag && event.pointerId === _wantDrag.pointerId) finishWantDrag(true);
+    });
+    grid.addEventListener('pointercancel', event => {
+      if (_wantDrag && event.pointerId === _wantDrag.pointerId) finishWantDrag(false);
+    });
+    // 触屏按下时手柄先隐式捕获指针，转给网格时手柄上的 lostpointercapture 会冒泡上来，不能当成松手。
+    grid.addEventListener('lostpointercapture', event => {
+      if (_wantDrag && event.pointerId === _wantDrag.pointerId && event.target === grid) finishWantDrag(true);
+    });
+    // 不支持 touch-action 的旧内核（部分微信内置浏览器）靠这里阻止拖动时页面跟着滚。
+    grid.addEventListener('touchmove', event => {
+      if (_wantDrag) event.preventDefault?.();
+    }, { passive: false });
+    grid.addEventListener('keydown', event => {
+      if (_wantDrag && event.key === 'Escape') {
+        event.preventDefault?.();
+        finishWantDrag(false);
+        return;
+      }
+      const handle = event?.target?.closest?.('.card-drag');
+      const step = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1, Home: -Infinity, End: Infinity }[event.key];
+      if (!handle || !step || _wantDrag || event.altKey || event.ctrlKey || event.metaKey) return;
+      event.preventDefault?.();
+      const key = handle.closest?.('.show-card')?.dataset?.markKey;
+      if (key) moveWantInList(key, step);
+    });
+  }
+
+  function startWantDrag(grid, card, event) {
+    const cards = [...grid.children];
+    const rect = card.getBoundingClientRect();
+    _wantDrag = {
+      grid, card, pointerId: event.pointerId,
+      x: event.clientX, y: event.clientY,
+      grabX: event.clientX - rect.left, grabY: event.clientY - rect.top,
+      tx: 0, ty: 0, frame: 0,
+      originalOrder: cards,
+      shows: new Map(cards.map((element, index) => [element, _renderedShowItems[index]])),
+    };
+    try { grid.setPointerCapture?.(event.pointerId); } catch {}
+    // 入场动画的 transform 会盖过拖动位移。
+    grid.classList.remove('animate');
+    grid.classList.add('is-reordering');
+    document.body?.classList?.add('is-reordering');
+    card.classList.add('is-dragging');
+    scheduleWantAutoScroll();
+  }
+
+  function updateWantDrag() {
+    const drag = _wantDrag;
+    if (!drag) return;
+    const { card, grid } = drag;
+    const target = document.elementFromPoint?.(drag.x, drag.y)?.closest?.('.show-card');
+    if (target && target !== card && target.parentNode === grid && target.querySelector('.card-drag')) {
+      const children = [...grid.children];
+      const after = children.indexOf(target) > children.indexOf(card);
+      grid.insertBefore(card, after ? target.nextSibling : target);
+    }
+    // 卡片在网格里的原位可能已经变了：先算出原位，再让卡片跟着手指。
+    const rect = card.getBoundingClientRect();
+    const naturalLeft = rect.left - drag.tx;
+    const naturalTop = rect.top - drag.ty;
+    drag.tx = drag.x - drag.grabX - naturalLeft;
+    drag.ty = drag.y - drag.grabY - naturalTop;
+    card.style.transform = `translate(${drag.tx}px, ${drag.ty}px)`;
+  }
+
+  // 手指停在屏幕上下边缘时慢慢滚动页面，长片单也能拖到很远的位置。
+  function scheduleWantAutoScroll() {
+    if (typeof requestAnimationFrame !== 'function') return;
+    const step = () => {
+      const drag = _wantDrag;
+      if (!drag) return;
+      const height = window.innerHeight || 0;
+      const top = drag.y - WANT_DRAG_EDGE_PX;
+      const bottom = drag.y - (height - WANT_DRAG_EDGE_PX);
+      const delta = top < 0 ? Math.max(-WANT_DRAG_MAX_SCROLL_PX, top / 4)
+        : bottom > 0 ? Math.min(WANT_DRAG_MAX_SCROLL_PX, bottom / 4) : 0;
+      if (delta) {
+        window.scrollBy(0, delta);
+        updateWantDrag();
+      }
+      drag.frame = requestAnimationFrame(step);
+    };
+    _wantDrag.frame = requestAnimationFrame(step);
+  }
+
+  function finishWantDrag(commit) {
+    const drag = _wantDrag;
+    if (!drag) return;
+    _wantDrag = null;
+    if (drag.frame && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(drag.frame);
+    const { grid, card } = drag;
+    try { grid.releasePointerCapture?.(drag.pointerId); } catch {}
+    card.classList.remove('is-dragging');
+    card.style.transform = '';
+    grid.classList.remove('is-reordering');
+    document.body?.classList?.remove('is-reordering');
+    _suppressCardClickUntil = Date.now() + 400;
+    const children = [...grid.children];
+    const changed = children.some((element, index) => element !== drag.originalOrder[index]);
+    if (!changed) return;
+    if (!commit) {
+      for (const element of drag.originalOrder) grid.appendChild(element);
+      return;
+    }
+    const keys = children.filter(element => element.querySelector('.card-drag')).map(element => element.dataset.markKey);
+    saveWantOrder(keys);
+    // DOM 已经是新顺序；对齐渲染记录后重新筛选会保留这些卡片，海报不用重新加载。
+    const items = children.map(element => drag.shows.get(element));
+    if (items.every(Boolean)) _renderedShowItems = items;
+    else resetRenderedShows();
+    applyFilters(false, { preserveVisibleCount: true });
+    announceWantOrder(card.dataset.markKey);
+  }
+
+  // 方向键或按钮移动片单里的一部想看：在当前筛选后的想看里前后移动，其余想看不动。
+  function moveWantInList(key, step) {
+    const keys = _filteredShows.filter(show => getShowMark(show) === 'want').map(getMarkKey);
+    const index = keys.indexOf(key);
+    if (index < 0) return;
+    const target = step === -Infinity ? 0 : step === Infinity ? keys.length - 1 : index + step;
+    if (target === index || target < 0 || target >= keys.length) {
+      announceWantOrder(key, keys);
+      return;
+    }
+    saveWantOrder(moveKey(keys, key, target));
+    applyFilters(false, { preserveVisibleCount: true });
+    const newIndex = _filteredShows.findIndex(show => getMarkKey(show) === key);
+    if (newIndex >= _visibleShowCount) {
+      _visibleShowCount = newIndex + 1;
+      renderVisibleShows();
+      updateResultSummary(_filteredShows.length, _visibleShowCount);
+    }
+    const card = [...(document.getElementById('showGrid')?.children || [])].find(element => element.dataset?.markKey === key);
+    card?.querySelector?.('.card-drag')?.focus?.();
+    announceWantOrder(key);
+  }
+
+  // 详情层的“移到最前 / 前移 / 后移”：按全部想看计算，不受当前筛选影响。
+  function moveWantInDetail(key, action) {
+    const keys = getListedWantKeys();
+    const index = keys.indexOf(key);
+    if (index < 0) return;
+    const target = action === 'top' ? 0 : action === 'up' ? index - 1 : action === 'down' ? index + 1 : index;
+    if (target >= 0 && target < keys.length && target !== index) {
+      saveWantOrder(moveKey(keys, key, target));
+      if (!REMOTE_TAB_LABELS[activeTabName]) applyFilters(false, { preserveVisibleCount: true });
+    }
+    updateDetailWantOrder();
+    announceWantOrder(key, getListedWantKeys());
+  }
+
+  function announceWantOrder(key, keys = _filteredShows.filter(show => getShowMark(show) === 'want').map(getMarkKey)) {
+    const status = document.getElementById('wantOrderStatus');
+    const index = keys.indexOf(key);
+    if (!status || index < 0) return;
+    const show = getAllRecommendationShows().find(item => getMarkKey(item) === key);
+    status.textContent = `${show ? `《${show.title}》` : ''}排在想看第 ${index + 1} 位，共 ${keys.length} 部`;
+  }
+
+  // 详情层里想看节目的顺序行：显示名次，提供不靠拖动的调整按钮。
+  function renderDetailWantOrder(show, mark = getShowMark(show)) {
+    if (mark !== 'want') return '';
+    const keys = getListedWantKeys();
+    const index = keys.indexOf(getMarkKey(show));
+    if (index < 0) return '';
+    const button = (action, label, disabled) =>
+      `<button class="want-order-button" type="button" data-want-move="${action}" aria-disabled="${disabled}">${label}</button>`;
+    return `<span class="want-order-rank">想看第 ${index + 1} / ${keys.length} 位</span>` +
+      (keys.length > 1 ? button('top', '移到最前', index === 0) + button('up', '前移', index === 0) + button('down', '后移', index === keys.length - 1) : '');
+  }
+
+  function updateDetailWantOrder() {
+    const row = getDetailDialog()?.querySelector?.('[data-want-order]');
+    if (!row || !_detailShow) return;
+    const html = renderDetailWantOrder(_detailShow);
+    row.hidden = !html;
+    // 只有按钮数量变化时整行重写，否则只改名次和可用状态，键盘焦点留在按下的按钮上。
+    const buttons = row.querySelectorAll?.('[data-want-move]') || [];
+    const keys = getListedWantKeys();
+    const index = keys.indexOf(getMarkKey(_detailShow));
+    const rank = row.querySelector?.('.want-order-rank');
+    if (html && rank && buttons.length === (keys.length > 1 ? 3 : 0)) {
+      rank.textContent = `想看第 ${index + 1} / ${keys.length} 位`;
+      for (const button of buttons) {
+        const action = button.dataset?.wantMove;
+        button.setAttribute('aria-disabled', String(action === 'down' ? index === keys.length - 1 : index === 0));
+      }
+    } else {
+      row.innerHTML = html;
     }
   }
 
@@ -2035,7 +2343,7 @@
         const sameShow = _detailShow && getDetailId(_detailShow) === getDetailId(show);
         const scroll = sameShow ? body?.scrollTop : undefined;
         const focused = document.activeElement;
-        const controlSelector = '.card-mark, [data-detail-close], [data-detail-share], a[href]';
+        const controlSelector = '.card-mark, [data-want-move], [data-detail-close], [data-detail-share], a[href]';
         const restoreFocus = sameShow && dialog.contains?.(focused) && focused?.matches?.(controlSelector);
         openDetail(show, { push: false });
         const refreshed = dialog.querySelector?.('.detail-body');
@@ -2043,7 +2351,7 @@
           const controls = [...dialog.querySelectorAll(controlSelector)];
           const match = controls.find(control => control.tagName === focused.tagName &&
             (focused.tagName === 'A' ? control.href === focused.href : control.className === focused.className &&
-              control.dataset.mark === focused.dataset.mark));
+              control.dataset.mark === focused.dataset.mark && control.dataset.wantMove === focused.dataset.wantMove));
           (match || dialog.querySelector('[data-detail-close]'))?.focus({ preventScroll: true });
         }
         if (refreshed && scroll != null) refreshed.scrollTop = scroll;
@@ -2105,6 +2413,11 @@
       const markButton = target?.closest?.('.card-mark');
       if (markButton) {
         toggleCardMark(markButton);
+        return;
+      }
+      const moveButton = target?.closest?.('[data-want-move]');
+      if (moveButton) {
+        if (moveButton.getAttribute('aria-disabled') !== 'true' && _detailShow) moveWantInDetail(getMarkKey(_detailShow), moveButton.dataset.wantMove);
         return;
       }
       const shareButton = target?.closest?.('[data-detail-share]');
