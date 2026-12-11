@@ -13,7 +13,7 @@ const MAINLAND_SEASONS = new Map([
   // https://www.mgtv.com/h/613741.html
   // TMDB 图库缺少这一季的默认图，已实测原图为 1000×1500。
   { title: '大侦探第9季', year: 2024, tmdbId: 74561, seasonNumber: 9,
-    doubanId: '36613769', broadcast: { premiereDate: '2024-02-14' },
+    doubanId: '36613769', broadcast: { premiereDate: '2024-01-18' },
     measuredPoster: { file_path: '/oxeRq9DWgybCRjgceLab2iqd9ID.jpg', width: 1000, height: 1500, iso_639_1: 'zh' } },
 ].map(item => [mainlandSeasonKey(item.title), item]));
 

@@ -526,9 +526,19 @@ function normalizeItem(it, observedDomain) {
   return normalized;
 }
 
+// “特辑3集全”里的 3 是最后一集特辑的编号，不是全剧集数。
+const SPECIAL_EPISODE_LABEL = '(?:特辑|花絮|番外篇?|特别篇|特别版|彩蛋|加更|SP)';
+const SPECIAL_EPISODE_TOTAL = new RegExp(`${SPECIAL_EPISODE_LABEL}\\s*(\\d{1,3})集全`, 'iu');
+const EPISODE_TOTAL = new RegExp(`(?<!\\d|${SPECIAL_EPISODE_LABEL}\\s*)(\\d{1,3})集全`, 'iu');
+
+function specialEpisodeNumber(status) {
+  const match = safeText(status, 200).match(SPECIAL_EPISODE_TOTAL);
+  return match ? +match[1] : 0;
+}
+
 function parseUpdateStatus(s) {
   s = safeText(s, 200);
-  const total = s.match(/(?<!\d)(\d{1,3})集全/);
+  const total = s.match(EPISODE_TOTAL);
   const done = !!total || /全集|集全|(?<!未)完结|收官/.test(s);
   // 综艺格式: "更新到20260503(第10期下)" → 提取括号内集数
   const varietyEp = s.match(/第(\d{1,3})期/);
@@ -557,6 +567,10 @@ function reconcileShowStatus(show) {
     const parsed = parseUpdateStatus(status);
     if (parsed.isComplete) {
       // 非数字“集全”只证明完结；保留合理的已知集数，同时清理 YYYYMMDD 历史脏值。
+      const special = parsed.totalEpisodes ? 0 : specialEpisodeNumber(status);
+      // 旧版本把特辑编号当成过全剧集数；同值的历史数据不再当作可信集数保留。
+      if (special && show.totalEpisodes === special) show.totalEpisodes = 0;
+      if (special && show.currentEpisode === special) show.currentEpisode = 0;
       if (parsed.totalEpisodes) show.totalEpisodes = parsed.totalEpisodes;
       else if (!Number.isInteger(show.totalEpisodes) || show.totalEpisodes < 0 || show.totalEpisodes > 999) show.totalEpisodes = 0;
       if (parsed.currentEpisode) show.currentEpisode = parsed.currentEpisode;
