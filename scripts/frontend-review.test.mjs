@@ -48,7 +48,16 @@ function createApp(fetchImpl = async () => { throw new Error('unexpected fetch')
       focus() { document.activeElement = node; },
       scrollIntoView() { node.scrolled = true; },
       contains(target) { return node === target || node.children.some(child => child.contains(target)); },
-      querySelectorAll(selector) { return selector === 'a[href]' ? node.children.filter(child => child.tagName === 'A') : []; },
+      querySelectorAll(selector) {
+        if (selector === 'a[href]') return node.children.filter(child => child.tagName === 'A');
+        return selector === '.card-drag' ? node.children.filter(child => child.className === 'card-drag') : [];
+      },
+      insertBefore(child, reference) {
+        node.children = node.children.filter(item => item !== child);
+        const index = reference ? node.children.indexOf(reference) : -1;
+        node.children.splice(index < 0 ? node.children.length : index, 0, child);
+      },
+      appendChild(child) { node.insertBefore(child, null); },
       querySelector(selector) { return node.querySelectorAll(selector)[0] || null; },
       getBoundingClientRect: () => ({ top: 10000 }),
       insertAdjacentHTML(position, value) {
@@ -83,6 +92,16 @@ function createApp(fetchImpl = async () => { throw new Error('unexpected fetch')
         link.setAttribute('href', href.replace(/&amp;/gu, '&'));
         return link;
       });
+      card.dataset.markKey = markup.match(/<article\b[^>]*data-mark-key="([^"]*)"/u)?.[1];
+      card.parentNode = node;
+      card.closest = selector => selector === '.show-card' ? card : null;
+      Object.defineProperty(card, 'nextSibling', { get: () => node.children[node.children.indexOf(card) + 1] || null });
+      if (markup.includes('class="card-drag"')) {
+        const handle = element();
+        handle.className = 'card-drag';
+        handle.closest = selector => selector === '.card-drag' ? handle : selector === '.show-card' ? card : null;
+        card.children.push(handle);
+      }
       card.getBoundingClientRect = () => {
         const top = 700 + node.children.indexOf(card) * 100 - view.scrollY;
         return { top, bottom: top + 100 };
@@ -161,7 +180,7 @@ function createApp(fetchImpl = async () => { throw new Error('unexpected fetch')
     globalThis.helpers = {
       init, loadData, switchTab, applyFilters, bindTabs, bindFilters, bindContentNavigation, bindLoadMore, loadMoreShows, getDataFreshness,
       toFiniteNumber, safeExternalUrl, escapeHtml, formatVarietyStatus, renderCard, isShowDataset, isDetailDataset, handleUrlStateChange,
-      bindCardActions, bindQuickFilters, updateQuickFilters, getShowMark, setMark, getMarkKey,
+      bindCardActions, bindQuickFilters, updateQuickFilters, getShowMark, setMark, getMarkKey, bindWantReorder,
       renderDetail, openDetail, syncDetailFromUrl, bindDetail, getDetailShareUrl, toggleCardMark, findShowById, refreshExpiredSchedule,
       setAllData: value => { allData = value; migrateMarks(); updateHotTabVisibility(); },
       setTVmazeCache: shows => {
@@ -1651,7 +1670,7 @@ test('watched and want marks persist locally, sink watched cards and fill the pe
   assert.deepEqual(JSON.parse(client.otherStorage.get('iyf:mark:v2:id:show-2')).kind, 'want');
 
   helpers.applyFilters();
-  assert.deepEqual(titles(), ['剧目1', '剧目2', '剧目3', '剧目0']);
+  assert.deepEqual(titles(), ['剧目2', '剧目1', '剧目3', '剧目0'], 'want shows lead the list and watched ones sink');
   assert.match(elements.showGrid.innerHTML, /show-card is-seen"[^>]*>[\s\S]*<span class="card-mark-pill">看过<\/span>[\s\S]*剧目0/u);
   assert.match(elements.showGrid.innerHTML, /<span class="card-mark-pill">想看<\/span>[\s\S]*剧目2/u);
   helpers.switchTab('mine', { animate: false });
@@ -1806,6 +1825,238 @@ test('missing posters name the show and the load-more status states the remainin
   assert.match(elements.showGrid.innerHTML, /<div class="placeholder"><span aria-hidden="true">🎬<\/span><span class="placeholder-title" aria-hidden="true">无海报&lt;剧&gt;<\/span><\/div>/u);
   assert.match(elements.showGrid.innerHTML, /data-fallback-icon="🎬" data-fallback-title="剧目1">/u);
   assert.equal(elements.loadMoreStatus.textContent, '还有 6 部，继续下滑自动加载');
+});
+
+function wantStorage(entries) {
+  return new Map(Object.entries(entries).map(([key, entry]) => [`iyf:mark:v2:${key}`, JSON.stringify(entry)]));
+}
+
+const cardTitles = grid => [...grid.innerHTML.matchAll(/class="card-open"[^>]*>([^<]+)/gu)].map(match => match[1]);
+
+test('want shows lead every list in the saved order and a new want joins the end of that order', () => {
+  const storage = wantStorage({ 'id:show-3': { kind: 'want', at: 100 }, 'id:show-1': { kind: 'want', at: 200 }, 'id:show-2': { kind: 'seen', at: 50 } });
+  const client = createApp(undefined, null, Date.now(), storage);
+  const { helpers, elements } = client;
+  helpers.setAllData(markedSnapshot());
+  helpers.switchTab('korean', { animate: false });
+  assert.deepEqual(cardTitles(elements.showGrid), ['剧目3', '剧目1', '剧目0', '剧目2'], 'older wants first, then the ranking, watched last');
+  assert.doesNotMatch(elements.showGrid.innerHTML, /card-drag/u, 'only the personal list offers dragging');
+
+  helpers.setMark('id:show-0', 'want');
+  helpers.applyFilters();
+  assert.deepEqual(cardTitles(elements.showGrid), ['剧目3', '剧目1', '剧目0', '剧目2'], 'a new want goes after the ones already arranged');
+  elements.sortBy.value = 'score';
+  helpers.applyFilters();
+  assert.deepEqual(cardTitles(elements.showGrid).slice(0, 3), ['剧目3', '剧目1', '剧目0'], 'another sort keeps the arranged wants on top');
+
+  helpers.switchTab('mine', { animate: false });
+  assert.deepEqual(cardTitles(elements.showGrid), ['剧目3', '剧目1', '剧目0', '剧目2']);
+  const handles = [...elements.showGrid.innerHTML.matchAll(/<article\b[^>]*data-mark-key="([^"]+)"[\s\S]*?<\/article>/gu)]
+    .filter(([markup]) => markup.includes('class="card-drag"')).map(([, key]) => key);
+  assert.deepEqual(handles, ['id:show-3', 'id:show-1', 'id:show-0'], 'every want card has a handle and watched cards have none');
+  assert.match(elements.showGrid.innerHTML, /<button class="card-drag" type="button" aria-label="调整想看顺序：剧目3" aria-describedby="wantOrderHelp">/u);
+  assert.match(elements.resultSummary.textContent, /按住 ⠿ 拖动调整想看顺序/u);
+});
+
+test('keyboard moves on a drag handle save the want order, survive a reload and leave filtered-out wants in place', () => {
+  const storage = wantStorage({ 'id:show-3': { kind: 'want', at: 100 }, 'id:show-0': { kind: 'want', at: 200 }, 'id:show-1': { kind: 'want', at: 300 } });
+  const client = createApp(undefined, null, Date.now(), storage);
+  const { helpers, elements } = client;
+  const status = client.document.createElement();
+  const getElementById = client.document.getElementById;
+  client.document.getElementById = id => id === 'wantOrderStatus' ? status : getElementById(id);
+  const data = markedSnapshot();
+  data.koreanDramas[0].actor = '同一演员';
+  data.koreanDramas[1].actor = '同一演员';
+  helpers.setAllData(data);
+  helpers.bindWantReorder();
+  helpers.switchTab('mine', { animate: false });
+  const press = (key, markKey) => {
+    const card = elements.showGrid.children.find(item => item.dataset.markKey === markKey);
+    const handle = card.querySelector('.card-drag');
+    let prevented = false;
+    elements.showGrid.dispatch('keydown', { key, target: handle, preventDefault() { prevented = true; } });
+    return prevented;
+  };
+  assert.deepEqual(cardTitles(elements.showGrid), ['剧目3', '剧目0', '剧目1']);
+  assert.equal(press('End', 'id:show-3'), true);
+  assert.deepEqual(cardTitles(elements.showGrid), ['剧目0', '剧目1', '剧目3']);
+  assert.equal(status.textContent, '《剧目3》排在想看第 3 位，共 3 部');
+  assert.equal(client.document.activeElement?.className, 'card-drag', 'focus stays on the moved handle');
+  press('ArrowLeft', 'id:show-3');
+  assert.deepEqual(cardTitles(elements.showGrid), ['剧目0', '剧目3', '剧目1']);
+  press('Home', 'id:show-1');
+  assert.deepEqual(cardTitles(elements.showGrid), ['剧目1', '剧目0', '剧目3']);
+  assert.equal(press('Enter', 'id:show-1'), false, 'other keys keep their usual meaning');
+
+  // 搜索只剩两部时调整它们，第三部想看不动。
+  elements.searchInput.value = '同一演员';
+  helpers.applyFilters();
+  assert.deepEqual(cardTitles(elements.showGrid), ['剧目1', '剧目0']);
+  press('ArrowDown', 'id:show-1');
+  assert.deepEqual(cardTitles(elements.showGrid), ['剧目0', '剧目1']);
+  assert.equal(status.textContent, '《剧目1》排在想看第 2 位，共 2 部');
+  elements.searchInput.value = '';
+  helpers.applyFilters();
+  assert.deepEqual(cardTitles(elements.showGrid), ['剧目0', '剧目1', '剧目3']);
+
+  const reloaded = createApp(undefined, null, Date.now(), storage);
+  reloaded.helpers.setAllData(markedSnapshot());
+  reloaded.helpers.switchTab('korean', { animate: false });
+  assert.deepEqual(cardTitles(reloaded.elements.showGrid), ['剧目0', '剧目1', '剧目3', '剧目2'], 'the saved order leads the category list after a reload');
+  assert.deepEqual(JSON.parse(storage.get('iyf:mark:v2:id:show-3')), { kind: 'want', at: 100, pos: 3 }, 'reordering keeps when the show was marked');
+
+  // 取消后重新标记想看，排到最后。
+  reloaded.helpers.setMark('id:show-0', 'want');
+  reloaded.helpers.setMark('id:show-0', 'want');
+  reloaded.helpers.applyFilters();
+  assert.deepEqual(cardTitles(reloaded.elements.showGrid), ['剧目1', '剧目3', '剧目0', '剧目2']);
+});
+
+test('dragging a want handle reorders the retained cards, saves the order and cancelling restores it', () => {
+  const storage = wantStorage({ 'id:show-0': { kind: 'want', at: 100 }, 'id:show-1': { kind: 'want', at: 200 }, 'id:show-2': { kind: 'want', at: 300 }, 'id:show-3': { kind: 'seen', at: 1 } });
+  const client = createApp(undefined, null, Date.now(), storage);
+  const { helpers, elements, document } = client;
+  helpers.setAllData(markedSnapshot());
+  helpers.bindCardActions();
+  helpers.bindWantReorder();
+  helpers.switchTab('mine', { animate: false });
+  const grid = elements.showGrid;
+  const writes = grid.htmlWrites;
+  const card = key => grid.children.find(item => item.dataset.markKey === key);
+  let pointTarget = null;
+  document.elementFromPoint = () => pointTarget;
+  const pointer = (type, extra = {}) => grid.dispatch(type, { pointerId: 7, pointerType: 'touch', clientX: 10, clientY: 10, preventDefault() {}, ...extra });
+
+  // 拖到第一张想看卡片上；看过的卡片不是落点。
+  pointer('pointerdown', { target: card('id:show-2').querySelector('.card-drag') });
+  pointer('lostpointercapture', { target: card('id:show-2').querySelector('.card-drag') });
+  pointTarget = card('id:show-3');
+  pointer('pointermove');
+  assert.deepEqual(cardTitles(grid), ['剧目0', '剧目1', '剧目2', '剧目3'].map(String), 'markup is unchanged while dragging');
+  assert.deepEqual(grid.children.map(item => item.dataset.markKey), ['id:show-0', 'id:show-1', 'id:show-2', 'id:show-3']);
+  pointTarget = card('id:show-0');
+  pointer('pointermove', { clientY: 5 });
+  assert.deepEqual(grid.children.map(item => item.dataset.markKey), ['id:show-2', 'id:show-0', 'id:show-1', 'id:show-3']);
+  assert.match(card('id:show-2').style.transform, /^translate\(/u, 'the dragged card follows the finger');
+  pointer('pointerup');
+  assert.equal(card('id:show-2').style.transform, '');
+  assert.equal(grid.htmlWrites, writes, 'the dropped cards are kept instead of reloading their posters');
+  assert.equal(JSON.parse(storage.get('iyf:mark:v2:id:show-2')).pos, 1);
+  const reloaded = createApp(undefined, null, Date.now(), storage);
+  reloaded.helpers.setAllData(markedSnapshot());
+  reloaded.helpers.switchTab('mine', { animate: false });
+  assert.deepEqual(cardTitles(reloaded.elements.showGrid), ['剧目2', '剧目0', '剧目1', '剧目3']);
+
+  // 拖动结束后的那次点击不打开详情。
+  let prevented = false;
+  const link = { dataset: { showId: 'show-2' }, closest: selector => selector === '.card-open' ? link : null };
+  grid.dispatch('click', { target: link, preventDefault() { prevented = true; } });
+  assert.equal(prevented, true);
+
+  // 系统取消拖动（来电、手势被接管）时恢复原顺序，不保存。
+  const saved = Object.fromEntries(storage);
+  pointer('pointerdown', { target: card('id:show-1').querySelector('.card-drag') });
+  pointTarget = card('id:show-2');
+  pointer('pointermove');
+  assert.deepEqual(grid.children.map(item => item.dataset.markKey), ['id:show-1', 'id:show-2', 'id:show-0', 'id:show-3']);
+  pointer('pointercancel');
+  assert.deepEqual(grid.children.map(item => item.dataset.markKey), ['id:show-2', 'id:show-0', 'id:show-1', 'id:show-3']);
+  assert.deepEqual(Object.fromEntries(storage), saved);
+
+  // 其他标签没有手柄，按下不开始拖动。
+  helpers.switchTab('korean', { animate: false });
+  pointer('pointerdown', { target: { closest: () => null } });
+  pointer('pointerup');
+  assert.deepEqual(Object.fromEntries(storage), saved);
+});
+
+test('cancelling a drag restores a long list that loaded another batch during the gesture', () => {
+  const entries = {};
+  for (let index = 0; index < 30; index++) entries[`id:show-${index}`] = { kind: 'want', at: index + 1 };
+  const storage = wantStorage(entries);
+  const client = createApp(undefined, null, Date.now(), storage);
+  const { helpers, elements, document } = client;
+  helpers.setAllData(snapshot(30));
+  helpers.bindWantReorder();
+  helpers.switchTab('mine', { animate: false });
+  const grid = elements.showGrid;
+  const keys = () => grid.children.map(item => item.dataset.markKey);
+  const expected = Array.from({ length: 30 }, (_, index) => `id:show-${index}`);
+  assert.deepEqual(keys(), expected.slice(0, 24));
+  const card = key => grid.children.find(item => item.dataset.markKey === key);
+  const pointer = (type, extra = {}) => grid.dispatch(type, { pointerId: 3, pointerType: 'touch', clientX: 10, clientY: 10, preventDefault() {}, ...extra });
+  let pointTarget = null;
+  document.elementFromPoint = () => pointTarget;
+  const handle = card('id:show-23').querySelector('.card-drag');
+  pointer('pointerdown', { target: handle });
+  assert.equal(document.activeElement, handle, 'the handle takes focus so Escape reaches the list');
+  pointTarget = card('id:show-0');
+  pointer('pointermove');
+  helpers.loadMoreShows();
+  assert.equal(grid.children.length, 30);
+  grid.dispatch('keydown', { key: 'Escape', target: handle, preventDefault() {} });
+  assert.deepEqual(keys(), expected, 'cards loaded during the drag stay after the restored ones');
+  assert.deepEqual(Object.fromEntries(storage), Object.fromEntries(wantStorage(entries)), 'cancelling saves nothing');
+
+  // 加载了下一批后松手：保存新顺序，后加载的卡片也保留在渲染记录里。
+  pointer('pointerdown', { target: card('id:show-1').querySelector('.card-drag') });
+  pointTarget = card('id:show-0');
+  pointer('pointermove');
+  pointer('pointerup');
+  helpers.applyFilters(false, { preserveVisibleCount: true });
+  assert.deepEqual(keys(), ['id:show-1', 'id:show-0', ...expected.slice(2)]);
+});
+
+test('the detail sheet shows a want rank with move buttons that work without dragging', () => {
+  const storage = wantStorage({ 'id:show-0': { kind: 'want', at: 100 }, 'id:show-1': { kind: 'want', at: 200 }, 'id:show-2': { kind: 'want', at: 300 } });
+  const client = createApp(undefined, null, Date.now(), storage);
+  const { helpers, elements } = client;
+  const { dialog } = detailDialog(client);
+  const data = markedSnapshot();
+  helpers.setAllData(data);
+  helpers.bindDetail();
+  helpers.switchTab('korean', { animate: false });
+  const third = helpers.renderDetail(data.koreanDramas[2]);
+  assert.match(third, /<span class="want-order-rank">想看第 3 \/ 3 位<\/span>/u);
+  assert.match(third, /data-want-move="top" aria-disabled="false">移到最前[\s\S]*data-want-move="down" aria-disabled="true">后移/u);
+  assert.match(helpers.renderDetail(data.koreanDramas[0]), /data-want-move="up" aria-disabled="true">前移/u);
+  assert.match(helpers.renderDetail(data.koreanDramas[3]), /data-want-order role="group" aria-label="想看顺序" hidden><\/div>/u, 'unmarked shows have no rank');
+
+  helpers.openDetail(data.koreanDramas[2], { push: false });
+  const click = (action, disabled = 'false') => {
+    const button = { dataset: { wantMove: action }, getAttribute: () => disabled };
+    dialog.dispatch('click', { target: { closest: selector => selector === '[data-want-move]' ? button : null } });
+  };
+  click('top');
+  assert.deepEqual(cardTitles(elements.showGrid), ['剧目2', '剧目0', '剧目1', '剧目3'], 'the list behind the sheet follows');
+  click('up', 'true');
+  assert.deepEqual(cardTitles(elements.showGrid), ['剧目2', '剧目0', '剧目1', '剧目3'], 'a disabled button does nothing');
+  click('down');
+  assert.deepEqual(cardTitles(elements.showGrid), ['剧目0', '剧目2', '剧目1', '剧目3']);
+});
+
+test('marking a watched show as want in the personal list adds its drag handle', () => {
+  const storage = wantStorage({ 'id:show-0': { kind: 'want', at: 100 }, 'id:show-1': { kind: 'seen', at: 200 } });
+  const { helpers, elements } = createApp(undefined, null, Date.now(), storage);
+  helpers.setAllData(markedSnapshot());
+  helpers.switchTab('mine', { animate: false });
+  assert.equal(elements.showGrid.innerHTML.match(/class="card-drag"/gu).length, 1);
+  const group = { dataset: { markKey: 'id:show-1' }, querySelectorAll: () => [] };
+  helpers.toggleCardMark({ dataset: { mark: 'want' }, closest: selector => selector === '.card-marks' ? group : null });
+  assert.deepEqual(cardTitles(elements.showGrid), ['剧目0', '剧目1']);
+  assert.equal(elements.showGrid.innerHTML.match(/class="card-drag"/gu).length, 2, 'the same card order is rebuilt because the handle changed');
+});
+
+test('a migrated want keeps its arranged position', () => {
+  const storage = wantStorage({ '旧片名|2026': { kind: 'want', at: 500, pos: 1 }, 'id:show-1': { kind: 'want', at: 100, pos: 2 } });
+  const { helpers, elements } = createApp(undefined, null, Date.now(), storage);
+  const data = markedSnapshot();
+  data.koreanDramas[2].legacyMarkKeys = ['旧片名|2026'];
+  helpers.setAllData(data);
+  assert.equal(JSON.parse(storage.get('iyf:mark:v2:id:show-2')).pos, 1);
+  helpers.switchTab('korean', { animate: false });
+  assert.deepEqual(cardTitles(elements.showGrid).slice(0, 2), ['剧目2', '剧目1']);
 });
 
 test('a renamed seed migrates an old watchlist entry and shares the stable ID', () => {

@@ -1230,6 +1230,74 @@ a:hover { color: var(--pink); }
 .show-card.is-seen .card-mark-pill { color: #7fe8d0; }
 .card-mark-pill[hidden] { display: none; }
 
+/* 片单里想看卡片的拖动手柄：只有按住手柄才拖动，其余位置照常滚动和点开详情。 */
+.card-drag {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid rgba(253,203,110,0.75);
+  border-radius: 10px;
+  background: rgba(15,15,19,0.88);
+  color: var(--orange);
+  font: inherit;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.card-drag:hover { background: rgba(253,203,110,0.18); }
+.card-drag:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+
+.show-grid.is-reordering .show-card { transition: none; animation: none; }
+.show-grid.is-reordering .show-card:hover { transform: none; }
+.show-card.is-dragging {
+  z-index: 20;
+  pointer-events: none;
+  opacity: 0.94;
+  box-shadow: 0 14px 34px rgba(0,0,0,0.6);
+  border-color: var(--orange);
+}
+body.is-reordering { user-select: none; -webkit-user-select: none; cursor: grabbing; }
+
+/* 详情层里想看的名次和不靠拖动的调整按钮。 */
+.detail-want-order {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 0.85rem;
+}
+
+.detail-want-order[hidden] { display: none; }
+.want-order-rank { color: var(--orange); font-weight: 700; margin-right: 4px; }
+
+.want-order-button {
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 1px solid rgba(255,255,255,0.18);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.want-order-button:hover { border-color: var(--orange); color: var(--orange); }
+.want-order-button[aria-disabled="true"] { opacity: 0.45; cursor: default; }
+.want-order-button[aria-disabled="true"]:hover { border-color: rgba(255,255,255,0.18); color: var(--text); }
+
 .show-grid.is-compact .skeleton-card { display: block; }
 .show-grid.is-compact .skeleton-poster { min-height: 0; aspect-ratio: 2/3; }
 .show-grid.is-compact .skeleton-line:nth-child(n+3) { display: none; }
@@ -1247,6 +1315,7 @@ a:hover { color: var(--pink); }
   .card-sub { font-size: 0.72rem; gap: 0 6px; }
   .card-play-tag { left: 5px; bottom: 5px; font-size: 0.62rem; padding: 0 5px; }
   .card-mark-pill { top: 5px; right: 5px; font-size: 0.62rem; padding: 0 5px; }
+  .card-drag { right: 4px; bottom: 4px; width: 36px; height: 36px; font-size: 1.1rem; }
 }
 
 /* ── 详情层 ──────────────────────────────────────────────── */

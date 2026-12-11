@@ -22,7 +22,80 @@ const server = http.createServer((req, res) => {
   });
 });
 
-async function exercise(engine, name, device, host, prefix) {
+const wantKeys = publicData.koreanDramas.slice(0, 3).map(item => `id:${item.publicId || item.seedId || item.id}`);
+const cardKeys = page => page.$$eval('#showGrid .show-card', cards => cards.map(card => card.dataset.markKey));
+
+async function dragHandle(page, mode, fromKey, toKey) {
+  const handle = await page.locator(`#showGrid .show-card[data-mark-key="${fromKey}"] .card-drag`).boundingBox();
+  const target = await page.locator(`#showGrid .show-card[data-mark-key="${toKey}"] .card-poster`).boundingBox();
+  const start = { x: handle.x + handle.width / 2, y: handle.y + handle.height / 2 };
+  // 先往上绕一段再落到目标上：触屏时页面若跟着滚动，scrollY 会变。
+  const path = [{ x: start.x, y: start.y - 90 }, { x: target.x + target.width / 2, y: target.y + target.height / 2 }];
+  if (mode === 'touch') {
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (type, point) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: point ? [{ x: point.x, y: point.y }] : [] });
+    await touch('touchStart', start);
+    let from = start;
+    for (const point of path) {
+      for (let step = 1; step <= 8; step++) {
+        await touch('touchMove', { x: from.x + (point.x - from.x) * step / 8, y: from.y + (point.y - from.y) * step / 8 });
+      }
+      from = point;
+    }
+    await touch('touchEnd');
+    await cdp.detach();
+  } else {
+    await page.mouse.move(start.x, start.y);
+    await page.mouse.down();
+    for (const point of path) await page.mouse.move(point.x, point.y, { steps: 8 });
+    await page.mouse.up();
+  }
+}
+
+// 片单：想看置顶、拖动排序后刷新仍保持；键盘和详情层按钮是不能拖时的兜底。
+async function exerciseWantOrder(page, homepage, mode) {
+  await page.evaluate(keys => keys.forEach((key, index) =>
+    localStorage.setItem(`iyf:mark:v2:${key}`, JSON.stringify({ kind: 'want', at: index + 1 }))), wantKeys);
+  // 只改地址里的 # 不会重新加载页面，需要刷新才能读到刚写入的标记。
+  await page.goto(homepage + '#mine');
+  await page.reload();
+  await page.locator('#showGrid .card-drag').nth(2).waitFor();
+  assert.deepEqual(await cardKeys(page), wantKeys);
+  await page.evaluate(() => {
+    const grid = document.querySelector('#showGrid');
+    window.scrollTo(0, grid.getBoundingClientRect().top + scrollY - 180);
+  });
+  const scrollY = await page.evaluate(() => scrollY);
+  await dragHandle(page, mode, wantKeys[2], wantKeys[0]);
+  const dragged = [wantKeys[2], wantKeys[0], wantKeys[1]];
+  await page.waitForFunction(expected => [...document.querySelectorAll('#showGrid .show-card')].map(card => card.dataset.markKey).join() === expected, dragged.join());
+  assert.equal(await page.evaluate(() => scrollY), scrollY, 'dragging the handle must not scroll the page');
+  assert.equal(await page.locator('dialog[open]').count(), 0, 'dropping must not open the detail sheet');
+  await page.reload();
+  await page.locator('#showGrid .card-drag').nth(2).waitFor();
+  assert.deepEqual(await cardKeys(page), dragged, 'the dragged order survives a reload');
+
+  await page.locator(`#showGrid .show-card[data-mark-key="${wantKeys[1]}"] .card-drag`).focus();
+  await page.keyboard.press('Home');
+  assert.deepEqual(await cardKeys(page), [wantKeys[1], wantKeys[2], wantKeys[0]]);
+  assert.match(await page.locator('#wantOrderStatus').textContent(), /排在想看第 1 位，共 3 部/u);
+
+  await page.locator(`#showGrid .show-card[data-mark-key="${wantKeys[0]}"] .card-open`).click();
+  const order = page.locator('dialog[open] [data-want-order]');
+  await order.waitFor();
+  assert.match(await order.textContent(), /想看第 3 \/ 3 位/u);
+  await order.locator('[data-want-move="top"]').click();
+  assert.match(await order.textContent(), /想看第 1 \/ 3 位/u);
+  await page.locator('dialog[open] [data-detail-close]').click();
+  assert.deepEqual(await cardKeys(page), [wantKeys[0], wantKeys[1], wantKeys[2]]);
+
+  // 想看的节目在推荐标签里也排在最前。
+  await page.goto(homepage + '#korean');
+  await page.waitForFunction(() => document.querySelector('#showGrid')?.getAttribute('aria-busy') === 'false');
+  assert.deepEqual((await cardKeys(page)).slice(0, 3), [wantKeys[0], wantKeys[1], wantKeys[2]]);
+}
+
+async function exercise(engine, name, device, host, prefix, mode = 'mouse') {
   const launchOptions = engine === chromium && process.env.CHROMIUM_EXECUTABLE
     ? { executablePath: process.env.CHROMIUM_EXECUTABLE, args: ['--no-proxy-server'] } : {};
   const browser = await engine.launch(launchOptions);
@@ -68,6 +141,10 @@ async function exercise(engine, name, device, host, prefix) {
     assert.ok(await grid.locator('.show-card').count() > 0);
     assert.deepEqual(errors, []);
     console.log(`${name}: cold list, broken poster, deep link, on-demand detail and offline list passed.`);
+    offline = false;
+    await exerciseWantOrder(page, homepage, mode);
+    assert.deepEqual(errors, []);
+    console.log(`${name}: want shows pinned, ${mode} drag reorder saved, keyboard and detail fallbacks passed.`);
     await context.close();
   } finally { await browser.close(); }
 }
@@ -78,6 +155,8 @@ async function exercise(engine, name, device, host, prefix) {
     const host = `http://127.0.0.1:${server.address().port}`;
     if (process.env.IYF_BROWSER !== 'webkit')
       await exercise(chromium, 'Chromium desktop', { viewport: { width: 1440, height: 900 } }, host, '/');
+    if (process.env.IYF_BROWSER !== 'webkit')
+      await exercise(chromium, 'Chromium Android touch', devices['Pixel 7'], host, '/', 'touch');
     if (process.env.IYF_BROWSER !== 'chromium')
       await exercise(webkit, 'WebKit iPhone 13', devices['iPhone 13'], host, '/iyf/');
   } finally { server.close(); }
