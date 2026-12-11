@@ -1379,7 +1379,7 @@
       "url": "https://image.tmdb.org/t/p/original/lO1kFUW4lF8gzi391r1vqaLCPEo.jpg",
       "width": 500,
       "height": 750,
-      "nextAt": 1796955621341
+      "nextAt": 1797283830073
     }
   },
   "1oyEv3SQ2I5": {
@@ -3605,7 +3605,7 @@
     "imdbUrl": "",
     "wikidataId": "",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-08T04:47:10.827Z",
+    "externalMetadataCheckedAt": "2026-12-11T21:30:30.389Z",
     "cachedAt": "2026-11-08T04:47:10.830Z",
     "posterInspection": {
       "version": 1,
@@ -3791,8 +3791,8 @@
     "wikipediaUrl": "https://zh.wikipedia.org/wiki/%E5%A7%90%E5%A7%90%E7%9A%84%E7%94%A2%E5%9C%B0%E7%9B%B4%E9%80%81",
     "imdbUrl": "https://www.imdb.com/title/tt34058365/",
     "wikidataId": "Q128797033",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-08T04:47:11.859Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-11T21:30:31.681Z",
     "cachedAt": "2026-11-08T04:47:11.861Z",
     "posterInspection": {
       "version": 1,
@@ -4003,7 +4003,7 @@
       "url": "https://image.tmdb.org/t/p/original/hpwX5cbCX2cZsthtgLFfvtfJWG4.jpg",
       "width": 963,
       "height": 1350,
-      "nextAt": 1796955621595
+      "nextAt": 1797283830070
     }
   },
   "lyE12GPB5ya": {
@@ -4291,7 +4291,14 @@
     "wikidataId": "",
     "cachedAt": "2026-10-10T04:01:30.826Z",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-24T22:37:50.583Z"
+    "externalMetadataCheckedAt": "2026-11-24T22:37:50.583Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/mGCQQlLobyKPianz2gU0vtVcnvT.jpg",
+      "width": 1076,
+      "height": 1522,
+      "nextAt": 1804800630092
+    }
   },
   "kkDouz9bUj6": {
     "title": "审判萨达姆",
@@ -5048,7 +5055,14 @@
     "wikidataId": "",
     "cachedAt": "2026-10-09T17:53:54.540Z",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-24T22:37:50.582Z"
+    "externalMetadataCheckedAt": "2026-11-24T22:37:50.582Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/2UjwwkEbnM2YmuAn6Oz8Gqf69bm.jpg",
+      "width": 1080,
+      "height": 1620,
+      "nextAt": 1804800630108
+    }
   },
   "xRNzZ3jqQ26": {
     "title": "消失的裂痕",
@@ -5123,7 +5137,14 @@
     "doubanMatchedTitle": "向内一公里",
     "doubanMatchedSeasonNumber": 0,
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-24T00:05:18.380Z"
+    "externalMetadataCheckedAt": "2026-11-24T00:05:18.380Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/ooPu5fY0E4c5XC5TCtmMgOWnrHt.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1804800630091
+    }
   },
   "jjcFwPIDvtB": {
     "title": "溺爱男友养成法",
@@ -6925,7 +6946,7 @@
       "url": "https://image.tmdb.org/t/p/original/zEmP8wohz1687ZmH1HEkUh0cjtl.jpg",
       "width": 640,
       "height": 960,
-      "nextAt": 1796955621504
+      "nextAt": 1797283830071
     }
   },
   "1J0cPZSt1p4": {
@@ -7052,7 +7073,14 @@
     "doubanMatchedSeasonNumber": 0,
     "wikipediaUrl": "",
     "imdbUrl": "https://www.imdb.com/title/tt47596978/",
-    "wikidataId": ""
+    "wikidataId": "",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/2pfLfAuUZmnQF1NPp8UP7cGRcnl.jpg",
+      "width": 1000,
+      "height": 1500,
+      "nextAt": 1804800630089
+    }
   },
   "ZSuWjaKpsr9": {
     "title": "后会友期",
@@ -7074,7 +7102,14 @@
     "cachedAt": "2026-10-29T01:15:58.408Z",
     "doubanId": "37100984",
     "doubanMatchedTitle": "后会友期",
-    "doubanMatchedSeasonNumber": 0
+    "doubanMatchedSeasonNumber": 0,
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/pH1zpLMuagE8wji4kg3SEJ1RB3.jpg",
+      "width": 1696,
+      "height": 2560,
+      "nextAt": 1804800630107
+    }
   },
   "WwR7MEawceC": {
     "title": "爱的修学旅行第2季",
@@ -7487,7 +7522,14 @@
     "externalMetadataCheckedAt": "2026-11-09T22:32:19.076Z",
     "wikipediaUrl": "",
     "imdbUrl": "",
-    "wikidataId": ""
+    "wikidataId": "",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/vFIfakMegir26uWrQLTcvpCCfQw.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1804800630125
+    }
   },
   "tmdb_tv_294095": {
     "title": "杀手妈咪",
@@ -9091,8 +9133,8 @@
     "wikipediaUrl": "https://zh.wikipedia.org/wiki/%E4%BE%9D%E7%84%B6%E9%96%83%E4%BA%AE",
     "imdbUrl": "https://www.imdb.com/title/tt40108629/",
     "wikidataId": "Q136752821",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-08T04:47:10.730Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-11T21:30:30.641Z",
     "cachedAt": "2026-11-08T04:47:10.732Z",
     "doubanId": "37071038",
     "doubanMatchedTitle": "依然闪亮",
@@ -9125,8 +9167,8 @@
     "wikipediaUrl": "https://zh.wikipedia.org/wiki/%E6%9F%94%E7%BE%8E%E7%9A%84%E7%B4%B0%E8%83%9E%E5%B0%8F%E5%B0%87",
     "imdbUrl": "https://www.imdb.com/title/tt14596630/",
     "wikidataId": "Q107358404",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-08T04:47:11.663Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-11T21:30:30.932Z",
     "cachedAt": "2026-11-08T04:47:11.665Z",
     "posterInspection": {
       "version": 1,
@@ -9157,7 +9199,7 @@
     "imdbUrl": "",
     "wikidataId": "",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-08T04:47:11.851Z",
+    "externalMetadataCheckedAt": "2026-12-11T21:30:31.087Z",
     "cachedAt": "2026-11-08T04:47:11.853Z",
     "posterInspection": {
       "version": 1,
@@ -9184,7 +9226,7 @@
     "imdbUrl": "https://www.imdb.com/title/tt43611743/",
     "wikidataId": "",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-08T04:47:11.942Z",
+    "externalMetadataCheckedAt": "2026-12-11T21:30:30.950Z",
     "cachedAt": "2026-11-08T04:47:11.944Z",
     "posterInspection": {
       "version": 1,
@@ -10298,7 +10340,14 @@
     "cachedAt": "2026-11-09T22:32:19.678Z",
     "doubanId": "38906002",
     "doubanMatchedTitle": "瞬间喜剧挑战赛",
-    "doubanMatchedSeasonNumber": 0
+    "doubanMatchedSeasonNumber": 0,
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/uJQptY1RvrI9ZO9tP67GknRF6gx.jpg",
+      "width": 960,
+      "height": 1280,
+      "nextAt": 1797283830142
+    }
   },
   "f3VN9eCdmXF": {
     "title": "女巫团学院第1季",
@@ -10906,7 +10955,14 @@
     "wikidataId": "Q5652568",
     "cachedAt": "2026-08-23T16:34:13.360Z",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-20T02:23:18.715Z"
+    "externalMetadataCheckedAt": "2026-11-20T02:23:18.715Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/rRDhglqQUVskIhQSFzndDNi3rHx.jpg",
+      "width": 1333,
+      "height": 2000,
+      "nextAt": 1804800630108
+    }
   },
   "dLeoShJqNd8": {
     "title": "一年一度喜剧大赛",
@@ -11126,7 +11182,14 @@
     "cachedAt": "2026-11-12T20:09:00.965Z",
     "doubanId": "38909305",
     "doubanMatchedTitle": "趁热打铁",
-    "doubanMatchedSeasonNumber": 0
+    "doubanMatchedSeasonNumber": 0,
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/tRkf3CCDINww90kTUC8k234OuB5.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1804800630147
+    }
   },
   "1Fi5JthKTp0": {
     "title": "急诊室的奇迹",
@@ -12113,7 +12176,14 @@
     "externalMetadataCheckedAt": "2026-11-25T21:51:10.048Z",
     "wikipediaUrl": "",
     "imdbUrl": "",
-    "wikidataId": ""
+    "wikidataId": "",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/7cCzRu0VWKxrfesni1m57JJvPGY.jpg",
+      "width": 1664,
+      "height": 2496,
+      "nextAt": 1804800630163
+    }
   },
   "MUVpjiLcze1": {
     "title": "宝珠",
@@ -12156,7 +12226,14 @@
     "cachedAt": "2026-11-18T20:43:30.184Z",
     "doubanId": "38382470",
     "doubanMatchedTitle": "时尚战争",
-    "doubanMatchedSeasonNumber": 0
+    "doubanMatchedSeasonNumber": 0,
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/clkiCciCM3qav1JwYmLQX0xjhrN.jpg",
+      "width": 1365,
+      "height": 2048,
+      "nextAt": 1804800630131
+    }
   },
   "1ums5ybljSJ": {
     "title": "维也纳风云",
@@ -12259,7 +12336,14 @@
     "cachedAt": "2026-11-20T22:50:52.661Z",
     "doubanId": "38568101",
     "doubanMatchedTitle": "继续营业中",
-    "doubanMatchedSeasonNumber": 0
+    "doubanMatchedSeasonNumber": 0,
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/h3NltxoQ0s4mUQZ3fc7Iy1mKvh4.jpg",
+      "width": 1008,
+      "height": 1512,
+      "nextAt": 1804800630168
+    }
   },
   "LiDagylr6BM": {
     "title": "声生不息·天涯共此时",
@@ -12899,7 +12983,14 @@
     "externalMetadataCheckedAt": "2026-11-30T08:44:51.214Z",
     "wikipediaUrl": "",
     "imdbUrl": "",
-    "wikidataId": ""
+    "wikidataId": "",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/m7tPU2jmjL58RTWeEIfl0TxNWtP.jpg",
+      "width": 900,
+      "height": 1350,
+      "nextAt": 1797283830125
+    }
   },
   "GDIWZowJ8yS": {
     "title": "小镇魔发师第2季",
@@ -13033,7 +13124,14 @@
     "cachedAt": "2026-12-02T11:00:29.611Z",
     "doubanId": "38906016",
     "doubanMatchedTitle": "夏日的星星",
-    "doubanMatchedSeasonNumber": 0
+    "doubanMatchedSeasonNumber": 0,
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/vA8VNoZiOMUvAgoUndhmlx4qP73.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1804800630157
+    }
   },
   "uZT3GgFfGy2": {
     "title": "第五名发家",
@@ -13402,7 +13500,14 @@
     "externalMetadataCheckedAt": "2026-12-09T11:43:49.225Z",
     "doubanId": "39113971",
     "doubanMatchedTitle": "好好生活",
-    "doubanMatchedSeasonNumber": 0
+    "doubanMatchedSeasonNumber": 0,
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/oeJeYfquiOBLDaQdB9rBxEMbLgN.jpg",
+      "width": 1671,
+      "height": 2508,
+      "nextAt": 1804800630173
+    }
   },
   "tmdb_tv_256726": {
     "title": "梦响年代",
@@ -13430,5 +13535,59 @@
     "doubanId": "36924132",
     "doubanMatchedTitle": "梦响年代",
     "doubanMatchedSeasonNumber": 0
+  },
+  "ioDdNCsfXH4": {
+    "title": "梦响年代",
+    "year": 2026,
+    "mediaType": "电视剧",
+    "regional": "韩国",
+    "url": "https://image.tmdb.org/t/p/original/s1GE1D1xccQMhPVfhlCP87CbuQa.jpg",
+    "source": "tmdb",
+    "version": 16,
+    "query": "discover:256726",
+    "matchedTitle": "梦响年代",
+    "tmdbId": 256726,
+    "tmdbUrl": "https://www.themoviedb.org/tv/256726",
+    "cachedAt": "2026-12-11T05:59:44.709Z",
+    "doubanUrl": "https://movie.douban.com/subject/36924132/",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/s1GE1D1xccQMhPVfhlCP87CbuQa.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1804744798499
+    },
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-11T05:59:44.709Z",
+    "doubanId": "36924132",
+    "doubanMatchedTitle": "梦响年代",
+    "doubanMatchedSeasonNumber": 0
+  },
+  "ZSbeFEWJ6f9": {
+    "title": "单程博弈法",
+    "year": 2026,
+    "mediaType": "综艺",
+    "regional": "大陆",
+    "url": "https://image.tmdb.org/t/p/original/wqKqtFIUHAiPjo38ZTZpaphMOYb.jpg",
+    "source": "tmdb",
+    "version": 16,
+    "query": "单程博弈法",
+    "matchedTitle": "单程博弈法",
+    "tmdbId": 345379,
+    "tmdbUrl": "https://www.themoviedb.org/tv/345379",
+    "doubanUrl": "",
+    "wikipediaUrl": "",
+    "imdbUrl": "",
+    "wikidataId": "",
+    "externalMetadataState": "complete",
+    "externalMetadataCheckedAt": "2026-12-11T21:30:31.907Z",
+    "cachedAt": "2026-12-11T21:30:31.911Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/wqKqtFIUHAiPjo38ZTZpaphMOYb.jpg",
+      "width": 1024,
+      "height": 1536,
+      "nextAt": 1804800631933
+    }
   }
 }
