@@ -4707,6 +4707,21 @@ test('a verified season uses the identified season synopsis even before a cover 
   });
 });
 
+test('a verified mainland season takes its synopsis when TMDB reports the same premiere', async () => {
+  const requests = [];
+  const show = { id: 'detective', title: '大侦探第9季', regional: '大陆', mediaType: '综艺', year: 2024,
+    category: 'variety', description: '短简介', descriptionSource: 'yfsp', doubanId: '36613769' };
+  const { helpers } = loadHelpers({ date: '2026-12-11T01:00:00Z', env: { TMDB_TOKEN: 'test' },
+    fetchImpl: async url => {
+      requests.push(new URL(url).pathname);
+      return response({ id: 4567, season_number: 9, air_date: '2024-01-18', overview: '第九季的推理新案' });
+    } });
+  await helpers.enrichDescriptions([show]);
+  assert.deepEqual(requests, ['/3/tv/74561/season/9']);
+  assert.equal(show.description, '第九季的推理新案');
+  assert.equal(show.descriptionTmdbSeasonUrl, 'https://www.themoviedb.org/tv/74561/season/9');
+});
+
 test('a verified named sequel keeps its independent Douban subject across cover cache refreshes', async () => {
   const requests = [];
   const koreanEvidence = JSON.parse(readFileSync(join(root, 'data/korean-drama-evidence.json'), 'utf8'));
@@ -4825,7 +4840,7 @@ test('a measured same-season default can fill an incomplete gallery without acce
   for (const [label, seasonDiff, galleryDiff, accepted] of [
     ['empty gallery', {}, {}, true],
     ['default changed', { poster_path: '/different.jpg' }, {}, false],
-    ['wrong premiere', { air_date: '2023-02-14' }, {}, false],
+    ['wrong premiere', { air_date: '2024-02-14' }, {}, false],
     ['wrong gallery identity', {}, { id: 77 }, false],
     ['gallery explicitly reports smaller current original', {}, { posters: [{ file_path: poster, width: 800, height: 1200 }] }, false],
   ]) await t.test(label, async () => {
@@ -4835,7 +4850,7 @@ test('a measured same-season default can fill an incomplete gallery without acce
     const { helpers, files } = loadHelpers({ date: '2026-12-09T19:00:00Z', env: { TMDB_TOKEN: 'test' },
       fetchImpl: async url => {
         const target = new URL(url).pathname; requests.push(target);
-        if (target === path) return response({ id: 4567, season_number: 9, air_date: '2024-02-14', poster_path: poster, ...seasonDiff });
+        if (target === path) return response({ id: 4567, season_number: 9, air_date: '2024-01-18', poster_path: poster, ...seasonDiff });
         if (target === path + '/images') return response({ id: 4567, posters: [], ...galleryDiff });
         throw Error('wrong query');
       } });

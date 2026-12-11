@@ -1354,6 +1354,14 @@ test('Scraper status parsing and matching regressions: date-like 集全 values s
   assert.equal(helpers.parseUpdateStatus('未完结').isComplete, false, 'negative completion statuses should not be marked complete');
   assert.equal(helpers.parseUpdateStatus('12').currentEpisode, 12, 'bare episode numbers should parse as the current episode');
   assert.equal(helpers.parseUpdateStatus('更新到20260809').currentEpisode, 0, 'date-like update markers should not become episode numbers');
+  assert.deepEqual(plain(helpers.parseUpdateStatus('特辑3集全')), { totalEpisodes: 0, currentEpisode: 0, isComplete: true },
+    'the number of the last special is not the episode count');
+  assert.equal(helpers.parseUpdateStatus('SP 2集全').totalEpisodes, 0, 'a numbered SP is not the episode count either');
+  const goblin = { title: '孤单又灿烂的神-鬼怪', updateStatus: '特辑3集全', totalEpisodes: 3, currentEpisode: 3, isComplete: true };
+  assert.deepEqual([helpers.reconcileShowStatus(goblin).totalEpisodes, goblin.currentEpisode, goblin.isComplete], [0, 0, true],
+    'an episode count stored from the special number is cleared, not kept as a known total');
+  const known = { updateStatus: '特辑3集全', totalEpisodes: 16, currentEpisode: 16 };
+  assert.equal(helpers.reconcileShowStatus(known).totalEpisodes, 16, 'a real episode count stays when the status names a special');
 
   const liveShows = new Map([
     ['old-running-man', { id: 'old-running-man', title: '奔跑吧', mediaType: '综艺', regional: '大陆', year: 2025, publishTime: '2025-01-01T00:00:00', score: 9.0 }],
