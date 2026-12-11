@@ -2015,7 +2015,14 @@
     "doubanMatchedTitle": "一路向海的少年",
     "doubanMatchedSeasonNumber": 0,
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-20T22:50:52.365Z"
+    "externalMetadataCheckedAt": "2026-11-20T22:50:52.365Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/3bQO1x3kmGiKWLUbc6jRt1uwsKJ.jpg",
+      "width": 1080,
+      "height": 1621,
+      "nextAt": 1804744798518
+    }
   },
   "J9EtZ3teEe6": {
     "title": "我的偶像总裁",
@@ -2159,13 +2166,20 @@
     "doubanMatchedTitle": "伦敦合伙人",
     "doubanMatchedSeasonNumber": 0,
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-20T22:50:52.348Z"
+    "externalMetadataCheckedAt": "2026-11-20T22:50:52.348Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/a6D6QHnWQTTNGAmllEmIZ0HTiV9.jpg",
+      "width": 720,
+      "height": 1080,
+      "nextAt": 1797227998603
+    }
   },
   "ibi0Ecsy8Q0": {
     "title": "姐姐快醒醒",
     "year": 2026,
     "mediaType": "综艺",
-    "url": "https://image.tmdb.org/t/p/original/qmIzQgIMFhiUnS4V2qrkYPuOOyE.jpg",
+    "url": "https://image.tmdb.org/t/p/original/bKfugrl9Dk3Mqy6JHz1t3OV1bz2.jpg",
     "source": "tmdb",
     "version": 16,
     "query": "姐姐快醒醒",
@@ -2181,7 +2195,14 @@
     "doubanMatchedTitle": "姐姐快醒醒",
     "doubanMatchedSeasonNumber": 0,
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-21T19:30:27.338Z"
+    "externalMetadataCheckedAt": "2026-11-21T19:30:27.338Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/bKfugrl9Dk3Mqy6JHz1t3OV1bz2.jpg",
+      "width": 1440,
+      "height": 2161,
+      "nextAt": 1804744798664
+    }
   },
   "tjCN3OyJCq7": {
     "title": "脱口秀和Ta的朋友们",
@@ -2251,7 +2272,14 @@
     "doubanMatchedTitle": "大哥小助理",
     "doubanMatchedSeasonNumber": 0,
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-21T07:26:41.057Z"
+    "externalMetadataCheckedAt": "2026-11-21T07:26:41.057Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/bvWiTB9nHv2745RJepx4jfuhkjM.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1804744798603
+    }
   },
   "MF7xh9xdeI7": {
     "title": "加油！汪汪",
@@ -2273,7 +2301,14 @@
     "doubanMatchedTitle": "加油！汪汪",
     "doubanMatchedSeasonNumber": 0,
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-22T07:08:00.416Z"
+    "externalMetadataCheckedAt": "2026-11-22T07:08:00.416Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/AsxjU5lxMDtvC7xRgfK8wtTQxjU.jpg",
+      "width": 626,
+      "height": 939,
+      "nextAt": 1797227998703
+    }
   },
   "72TcoWWd4k5": {
     "title": "我剩下的恋爱",
@@ -2324,7 +2359,14 @@
     "doubanMatchedTitle": "不想睡的星期五",
     "doubanMatchedSeasonNumber": 0,
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-19T07:40:17.957Z"
+    "externalMetadataCheckedAt": "2026-11-19T07:40:17.957Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/nKDqMAdAO6HQoe0eqIbH99ldcCQ.jpg",
+      "width": 1952,
+      "height": 2928,
+      "nextAt": 1804744798578
+    }
   },
   "a8mnHC2VzyH": {
     "title": "好，我们离婚吧",
@@ -3256,7 +3298,7 @@
       "url": "https://image.tmdb.org/t/p/original/6GqlJRXBoKb4Ec0l997x8TdjBUr.jpg",
       "width": 750,
       "height": 1125,
-      "nextAt": 1796955621138
+      "nextAt": 1797227998350
     }
   },
   "bzag30c6aq5": {
@@ -3322,7 +3364,7 @@
       "url": "https://image.tmdb.org/t/p/original/5zpqszM3E2A8d4Vn3hX9rF32YCo.jpg",
       "width": 942,
       "height": 1415,
-      "nextAt": 1796955621141
+      "nextAt": 1797227998333
     }
   },
   "EY4JyLF0XOL": {
@@ -3355,7 +3397,7 @@
       "url": "https://image.tmdb.org/t/p/original/rE8C408lJsK8r40AySsT2in3s7a.jpg",
       "width": 572,
       "height": 863,
-      "nextAt": 1796955621236
+      "nextAt": 1797227998435
     }
   },
   "sD4YZE9RktC": {
@@ -3641,7 +3683,14 @@
     "doubanMatchedTitle": "天籁与少年",
     "doubanMatchedSeasonNumber": 0,
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-09T06:54:29.783Z"
+    "externalMetadataCheckedAt": "2026-11-09T06:54:29.783Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/fIWQfjXB9xDl8I5xqHBaGeCqxO7.jpg",
+      "width": 1080,
+      "height": 1621,
+      "nextAt": 1804744798746
+    }
   },
   "8BHZVLidMe8": {
     "title": "脱口秀大会第2季",
@@ -4158,23 +4207,6 @@
     "doubanMatchedSeasonNumber": 0,
     "externalMetadataState": "complete",
     "externalMetadataCheckedAt": "2026-11-22T19:51:47.134Z"
-  },
-  "3NHhqMNCDG9": {
-    "title": "可以爱吗",
-    "year": 2026,
-    "mediaType": "电视剧",
-    "url": "https://image.tmdb.org/t/p/original/4VLOdKw95M8HW57fbU4hHhtoY3L.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "可以爱吗",
-    "matchedTitle": "可以爱吗",
-    "tmdbId": 316241,
-    "tmdbUrl": "https://www.themoviedb.org/tv/316241",
-    "doubanUrl": "",
-    "wikipediaUrl": "",
-    "imdbUrl": "https://www.imdb.com/title/tt43603919/",
-    "wikidataId": "",
-    "cachedAt": "2026-09-12T02:50:50.506Z"
   },
   "Wqlff102dR9": {
     "title": "不是你的恋爱",
@@ -5566,7 +5598,14 @@
     "doubanMatchedTitle": "猎人杀",
     "doubanMatchedSeasonNumber": 0,
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-24T10:07:17.253Z"
+    "externalMetadataCheckedAt": "2026-11-24T10:07:17.253Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/ld1v4ifIztRwbmDAuAsqUb2RsTY.jpg",
+      "width": 1365,
+      "height": 2048,
+      "nextAt": 1804744798516
+    }
   },
   "qEjO1zggwBK": {
     "title": "爱上草莓的季节",
@@ -6853,7 +6892,7 @@
       "url": "https://image.tmdb.org/t/p/original/bbqgHpGkaV2Jkr6RTX9wlmOz5IO.jpg",
       "width": 690,
       "height": 1035,
-      "nextAt": 1796955621239
+      "nextAt": 1797227998431
     }
   },
   "40zRQuBGtM8": {
@@ -7488,7 +7527,14 @@
     "externalMetadataCheckedAt": "2026-11-10T07:30:54.617Z",
     "wikipediaUrl": "",
     "imdbUrl": "https://www.imdb.com/title/tt50645449/",
-    "wikidataId": ""
+    "wikidataId": "",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/sAds5i0s8SUTWb0uoL7zWOTvEc2.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1804744798687
+    }
   },
   "0Fr0Pzx7iAV": {
     "title": "分手代理",
@@ -8262,7 +8308,14 @@
     "cachedAt": "2026-11-08T04:47:07.673Z",
     "doubanId": "35605184",
     "doubanMatchedTitle": "不着边际的你",
-    "doubanMatchedSeasonNumber": 0
+    "doubanMatchedSeasonNumber": 0,
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/vIeRkioV5QLsBS9zvja1C4ZS68N.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1804744798784
+    }
   },
   "b66hAmrafu5": {
     "title": "妈妈发疯了",
@@ -8770,8 +8823,8 @@
     "wikipediaUrl": "https://zh.wikipedia.org/wiki/Girigo%EF%BC%9A%E5%A5%AA%E5%91%BD%E8%A8%B1%E9%A1%98",
     "imdbUrl": "https://www.imdb.com/title/tt36104233/",
     "wikidataId": "Q137836018",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-08T04:47:09.729Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-11T05:59:59.355Z",
     "cachedAt": "2026-11-08T04:47:09.731Z",
     "posterInspection": {
       "version": 1,
@@ -8797,8 +8850,8 @@
     "wikipediaUrl": "https://zh.wikipedia.org/wiki/%E7%A8%BB%E8%8D%89%E4%BA%BA_(%E9%9B%BB%E8%A6%96%E5%8A%87)",
     "imdbUrl": "https://www.imdb.com/title/tt39245629/",
     "wikidataId": "Q138027135",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-08T04:47:09.774Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-11T05:59:59.351Z",
     "cachedAt": "2026-11-08T04:47:09.776Z",
     "posterInspection": {
       "version": 1,
@@ -8824,8 +8877,8 @@
     "wikipediaUrl": "https://en.wikipedia.org/wiki/Absolute_Value_of_Romance",
     "imdbUrl": "https://www.imdb.com/title/tt41090249/",
     "wikidataId": "Q138544046",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-08T04:47:09.841Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-11T05:59:59.353Z",
     "cachedAt": "2026-11-08T04:47:09.843Z",
     "posterInspection": {
       "version": 1,
@@ -8874,8 +8927,8 @@
     "wikipediaUrl": "https://zh.wikipedia.org/wiki/%E6%84%9B%E5%9C%A8%E9%80%A3%E7%90%86%E9%87%8C",
     "imdbUrl": "https://www.imdb.com/title/tt40529147/",
     "wikidataId": "Q138093650",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-08T04:47:09.946Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-11T05:59:59.450Z",
     "cachedAt": "2026-11-08T04:47:09.948Z",
     "doubanId": "37530009",
     "doubanMatchedTitle": "爱在连理里",
@@ -8904,8 +8957,8 @@
     "wikipediaUrl": "https://zh.wikipedia.org/wiki/%E6%88%91%E5%80%91%E6%84%89%E5%BF%AB%E7%9A%84%E5%A5%BD%E6%97%A5%E5%AD%90",
     "imdbUrl": "https://www.imdb.com/title/tt40529758/",
     "wikidataId": "Q138027301",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-08T04:47:10.516Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-11T05:59:59.456Z",
     "cachedAt": "2026-11-08T04:47:10.519Z",
     "doubanId": "38223436",
     "doubanMatchedTitle": "我们愉快的好日子",
@@ -8934,8 +8987,8 @@
     "wikipediaUrl": "https://zh.wikipedia.org/wiki/%E7%94%B3%E9%86%AB%E7%94%9F",
     "imdbUrl": "https://www.imdb.com/title/tt38813790/",
     "wikidataId": "Q136396756",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-08T04:47:10.525Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-11T05:59:59.457Z",
     "cachedAt": "2026-11-08T04:47:10.527Z",
     "posterInspection": {
       "version": 1,
@@ -9111,7 +9164,7 @@
       "url": "https://image.tmdb.org/t/p/original/eh4N5fcqRDd40y5MRiRQlKcp7rt.jpg",
       "width": 500,
       "height": 750,
-      "nextAt": 1796955621233
+      "nextAt": 1797227998414
     }
   },
   "muQ25XBxJZ6": {
@@ -9173,7 +9226,7 @@
     "year": 2026,
     "mediaType": "综艺",
     "regional": "韩国",
-    "url": "https://image.tmdb.org/t/p/original/2QptpOlAG91HL7sp3JMZZFKcToL.jpg",
+    "url": "https://image.tmdb.org/t/p/original/aDWuhC49TeqUAm44zfEZJd7DlCu.jpg",
     "source": "tmdb",
     "version": 16,
     "query": "寅娜知音",
@@ -9186,7 +9239,14 @@
     "wikidataId": "",
     "externalMetadataState": "complete",
     "externalMetadataCheckedAt": "2026-11-08T04:47:12.104Z",
-    "cachedAt": "2026-11-08T04:47:12.106Z"
+    "cachedAt": "2026-11-08T04:47:12.106Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/aDWuhC49TeqUAm44zfEZJd7DlCu.jpg",
+      "width": 1696,
+      "height": 2528,
+      "nextAt": 1804744799031
+    }
   },
   "bAWI9Dj52q8": {
     "title": "导演竞技场",
@@ -10536,7 +10596,7 @@
       "url": "https://image.tmdb.org/t/p/original/qDk16792qGMh0Z2msAfEMpQh4Nx.jpg",
       "width": 500,
       "height": 750,
-      "nextAt": 1796955621142
+      "nextAt": 1797227998331
     }
   },
   "3ybm2DqSIv9": {
@@ -12210,7 +12270,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-08T02:20:23.062Z"
+    "cachedAt": "2026-12-11T06:00:00.282Z"
   },
   "eZ1gMNzY6jV": {
     "title": "罪蓝之路",
@@ -13342,6 +13402,33 @@
     "externalMetadataCheckedAt": "2026-12-09T11:43:49.225Z",
     "doubanId": "39113971",
     "doubanMatchedTitle": "好好生活",
+    "doubanMatchedSeasonNumber": 0
+  },
+  "tmdb_tv_256726": {
+    "title": "梦响年代",
+    "year": 2026,
+    "mediaType": "电视剧",
+    "regional": "韩国",
+    "url": "https://image.tmdb.org/t/p/original/s1GE1D1xccQMhPVfhlCP87CbuQa.jpg",
+    "source": "tmdb",
+    "version": 16,
+    "query": "discover:256726",
+    "matchedTitle": "梦响年代",
+    "tmdbId": 256726,
+    "tmdbUrl": "https://www.themoviedb.org/tv/256726",
+    "cachedAt": "2026-12-11T05:59:44.709Z",
+    "doubanUrl": "https://movie.douban.com/subject/36924132/",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/s1GE1D1xccQMhPVfhlCP87CbuQa.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1804744798499
+    },
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-11T05:59:44.709Z",
+    "doubanId": "36924132",
+    "doubanMatchedTitle": "梦响年代",
     "doubanMatchedSeasonNumber": 0
   }
 }
