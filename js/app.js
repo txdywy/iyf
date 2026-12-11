@@ -1894,7 +1894,15 @@
       const card = handle.closest('.show-card');
       if (!card) return;
       event.preventDefault?.();
+      // 焦点放到手柄上，拖动中按 Esc 也能取消；另在 document 上兜底。
+      handle.focus?.({ preventScroll: true });
       startWantDrag(grid, card, event);
+    });
+    document.addEventListener?.('keydown', event => {
+      if (_wantDrag && event.key === 'Escape' && !grid.contains?.(event.target)) {
+        event.preventDefault?.();
+        finishWantDrag(false);
+      }
     });
     grid.addEventListener('pointermove', event => {
       if (!_wantDrag || event.pointerId !== _wantDrag.pointerId) return;
@@ -2004,10 +2012,15 @@
     document.body?.classList?.remove('is-reordering');
     _suppressCardClickUntil = Date.now() + 400;
     const children = [...grid.children];
-    const changed = children.some((element, index) => element !== drag.originalOrder[index]);
+    // 拖动中网格被整体重绘（后台数据更新）时，用户拖动的那批卡片已不在，放弃这次排序。
+    if (drag.originalOrder.some(element => !children.includes(element))) return;
+    // 贴边自动滚动可能触发加载下一批：新卡片接在末尾，对应渲染记录里起始卡片之后的节目。
+    const appended = children.filter(element => !drag.shows.has(element));
+    appended.forEach((element, index) => drag.shows.set(element, _renderedShowItems[drag.originalOrder.length + index]));
+    const changed = children.some((element, index) => element !== [...drag.originalOrder, ...appended][index]);
     if (!changed) return;
     if (!commit) {
-      for (const element of drag.originalOrder) grid.appendChild(element);
+      for (const element of [...drag.originalOrder, ...appended]) grid.appendChild(element);
       return;
     }
     const keys = children.filter(element => element.querySelector('.card-drag')).map(element => element.dataset.markKey);

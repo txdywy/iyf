@@ -1971,6 +1971,43 @@ test('dragging a want handle reorders the retained cards, saves the order and ca
   assert.deepEqual(Object.fromEntries(storage), saved);
 });
 
+test('cancelling a drag restores a long list that loaded another batch during the gesture', () => {
+  const entries = {};
+  for (let index = 0; index < 30; index++) entries[`id:show-${index}`] = { kind: 'want', at: index + 1 };
+  const storage = wantStorage(entries);
+  const client = createApp(undefined, null, Date.now(), storage);
+  const { helpers, elements, document } = client;
+  helpers.setAllData(snapshot(30));
+  helpers.bindWantReorder();
+  helpers.switchTab('mine', { animate: false });
+  const grid = elements.showGrid;
+  const keys = () => grid.children.map(item => item.dataset.markKey);
+  const expected = Array.from({ length: 30 }, (_, index) => `id:show-${index}`);
+  assert.deepEqual(keys(), expected.slice(0, 24));
+  const card = key => grid.children.find(item => item.dataset.markKey === key);
+  const pointer = (type, extra = {}) => grid.dispatch(type, { pointerId: 3, pointerType: 'touch', clientX: 10, clientY: 10, preventDefault() {}, ...extra });
+  let pointTarget = null;
+  document.elementFromPoint = () => pointTarget;
+  const handle = card('id:show-23').querySelector('.card-drag');
+  pointer('pointerdown', { target: handle });
+  assert.equal(document.activeElement, handle, 'the handle takes focus so Escape reaches the list');
+  pointTarget = card('id:show-0');
+  pointer('pointermove');
+  helpers.loadMoreShows();
+  assert.equal(grid.children.length, 30);
+  grid.dispatch('keydown', { key: 'Escape', target: handle, preventDefault() {} });
+  assert.deepEqual(keys(), expected, 'cards loaded during the drag stay after the restored ones');
+  assert.deepEqual(Object.fromEntries(storage), Object.fromEntries(wantStorage(entries)), 'cancelling saves nothing');
+
+  // 加载了下一批后松手：保存新顺序，后加载的卡片也保留在渲染记录里。
+  pointer('pointerdown', { target: card('id:show-1').querySelector('.card-drag') });
+  pointTarget = card('id:show-0');
+  pointer('pointermove');
+  pointer('pointerup');
+  helpers.applyFilters(false, { preserveVisibleCount: true });
+  assert.deepEqual(keys(), ['id:show-1', 'id:show-0', ...expected.slice(2)]);
+});
+
 test('the detail sheet shows a want rank with move buttons that work without dragging', () => {
   const storage = wantStorage({ 'id:show-0': { kind: 'want', at: 100 }, 'id:show-1': { kind: 'want', at: 200 }, 'id:show-2': { kind: 'want', at: 300 } });
   const client = createApp(undefined, null, Date.now(), storage);
