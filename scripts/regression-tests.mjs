@@ -733,7 +733,7 @@ test('Frontend behavior regressions: ongoing statistics must only count positive
   assert.doesNotMatch(elements.showGrid.innerHTML, /尚未开播|资料待定/);
   assert.equal(elements.statOngoing.textContent, 1, 'ongoing statistics must only count positively known running shows');
   assert.ok(!helpers.isShowDataset({ koreanDramas: [{}], chineseVariety: [] }), 'malformed datasets must not enter the cache');
-  assert.ok(helpers.isShowDataset({ lastUpdated: '2026-09-27', koreanDramas: [{ id: 'valid', title: '有效节目' }], chineseVariety: [] }));
+  assert.ok(helpers.isShowDataset({ lastUpdated: '2026-09-27', koreanDramas: [{ id: 'valid', title: '有效节目' }], chineseVariety: [{ id: 'variety', title: '有效综艺' }] }));
   assert.doesNotMatch((helpers.renderCard({ title: '缺少AI分', aiScore: null }, 0) + helpers.renderDetail({ title: '缺少AI分', aiScore: null })), /🤖 0\/100/, 'missing AI scores must not become zero-score badges');
 });
 
@@ -1486,6 +1486,17 @@ test('Durable catalog and identity regressions: exact YFSP publish time should b
   assert.deepEqual(plain(forward), plain(reverse), 'duplicate live-page merging should not depend on page order');
   assert.equal(forward.currentEpisode, 2);
   assert.equal(forward.playCount, 200);
+
+  const season1 = helpers.normalizeItem({ mediaKey: 'reused', title: '旅行第1季', regional: '韩国', mediaType: '综艺',
+    hot: 10000, updateStatus: '12集全', coverImgUrl: 'https://static.kubb.tv/season1.jpg', publishTime: '2026-07-01T00:00:00Z' });
+  const season2 = helpers.normalizeItem({ mediaKey: 'reused', title: '旅行第2季', regional: '韩国', mediaType: '综艺',
+    hot: 5, updateStatus: '更新到02', publishTime: '2026-08-01T00:00:00Z' });
+  assert.equal(helpers.mergeLiveSnapshots(season1, season2), season2);
+  assert.equal(helpers.mergeLiveSnapshots(season2, season1), season2);
+  for (const conflict of [{ regional: '大陆' }, { mediaType: '电视剧' }]) {
+    const other = { ...season1, ...conflict, publishTime: '' };
+    assert.equal(helpers.mergeLiveSnapshots(season1, other), season1);
+  }
 
   const explicitSerial = helpers.normalizeItem({ mediaKey: 'status-priority', title: '状态优先', mediaType: '电视剧', isSerial: true, hot: 10 });
   const descriptiveOnly = helpers.normalizeItem({ mediaKey: 'status-priority', title: '状态优先', mediaType: '电视剧', updateStatus: '每周六', hot: 100 });
@@ -2251,6 +2262,15 @@ test('Output filtering and de-duplication regressions: seed cards should still n
     { title: '奇怪的律师禹英禑', doubanUrl: 'https://movie.douban.com/subject/35524446/', recommendScore: 80 },
   ]);
   assert.equal(sharedSecondaryId.length, 1, 'external-ID de-dup should compare all shared source IDs, not only the preferred primary link');
+
+  const mainland = { id: 'mainland', title: '欢乐旅行', regional: '大陆', mediaType: '综艺', year: 2026,
+    tmdbUrl: 'https://www.themoviedb.org/tv/123', imdbUrl: 'https://www.imdb.com/title/tt12345678/' };
+  const korean = { ...mainland, id: 'korean', regional: '韩国' };
+  for (const tmdbUrl of [mainland.tmdbUrl, 'https://www.themoviedb.org/tv/456']) {
+    korean.tmdbUrl = tmdbUrl;
+    assert.deepEqual(helpers.dedupByTitle([mainland, korean]).map(show => show.id), ['mainland', 'korean']);
+  }
+  assert.deepEqual(helpers.dedupByTitle([mainland, { ...mainland, id: 'repeat' }]).map(show => show.id), ['mainland']);
 
   const sameSeasonDifferentNumerals = helpers.dedupByTitle([
     { title: '极限挑战第一季', tmdbUrl: 'https://www.themoviedb.org/tv/88888', recommendScore: 95 },

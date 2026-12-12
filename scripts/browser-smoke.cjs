@@ -87,6 +87,8 @@ async function exerciseWantOrder(page, homepage, mode) {
   await order.locator('[data-want-move="top"]').click();
   assert.match(await order.textContent(), /想看第 1 \/ 3 位/u);
   await page.locator('dialog[open] [data-detail-close]').click();
+  // 关闭详情会异步返回片单地址，等历史记录恢复后再切换分类。
+  await page.waitForURL(homepage + '#mine');
   assert.deepEqual(await cardKeys(page), [wantKeys[0], wantKeys[1], wantKeys[2]]);
 
   // 想看的节目在推荐标签里也排在最前。

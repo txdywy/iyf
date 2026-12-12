@@ -379,6 +379,41 @@ test('a failed network render does not persist the snapshot before a retry succe
   assert.equal(client.getSavedData().koreanDramas.length, 1);
 });
 
+test('a failed background render rolls back the list, detail revision, and pending mark migrations', async () => {
+  const cached = snapshot();
+  cached.detailRevision = 'a'.repeat(64);
+  Object.assign(cached.koreanDramas[0], { title: '缓存节目', detailIndex: 0 });
+  const fresh = snapshot();
+  fresh.detailRevision = 'b'.repeat(64);
+  Object.assign(fresh.koreanDramas[0], { title: '网络节目', detailIndex: 0, legacyIds: ['retired'] });
+  const storage = {
+    'iyf:show-details:v1': JSON.stringify({ detailRevision: cached.detailRevision, details: [{ description: '缓存里的节目简介' }] }),
+    'iyf:mark:v2:id:retired': JSON.stringify({ kind: 'want', at: 5 }),
+  };
+  let finishFetch;
+  const client = createApp(() => new Promise(resolve => { finishFetch = resolve; }), cached, Date.now(), storage);
+  const { content } = detailDialog(client);
+  const pending = client.helpers.loadData();
+  const toggle = client.elements.showGrid.classList.toggle;
+  let failed = false;
+  client.elements.showGrid.classList.toggle = (...args) => {
+    if (!failed) { failed = true; throw new Error('background render failure'); }
+    return toggle(...args);
+  };
+  finishFetch({ ok: true, json: async () => fresh });
+  await pending;
+  assert.match(client.elements.updateInfo.textContent, /展示本地缓存/u);
+  client.helpers.switchTab('variety');
+  client.helpers.switchTab('korean');
+  assert.match(client.elements.showGrid.innerHTML, /缓存节目/u);
+  assert.doesNotMatch(client.elements.showGrid.innerHTML, /网络节目/u);
+  assert.equal(client.helpers.openDetail(client.helpers.findShowById('show-0')), true);
+  assert.match(content.innerHTML, /缓存里的节目简介/u);
+  assert.equal(client.getSavedData().detailRevision, cached.detailRevision);
+  assert.equal(client.otherStorage.get('iyf:mark:v2:id:retired'), storage['iyf:mark:v2:id:retired']);
+  assert.equal(client.otherStorage.has('iyf:mark:v2:id:show-0'), false);
+});
+
 test('an invalid background response preserves the validated cached snapshot and its reading position', async () => {
   const cached = snapshot(30);
   const malformed = snapshot();
@@ -1374,6 +1409,20 @@ test('play counts are hidden until live-observed and labelled as historical afte
   assert.match(cards[3], /900次播放/u, 'the newest observation of either timestamp decides freshness');
   assert.doesNotMatch(cards[3], /历史播放/u);
   assert.match(cards[1], /<p class="detail-status"><span class="card-status[^>]*>[^<]*<\/span> · <span class="card-views">/u, 'status and play count share one line');
+});
+
+test('popularity sorting ignores unobserved seed counts and retains observed historical counts', () => {
+  const { helpers, elements } = createApp();
+  const data = snapshot(3);
+  Object.assign(data.koreanDramas[0], { playCount: 123456, scrapedAt: '' });
+  Object.assign(data.koreanDramas[1], { playCount: 50, lastLiveAt: new Date(Date.now() - DAY).toISOString() });
+  Object.assign(data.koreanDramas[2], { playCount: 800, scrapedAt: new Date(Date.now() - 30 * DAY).toISOString() });
+  helpers.setAllData(data);
+  helpers.switchTab('korean', { animate: false });
+  elements.sortBy.value = 'popular';
+  helpers.applyFilters();
+  const ids = [...elements.showGrid.innerHTML.matchAll(/data-show-id="([^"]+)"/gu)].map(([, id]) => id);
+  assert.deepEqual(ids, ['show-2', 'show-1', 'show-0']);
 });
 
 test('variety status codes become readable while unknown formats stay unchanged', () => {

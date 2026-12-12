@@ -646,16 +646,23 @@ function richerText(a, b, maxLength = 2000) {
 function mergeLiveSnapshots(first, second) {
   if (!first) return second;
   if (!second) return first;
-  const [preferred, other] = compareTuples(snapshotProgress(first), snapshotProgress(second)) >= 0
+  if (hasConflictingShowIdentity(first, second)) {
+    // 分类目录优先进入合并。只有双方都有准确上架时间时，才以时间更新的整条观测替换。
+    const firstTime = exactDateMs(first.publishTime);
+    const secondTime = exactDateMs(second.publishTime);
+    const retained = secondTime > firstTime ? second : first;
+    console.warn(`  [WARN] 来源 ID ${first.id} 的节目身份冲突：「${first.title}」和「${second.title}」，采用「${retained.title}」的观测`);
+    return retained;
+  }
+  const firstPreferred = compareTuples(snapshotProgress(first), snapshotProgress(second)) >= 0;
+  const [preferred, other] = firstPreferred
     ? [first, second]
     : [second, first];
   const merged = { ...other, ...preferred };
   merged.score = Math.max(0, safeNumber(first.score), safeNumber(second.score));
   merged.playCount = Math.max(0, safeNumber(first.playCount), safeNumber(second.playCount));
 
-  const statusSource = compareTuples(snapshotProgress(first), snapshotProgress(second)) >= 0
-    ? first
-    : second;
+  const statusSource = preferred;
   const statusFields = ['updateStatus', 'totalEpisodes', 'currentEpisode', 'isComplete', 'isSerial'];
   const hasExplicitStatus = sourceFieldsOf(statusSource).some(field => statusFields.includes(field));
   if (hasExplicitStatus) {
@@ -976,24 +983,25 @@ function addDiscoveredShows(targetMap, shows) {
   return added;
 }
 
-function sameShowIdentity(a, b) {
-  if (!a?.title || !b?.title) return false;
-  if (a.mediaType && b.mediaType && a.mediaType !== b.mediaType) return false;
-  if (a.regional && b.regional && a.regional !== b.regional) return false;
+function hasConflictingShowIdentity(a, b) {
+  if (a.mediaType && b.mediaType && a.mediaType !== b.mediaType) return true;
+  if (a.regional && b.regional && a.regional !== b.regional) return true;
+  if (!haveCompatibleTitleSeasons(a.title, b.title)) return true;
   const aTmdb = showTMDBSeriesIdentity(a);
   const bTmdb = showTMDBSeriesIdentity(b);
-  if (aTmdb && bTmdb && aTmdb !== bTmdb) return false;
+  if (aTmdb && bTmdb && aTmdb !== bTmdb) return true;
+  const aTMDBSeason = showTMDBSeasonNumber(a);
+  const bTMDBSeason = showTMDBSeasonNumber(b);
+  return Boolean(aTMDBSeason && bTMDBSeason && aTMDBSeason !== bTMDBSeason);
+}
+
+function sameShowIdentity(a, b) {
+  if (!a?.title || !b?.title || hasConflictingShowIdentity(a, b)) return false;
   const aSeason = seasonKey(a.title);
   const bSeason = seasonKey(b.title);
-  if (aSeason && bSeason && aSeason !== bSeason) return false;
-  if (aTmdb && aTmdb === bTmdb) {
-    const aTMDBSeason = showTMDBSeasonNumber(a);
-    const bTMDBSeason = showTMDBSeasonNumber(b);
-    if (aTMDBSeason && bTMDBSeason) {
-      if (aTMDBSeason !== bTMDBSeason) return false;
-      if (a.year && a.year === b.year) return true;
-    }
-  }
+  const aTmdb = showTMDBSeriesIdentity(a);
+  if (a.year && a.year === b.year && aTmdb && aTmdb === showTMDBSeriesIdentity(b) &&
+      showTMDBSeasonNumber(a) && showTMDBSeasonNumber(b)) return true;
   // 来源 ID 可以证明改名，不能推翻双方已明确给出的不同实体身份。
   if (a.id && b.id && a.id === b.id) return true;
   if (!titleMatches(a.title, b.title)) return false;
@@ -1398,6 +1406,7 @@ async function fetchSearchSnapshot(previous, { minimumItems = 30, deadline = Dat
   const now = Date.now();
   const groups = ['koreanDramas', 'chineseVariety'].map(category => {
     const covered = new Set();
+    const observations = [];
     const pending = new Map();
     // 本轮分类列表或首页已经观测到的卡片不必再搜，名额留给其余卡片续期。
     for (const show of previous[category] || []) {
@@ -1407,6 +1416,7 @@ async function fetchSearchSnapshot(previous, { minimumItems = 30, deadline = Dat
       if (observed && observed.mediaType === show.mediaType && observed.regional === show.regional &&
         titleMatches(show.title, observed.title) && haveCompatibleTitleSeasons(show.title, observed.title) && isYearCompatible(show, observed)) {
         covered.add(key);
+        observations.push([key, observed]);
       } else if (!pending.has(key) && (!renewOnly ||
         now - lastSearchObservation(show, now) >= (show.isSerial ? SEARCH_SERIAL_RENEWAL_INTERVAL_MS : SEARCH_RENEWAL_INTERVAL_MS))) {
         pending.set(key, show);
@@ -1420,7 +1430,7 @@ async function fetchSearchSnapshot(previous, { minimumItems = 30, deadline = Dat
     // 计入已观测条目后仍沿用每类最多 30 个样本的健康门槛。
     const sampleSize = Math.min(30, targetCount);
     const minimumMatches = Math.min(sampleSize, Math.max(3, Math.ceil(sampleSize * 0.6)));
-    return { category, covered, targets, targetCount, minimumMatches };
+    return { category, observations, targets, targetCount, minimumMatches };
   });
   const attainableCoverage = groups.reduce((total, group) => total + group.minimumMatches, 0);
   const minimumFallbackFloor = Math.min(30, minimumItems);
@@ -1434,10 +1444,17 @@ async function fetchSearchSnapshot(previous, { minimumItems = 30, deadline = Dat
     const found = await searchYfspTitle(show, { deadline });
     if (Date.now() >= deadline || !found?.url || found.mediaType !== show.mediaType || found.regional !== show.regional) return;
     const observed = observedYfspSearchShow(found);
-    shows.set(observed.id, mergeLiveSnapshots(shows.get(observed.id), observed));
-    group.covered.add(observed.id);
+    const before = observedShows.get(observed.id);
+    const retained = mergeLiveSnapshots(shows.get(observed.id) || before, observed);
+    if (retained !== before) shows.set(observed.id, retained);
+    group.observations.push([observed.id, observed]);
     await sleep(Math.max(0, Math.min(YFSP_SEARCH_DELAY, deadline - Date.now())));
   });
+  // 搜索与目录/首页复用同一 ID 时，只为合并后保留下来的节目计入覆盖率。
+  for (const group of groups) {
+    group.covered = new Set(group.observations.filter(([id, observed]) =>
+      !hasConflictingShowIdentity(observed, shows.get(id) || observedShows.get(id))).map(([id]) => id));
+  }
   // 至少要求 30 条；超过可达总量的历史比例门槛按分类覆盖下限收敛。
   const coveredItems = new Set(groups.flatMap(group => [...group.covered])).size;
   const healthy = groups.every(group => group.targetCount > 0 && group.covered.size >= group.minimumMatches) &&
@@ -2908,7 +2925,7 @@ async function main() {
   let meaningfulPages = 0;
   const pages = Array.from({ length: 15 }, (_, i) => i + 1);
   const isnValues = [0, 1];
-  const homepageSeen = new Set();
+  const homepageShows = new Map();
 
   let failedPagesBeforeSuccess = 0;
   homepage: for (const isn of isnValues) {
@@ -2932,9 +2949,8 @@ async function main() {
         let added = 0;
         for (const s of pageShows) {
           const key = s.id;
-          if (!homepageSeen.has(key)) added++;
-          homepageSeen.add(key);
-          liveShows.set(key, mergeLiveSnapshots(liveShows.get(key), s));
+          if (!homepageShows.has(key)) added++;
+          homepageShows.set(key, mergeLiveSnapshots(homepageShows.get(key), s));
         }
         stalePages = page > 1 && added < pageShows.length * YFSP_HOMEPAGE_MIN_NEW_RATIO ? stalePages + 1 : 0;
       }
@@ -2942,7 +2958,8 @@ async function main() {
     }
   }
 
-  console.log(`  抓取到 ${liveShows.size} 个独立节目 (分类列表 + 首页 ${homepageSeen.size} 个)`);
+  for (const [id, observed] of homepageShows) liveShows.set(id, mergeLiveSnapshots(liveShows.get(id), observed));
+  console.log(`  抓取到 ${liveShows.size} 个独立节目 (分类列表 + 首页 ${homepageShows.size} 个)`);
   const prevShows = loadPreviousShows();
   // 独立排期/周榜即使能刷新，也不能替爱壹帆首页或已知标题回退通过健康门槛。
   const koreanSignalsRequest = refreshKoreanDramaSignals(prevShows.koreanSignals, { now: Date.now() });
@@ -2952,7 +2969,6 @@ async function main() {
   const minimumHealthyPages = Math.max(1, Math.ceil(totalRequestedPages * 0.6));
   const previousScraped = Math.max(0, safeNumber(prevShows.stats?.totalScraped));
   const minimumHealthyItems = Math.max(30, Math.floor(previousScraped * 0.5));
-  const homepageShows = new Map([...liveShows].filter(([id]) => homepageSeen.has(id)));
   const homepageItemCount = homepageShows.size;
   const homepageCategoryCounts = getHomepageCategoryCoverage(homepageShows);
   const homepageHealthy = isHomepageHealthy({
@@ -2962,7 +2978,7 @@ async function main() {
   const searchSnapshot = homepageHealthy
     ? { shows: new Map(), healthy: false, targetCount: 0, requiredItems: 0, coveredItems: 0, categoryCoverage: [] }
     : await fetchSearchSnapshot(prevShows, { minimumItems: minimumHealthyItems, observedShows: liveShows, renewOnly: catalogSnapshot.healthy });
-  for (const [id, observed] of searchSnapshot.shows) liveShows.set(id, mergeLiveSnapshots(liveShows.get(id), observed));
+  for (const [id, observed] of searchSnapshot.shows) liveShows.set(id, observed);
   noteYfspKeySpace(prevShows);
   // 首页或分类列表任一健康即为主来源健康；目录健康时只补查逾期未观测的节目。
   const primaryHealthy = homepageHealthy || catalogSnapshot.healthy;
@@ -3497,17 +3513,23 @@ function dedupByTitle(list) {
     const tmdbId = tmdbIds.get(show);
     const tmdbSeason = showTMDBSeasonNumber(show);
     const keys = externalIdentityKeys(show);
-    const matches = [...groups].filter(([, group]) => group.members.some(member =>
-      (edition && edition === editionKey(member) && show.year === member.year) ||
-      sameExplicitAliasEdition(member, show) ||
-      (shouldDedupByExternal(member, show) && externalIdentityKeys(member).some(key => keys.includes(key)))));
-    const compatible = matches.filter(([, group]) => (!tmdbId || !group.tmdbId || tmdbId === group.tmdbId) &&
-      (!tmdbSeason || !group.tmdbSeason || tmdbSeason === group.tmdbSeason));
-    // 缺少身份的卡片不能把已确认不同的剧集或季合成一组。
+    const compatible = [...groups].filter(([, group]) =>
+      (!tmdbId || !group.tmdbId || tmdbId === group.tmdbId) &&
+      (!tmdbSeason || !group.tmdbSeason || tmdbSeason === group.tmdbSeason) &&
+      group.members.every(member => !hasConflictingShowIdentity(member, show)) &&
+      group.members.some(member =>
+        (title === member.title.trim() && show.year === member.year) ||
+        sameExplicitAliasEdition(member, show) ||
+        (shouldDedupByExternal(member, show) && externalIdentityKeys(member).some(key => keys.includes(key)))));
+    // 缺少身份的卡片不能把已确认不同的节目合成一组。
     const seriesIds = new Set(compatible.map(([, group]) => group.tmdbId).filter(Boolean));
     const seasonNumbers = new Set(compatible.map(([, group]) => group.tmdbSeason).filter(Boolean));
-    const duplicates = seriesIds.size > 1 || seasonNumbers.size > 1 ? [] : compatible;
-    if (!matches.length && [...groups.keys()].some(item => item.title.trim() === title)) continue;
+    const members = compatible.flatMap(([, group]) => group.members);
+    const regions = new Set(members.map(member => member.regional).filter(Boolean));
+    const mediaTypes = new Set(members.map(member => member.mediaType).filter(Boolean));
+    const titleSeasons = new Set(members.map(member => seasonKey(member.title)).filter(Boolean));
+    const duplicates = [seriesIds, seasonNumbers, regions, mediaTypes, titleSeasons]
+      .some(identities => identities.size > 1) ? [] : compatible;
     const candidates = [...duplicates.map(([winner]) => winner), show].sort((a, b) => positions.get(a) - positions.get(b));
     const winner = candidates.find(item => yfspPlayKey(safeOutputUrl(item.yfspUrl))) || candidates[0];
     for (const previous of candidates) {
@@ -4513,10 +4535,17 @@ async function refreshTMDBStats(targetMap, { now = Date.now(), label = '韩剧' 
     if (!details || details.id !== id) return;
     const popularity = tmdbPopularityOf(details);
     if (popularity) show.tmdbPopularity = popularity;
-    const rating = tmdbRatingOf(details);
-    if (rating) show.tmdbRating = rating;
-    else delete show.tmdbRating;
     if (applyTMDBStatus(show, details, now)) statusUpdated++;
+    // 投票数据缺失时保留上次确认的评分，仍按到期处理。
+    const votes = isNumericScalar(details.vote_count) ? Number(details.vote_count) : NaN;
+    if (!Number.isSafeInteger(votes) || votes < 0) return;
+    if (votes < TMDB_RATING_MIN_VOTES) delete show.tmdbRating;
+    else {
+      const average = safeNumber(details.vote_average, NaN);
+      const rating = tmdbRatingOf(details);
+      if (!(average > 0 && average <= 10) || !rating) return;
+      show.tmdbRating = rating;
+    }
     show.tmdbStatsCheckedAt = new Date(now).toISOString();
     refreshed++;
   });

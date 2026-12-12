@@ -119,8 +119,11 @@ function validateShows(data) {
       errors.push(`data/shows.json: ${category} must be an array`);
       continue;
     }
-    if (PUBLIC_CATEGORIES.has(category) && shows.length > MAX_PUBLIC_CATEGORY_SHOWS) {
-      errors.push(`data/shows.json: ${category} must contain at most ${MAX_PUBLIC_CATEGORY_SHOWS} shows`);
+    if (PUBLIC_CATEGORIES.has(category)) {
+      if (!shows.length) errors.push(`data/shows.json: ${category} must contain at least one show`);
+      if (shows.length > MAX_PUBLIC_CATEGORY_SHOWS) {
+        errors.push(`data/shows.json: ${category} must contain at most ${MAX_PUBLIC_CATEGORY_SHOWS} shows`);
+      }
     }
     for (const [index, show] of shows.entries()) {
       const label = `${category}[${index}]`;

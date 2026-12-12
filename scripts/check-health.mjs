@@ -46,6 +46,9 @@ export function evaluateHealth(data, { now = Date.now(), scrapedThisRun } = {}) 
   if (!isObject(data)) {
     return { errors: ['data/shows.json 根节点不是对象，无法检查健康状态'], warnings, facts: {} };
   }
+  for (const [category, label] of [['koreanDramas', '韩剧'], ['chineseVariety', '综艺']]) {
+    if (Array.isArray(data[category]) && !data[category].length) errors.push(`${label}推荐列表为空`);
+  }
   const sourceStatus = typeof data.sourceStatus === 'string' ? data.sourceStatus : '';
   const sourceKind = typeof data.sourceKind === 'string' ? data.sourceKind : '';
   const lastUpdatedAge = now - parseTime(data.lastUpdated);

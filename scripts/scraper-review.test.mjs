@@ -3296,6 +3296,26 @@ test('existing K-drama cards refresh TMDB rating and popularity oldest-first wit
   assert.equal(shows[2].tmdbStatsCheckedAt, '2026-10-02T00:00:00Z');
 });
 
+test('partial TMDB stats preserve the old rating and leave the card due for retry', async () => {
+  const previousCheck = '2026-11-01T00:00:00Z';
+  const now = '2026-11-07T00:00:00Z';
+  const show = { id: 'partial', title: '部分响应', tmdbId: 321, tmdbRating: 8.1, tmdbStatsCheckedAt: previousCheck };
+  let details;
+  const { helpers } = loadHelpers({
+    date: now, env: { TMDB_TOKEN: 'test' }, fetchImpl: async () => response({ id: 321, ...details }),
+  });
+  const shows = new Map([[show.id, show]]);
+  for (details of [{}, { vote_count: ' ' }, { vote_count: -2 }, { vote_count: 30 }, { vote_count: 30, vote_average: true }]) {
+    assert.equal(await helpers.refreshKDramaTMDBStats(shows), 0);
+    assert.equal(show.tmdbRating, 8.1);
+    assert.equal(show.tmdbStatsCheckedAt, previousCheck);
+  }
+  details = { vote_count: 15 };
+  assert.equal(await helpers.refreshKDramaTMDBStats(shows), 1);
+  assert.equal(show.tmdbRating, undefined);
+  assert.equal(show.tmdbStatsCheckedAt, new Date(now).toISOString());
+});
+
 test('an unrated current-year K-drama gets a neutral quality prior instead of zero', () => {
   const { helpers } = loadHelpers({ date: '2026-11-07T00:00:00Z' });
   const now = Date.parse('2026-11-07T00:00:00Z');
@@ -3649,6 +3669,30 @@ test('the paginated catalog is the primary source, fills known cards and stops r
   assert.equal(published.otherDramas.some(show => show.title === '错误地区剧'), false, 'a mismatched-region page is discarded');
   const homepageRequests = requests.filter(url => url.pathname.endsWith('/index'));
   assert.ok(homepageRequests.length <= 6, `repeated homepage pages stop early (made ${homepageRequests.length} requests)`);
+});
+
+test('homepage health cannot borrow Korean dramas from catalogue rows with reused IDs', async () => {
+  const homepageRows = Array.from({ length: 30 }, (_, index) =>
+    catalogRow(`shared-${index}`, `首页综艺${index}`, '综艺', '大陆'));
+  const catalogueRows = homepageRows.slice(0, 3).map((show, index) =>
+    catalogRow(show.mediaKey, `目录韩剧${index}`, '电视剧', '韩国'));
+  const { helpers, files } = loadHelpers({
+    date: '2026-10-29T00:00:00Z',
+    fetchImpl: async url => {
+      const target = new URL(url);
+      if (target.pathname.endsWith('/getconditionfilterdata')) {
+        return response({ data: { list: target.searchParams.get('ids').split(',')[2] === '5' ? catalogueRows : [] } });
+      }
+      if (target.pathname.endsWith('/index')) {
+        return response({ data: { list: [{ name: '综艺', list: homepageRows }] } });
+      }
+      return response(null, { status: 404 });
+    },
+  });
+  await helpers.main();
+  const published = JSON.parse(files.get(join(dataDir, 'shows.json')));
+  assert.equal(published.sourceStatus, 'degraded');
+  assert.equal(published.sourceKind, 'degraded');
 });
 
 test('a domain migration never turns a confirmed old-domain invalid lookup into a restored link', async () => {
@@ -4109,7 +4153,8 @@ test('the search fallback credits verified observations from both categories wit
   const [id, show] = [...observedShows][0];
   observedShows.set(id, { ...show, regional: '大陆' });
   const mismatch = await helpers.fetchSearchSnapshot(previous, { observedShows });
-  assert.equal(mismatch.shows.size, 13, 'a reused ID from another region does not count as the same observation');
+  assert.equal(mismatch.shows.size, 12, 'a conflicting search hit with no accurate date must not replace the known observation');
+  assert.equal(mismatch.categoryCoverage[0].matched, 15);
   assert.ok(searched.has(id));
 });
 
@@ -4127,6 +4172,21 @@ test('search fallback rejects a reused source ID at the health threshold', async
   assert.equal(result.healthy, false);
   assert.equal(result.coveredItems, 29);
   assert.ok(searches > 0);
+});
+
+test('search coverage only credits the retained identity of a reused source ID', async () => {
+  const previous = searchSnapshotFixture(20);
+  const [drama] = previous.koreanDramas;
+  const variety = previous.chineseVariety[0];
+  const observedShows = new Map(Object.values(previous).flat().map(show => [show.id, show]));
+  for (const show of previous.chineseVariety.slice(0, 9)) observedShows.delete(show.id);
+  const { helpers } = loadHelpers({ fetchImpl: async url =>
+    searchSnapshotResponse(new URL(url).searchParams.get('tags') === variety.title ? variety : null, { contxt: drama.id }),
+  });
+  const result = await helpers.fetchSearchSnapshot(previous, { observedShows });
+  assert.equal(result.healthy, false);
+  assert.equal(result.shows.size, 0);
+  assert.deepEqual(Array.from(result.categoryCoverage, group => group.matched), [20, 11]);
 });
 
 test('crediting observed shows does not raise the previous per-category coverage threshold', async () => {

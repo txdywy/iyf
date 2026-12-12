@@ -163,6 +163,9 @@
     const requestVersion = ++_dataRequestVersion;
     const cached = retainCurrent && allData ? { data: allData, cachedAt: 0, incomplete: _dataIncomplete } : readCachedData();
     let renderedFromCache = false;
+    let previousView;
+    let previousMarks;
+    const pendingMarkWrites = new Map();
     _dataLoadFailed = false;
     _hotAvailabilityUnconfirmed = true;
     _dataLoadNotice = cached ? ' · 正在后台更新' : '';
@@ -175,9 +178,9 @@
         updateYearTabLabels();
         if (!REMOTE_TAB_LABELS[activeTabName]) switchTab(activeTabName, { syncUrl: false, animate: false, scrollToTab: false });
         if (!REMOTE_TAB_LABELS[activeTabName]) updateInfo();
-        renderedFromCache = true;
         syncDetailFromUrl();
         restoreScrollMemory();
+        renderedFromCache = true;
       } else if (!REMOTE_TAB_LABELS[activeTabName]) {
         showDataLoading();
       }
@@ -201,44 +204,69 @@
       if (incomplete && renderedFromCache && !cached.incomplete) throw new Error('Incomplete show data');
       const data = sanitized.data;
       const unchanged = allData && _dataIncomplete === incomplete && JSON.stringify(data) === JSON.stringify(allData);
+      previousMarks = _marks;
+      if (renderedFromCache) {
+        previousView = {
+          tab: activeTabName, genre: _genreFilter, visibleCount: _visibleShowCount,
+          url: location.href, historyState: history.state, reading: captureReadingState(),
+        };
+      }
       // 内容相同的响应沿用原快照对象，后续筛选仍能保留已渲染卡片。
       allData = unchanged ? allData : data;
       _dataIncomplete = incomplete;
       _hotAvailabilityUnconfirmed = incomplete;
-      migrateMarks();
+      migrateMarks(pendingMarkWrites);
       _dataLoadFailed = incomplete;
       _dataLoadNotice = incomplete ? ' · 部分推荐暂不可用' : '';
       updateYearTabLabels();
       if (!REMOTE_TAB_LABELS[activeTabName]) updateInfo();
       // 同一快照无需重建卡片，保留阅读位置与当前焦点；近期确认过的缓存也无需重写。
-      if (!incomplete && unchanged && renderedFromCache && (activeTabName !== 'hot' || hasHotList())) {
-        if (!(Date.now() - cached.cachedAt < DATA_CACHE_REFRESH_AFTER_MS)) saveDataCache(data);
+      if (!incomplete && unchanged && renderedFromCache && !pendingMarkWrites.size && (activeTabName !== 'hot' || hasHotList())) {
         syncDetailFromUrl(readUrlState(), { settled: true });
+        if (!(Date.now() - cached.cachedAt < DATA_CACHE_REFRESH_AFTER_MS)) saveDataCache(data);
         return;
       }
       if (renderedFromCache) {
         // 后台更新不抢走用户已经切换到的标签或筛选状态。
         if (!REMOTE_TAB_LABELS[activeTabName]) {
-          const readingState = captureReadingState();
           switchTab(activeTabName, { syncUrl: false, animate: false, preserveVisibleCount: true, scrollToTab: false });
-          restoreReadingState(readingState);
+          restoreReadingState(previousView.reading);
         }
       } else if (!REMOTE_TAB_LABELS[activeTabName]) {
         switchTab(activeTabName, { syncUrl: false, animate: false, scrollToTab: false });
       }
-      saveDataCache(data, incomplete);
       syncDetailFromUrl(readUrlState(), { settled: !incomplete });
       restoreScrollMemory();
+      for (const [key, entry] of pendingMarkWrites) persistMark(key, entry);
+      saveDataCache(data, incomplete);
     } catch (e) {
       if (requestVersion !== _dataRequestVersion) return;
       _dataLoadFailed = true;
       if (renderedFromCache) {
         _dataLoadNotice = ' · 网络更新失败，展示本地缓存';
+        if (previousView) {
+          allData = cached.data;
+          _dataIncomplete = cached.incomplete;
+          _hotAvailabilityUnconfirmed = true;
+          _marks = previousMarks;
+          if (location.href !== previousView.url) history.replaceState(previousView.historyState, '', previousView.url);
+          updateYearTabLabels();
+          if (!REMOTE_TAB_LABELS[previousView.tab]) {
+            _genreFilter = previousView.genre;
+            _visibleShowCount = previousView.visibleCount;
+            switchTab(previousView.tab, { syncUrl: false, animate: false, preserveVisibleCount: true, scrollToTab: false, rememberSort: false });
+            restoreReadingState(previousView.reading);
+          }
+        }
         if (!REMOTE_TAB_LABELS[activeTabName]) updateInfo();
         if (activeTabName === 'hot' && !hasHotList()) applyFilters(false, { preserveVisibleCount: true });
         syncDetailFromUrl();
         return;
       }
+      allData = null;
+      _dataIncomplete = false;
+      _hotAvailabilityUnconfirmed = true;
+      if (pendingMarkWrites.size) _marks = previousMarks;
       if (REMOTE_TAB_LABELS[activeTabName]) return;
       showDataLoadError();
     }
@@ -1424,12 +1452,15 @@
 
   // 从未被爱壹帆实际观测的播放量来自旧种子，不展示；最后观测超过 14 天的标为历史播放。
   function getPlayCountText(show, referenceTime = getSnapshotTime()) {
-    const playCount = Math.max(0, toFiniteNumber(show.playCount));
+    const { count: playCount, observedAt } = getObservedPlayCount(show);
     if (!playCount) return '';
-    const observedAt = Math.max(getTimestamp(show.lastLiveAt), getTimestamp(show.scrapedAt));
-    if (!observedAt) return '';
     const count = playCount >= 10000 ? `${(playCount / 10000).toFixed(1)}万` : String(playCount);
     return referenceTime - observedAt > PLAY_COUNT_STALE_AFTER_MS ? `历史播放 ${count}次` : `${count}次播放`;
+  }
+
+  function getObservedPlayCount(show) {
+    const observedAt = Math.max(getTimestamp(show.lastLiveAt), getTimestamp(show.scrapedAt));
+    return { count: observedAt > 0 ? Math.max(0, toFiniteNumber(show.playCount)) : 0, observedAt };
   }
 
   function getTimestamp(value) {
@@ -1690,10 +1721,14 @@
     if (entry.kind === 'want' && Number.isFinite(entry.pos)) marks.order[key] = entry.pos;
   }
 
-  function saveMark(key, kind, at = Date.now(), migrated = false, pos) {
+  function saveMark(key, kind, at = Date.now(), migrated = false, pos, write = persistMark) {
     const entry = { kind, at, ...(kind ? {} : migrated ? { migrated: true } : { cleared: true }),
       ...(kind === 'want' && Number.isFinite(pos) ? { pos } : {}) };
     recordMark(_marks, key, entry);
+    write(key, entry);
+  }
+
+  function persistMark(key, entry) {
     try {
       if (typeof localStorage === 'undefined') return;
       // 空标记遮住 v1 中已取消的记录。分开存储避免不同标签页写回整张片单。
@@ -1732,7 +1767,7 @@
     return title ? `${title}|${toFiniteNumber(show?.year) || ''}` : '';
   }
 
-  function migrateMarks() {
+  function migrateMarks(pendingWrites) {
     if (_dataIncomplete) return;
     const owners = new Map();
     // 旧版周榜副本也可能保存有目录卡片缺少的旧键。
@@ -1757,8 +1792,16 @@
       });
       if (!candidates.some(candidate => candidate.entry === alias)) continue;
       const latest = candidates.sort((a, b) => b.at - a.at || Number(Boolean(a.kind)) - Number(Boolean(b.kind)))[0];
-      if (latest.entry === alias) saveMark(key, latest.kind, latest.at, false, latest.pos);
-      saveMark(alias, '', latest.at, true);
+      // 后台快照先在内存迁移，渲染成功才更新本地片单。
+      if (pendingWrites && !pendingWrites.size) {
+        _marks = { ..._marks };
+        for (const field of [...MARK_KINDS, 'removed', 'order']) {
+          _marks[field] = Object.assign(Object.create(null), _marks[field]);
+        }
+      }
+      const write = pendingWrites ? (key, entry) => pendingWrites.set(key, entry) : persistMark;
+      if (latest.entry === alias) saveMark(key, latest.kind, latest.at, false, latest.pos, write);
+      saveMark(alias, '', latest.at, true, undefined, write);
     }
   }
 
@@ -2632,12 +2675,11 @@
   }
 
   function getShowNumber(show, kind) {
+    if (kind === 'popular') return getObservedPlayCount(show).count;
+    // 爱壹帆未评分（0）的新剧回退到 TMDB 评分，筛选、排序和统计口径一致。
     const candidates = kind === 'recommend'
       ? [show?.recommendScore, show?.rating?.average]
-      : kind === 'score'
-        // 爱壹帆未评分（0）的新剧回退到 TMDB 评分，筛选、排序和统计口径一致。
-        ? [toFiniteNumber(show?.score) > 0 ? show.score : null, show?.tmdbRating, show?.rating?.average, show?.score]
-        : [show?.playCount];
+      : [toFiniteNumber(show?.score) > 0 ? show.score : null, show?.tmdbRating, show?.rating?.average, show?.score];
     for (const value of candidates) {
       const number = toFiniteNumber(value, NaN);
       if (Number.isFinite(number)) return number;
@@ -2778,7 +2820,8 @@
 
   // 构建与部署检查使用的严格契约：任何一条不合格都算失败。
   function isShowDataset(value) {
-    return sanitizeShowDataset(value)?.dropped === 0;
+    const result = sanitizeShowDataset(value);
+    return result?.dropped === 0 && result.data.koreanDramas.length > 0 && result.data.chineseVariety.length > 0;
   }
 
   function reportDroppedRows(dropped, label) {
