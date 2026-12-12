@@ -22,6 +22,7 @@ function fixture(handler) {
   let now = fixtureNow;
   const requests = [];
   const timeouts = [];
+  const logs = [];
   const api = runInNewContext(ai + '\n({ planAIScoreBatches, aiScoreShows, aiEvaluateDiscovery, aiRunStatus, resetAIRunState, callModelsAPI, isUsableAIScore, aiScoreInputHash, AI_SCORE_CACHE_VERSION })', {
     Date: class extends Date { static now() { return now; } },
     DAY_MS: DAY,
@@ -32,18 +33,19 @@ function fixture(handler) {
     effectiveRating: show => show.rating ?? 0,
     sourceDescriptionForScoring: show => show.description ?? '',
     process: { env: { OPENROUTER_API_KEY: 'fixture-token' } },
-    console: { log() {}, warn() {} },
+    console: { log: line => logs.push(line), warn: line => logs.push(line) },
     setTimeout: (fn, ms) => { timeouts.push(ms); return timeouts.length; },
     clearTimeout() {},
     AbortController,
     fetch: async (_url, options) => {
-      const { json_schema: schema } = JSON.parse(options.body).response_format ?? {};
+      const body = JSON.parse(options.body);
+      const { json_schema: schema } = body.response_format ?? {};
       const ids = schema?.schema.properties.results.items.properties.id.enum ?? [];
-      requests.push({ name: schema?.name, ids: Array.from(ids) });
+      requests.push({ name: schema?.name, ids: Array.from(ids), model: body.model, reasoning: body.reasoning });
       return handler({ ids, requests, schema, elapse: ms => { now += ms; } });
     },
   });
-  return { api, requests, timeouts };
+  return { api, requests, timeouts, logs };
 }
 
 test('first score unscored titles across categories, then oldest overdue instead of highest ranked', () => {
@@ -129,4 +131,79 @@ test('ordinary scoring stops starting new batches once the eight-minute shared b
     assert.equal(requests.length, expectedRequests, `${minutes} minutes spent on the first batch`);
     if (expectedRequests === 1) assert.equal(api.aiRunStatus().stopReason, 'budget');
   }
+});
+
+const scoreRow = id => ({ id, recommendationScore100: 80, recommendationLevel: 'strong', r: 'fixture' });
+// A reply cut off by max_tokens: `complete` rows are fully written, the next one stops mid-string.
+const cutOff = (ids, complete, extra = {}) => {
+  const text = JSON.stringify({ results: ids.map(scoreRow) });
+  const cut = complete < ids.length ? text.indexOf(`{"id":"${ids[complete]}"`) + 12 : text.length - 2;
+  return { ok: true, json: async () => ({ model: 'example/test:free', ...extra,
+    choices: [{ finish_reason: 'length', message: { content: text.slice(0, cut) } }] }) };
+};
+
+test('rows completed before an output cutoff are kept and only the missing titles are asked again', async () => {
+  const { api, requests, logs } = fixture(({ ids, requests }) => requests.length === 1 ? cutOff(ids, 7) : ok(ids));
+  const scores = await api.aiScoreShows(items(10));
+  assert.equal(scores.size, 10);
+  assert.deepEqual(requests.map(request => request.ids.length), [10, 3], 'the seven salvaged titles are not requested again');
+  assert.deepEqual(requests[1].ids, requests[0].ids.slice(7));
+  assert.equal(api.aiRunStatus().missed, 0);
+  const summary = logs.find(line => line.includes('评分汇总'));
+  assert.match(summary, /应评分 10 部，新评分 10 部，沿用旧分 0 部，暂无 AI 分 0 部/u);
+  assert.match(summary, /AI 请求累计 2 次，其中 1 次输出被截断，从截断输出中抢救 7 部/u);
+});
+
+test('repeated cutoffs keep shrinking the batch until replies fit, without counting as failed batches', async () => {
+  const { api, requests } = fixture(({ ids }) => ids.length > 2 ? cutOff(ids, 0) : ok(ids));
+  assert.equal((await api.aiScoreShows(items(10))).size, 10);
+  assert.deepEqual(requests.map(request => request.ids.length), [10, 5, 3, 2, 2, 2, 2, 2]);
+  assert.equal(api.aiRunStatus().stopReason, '');
+  assert.equal(api.aiRunStatus().missed, 0);
+});
+
+test('a single title that is always cut off ends after its normal retries and keeps its usable old score', async () => {
+  const { api, requests } = fixture(({ ids }) => cutOff(ids, 0));
+  const [old] = items(1);
+  Object.assign(old, {
+    aiScoredAt: new Date(fixtureNow - 12 * DAY).toISOString(),
+    aiScore: 73, aiScoreVersion: api.AI_SCORE_CACHE_VERSION, aiScoreInputHash: api.aiScoreInputHash(old),
+  });
+  assert.equal((await api.aiScoreShows([old])).size, 0);
+  assert.equal(requests.length, 4, 'two attempts in the first pass and two in the retry pass, no endless loop');
+  assert.equal(api.aiRunStatus().missed, 1);
+  assert.equal(api.isUsableAIScore(old, fixtureNow), true);
+});
+
+test('a model seen thinking is asked to think less when called by name, but never through the router', async () => {
+  const thinking = { usage: { completion_tokens: 3000, completion_tokens_details: { reasoning_tokens: 2600 } } };
+  const { api, requests } = fixture(({ ids, requests }) => {
+    const current = requests.at(-1);
+    if (current.reasoning && requests.filter(request => request.reasoning).length === 1) return { ok: false, status: 400 };
+    const reply = ok(ids);
+    return { ok: true, json: async () => ({ ...(await reply.json()), model: 'example/thinker:free', ...thinking }) };
+  });
+  assert.equal((await api.aiScoreShows(items(40))).size, 40);
+  assert.equal(requests[0].model, 'openrouter/free');
+  assert.equal(requests[0].reasoning, undefined, 'the router request carries no reasoning parameter');
+  assert.equal(requests[1].model, 'example/thinker:free');
+  assert.deepEqual(requests[1].reasoning, { effort: 'low', exclude: true });
+  assert.equal(requests[2].model, 'example/thinker:free', 'a model that only rejected the parameter stays pinned');
+  assert.ok(requests.slice(2).every(request => request.reasoning === undefined),
+    'a model that rejected the parameter is called without it for the rest of the run');
+  assert.equal(requests.length, 5, 'four batches plus exactly one request lost to the rejected parameter');
+});
+
+test('salvaging a cut-off reply is not fooled by braces, brackets or quotes inside reasons', async () => {
+  const tricky = 'a "quoted" } ] { reason\\';
+  const { api, requests } = fixture(({ ids, requests }) => {
+    if (requests.length > 1) return ok(ids);
+    const text = JSON.stringify({ results: ids.map(id => ({ ...scoreRow(id), r: tricky })) });
+    return { ok: true, json: async () => ({ model: 'example/test:free',
+      choices: [{ finish_reason: 'length', message: { content: text.slice(0, text.indexOf('reason', text.lastIndexOf('{"id"'))) } }] }) };
+  });
+  const scores = await api.aiScoreShows(items(4));
+  assert.equal(scores.size, 4);
+  assert.equal(requests[1].ids.length, 1, 'only the title cut off mid-reason is requested again');
+  assert.deepEqual(Array.from(scores.values()).slice(0, 3).map(row => row.reason), Array(3).fill(tricky.trim()));
 });

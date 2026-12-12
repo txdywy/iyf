@@ -2036,6 +2036,15 @@ let _aiPinRestUntil = 0;
 let _aiPreferredModel = '';
 // 固定模型在本轮已遇到的 429 次数：首次按账号级分钟限流保留固定，再次 429 视为该模型上游持续限流而放弃。
 let _aiPinnedRateLimits = 0;
+// 免费推理模型把思考过程计入 max_tokens，常在 JSON 写完前用尽额度（finish_reason=length）。
+// 本轮观察到会思考的具体模型，之后再点名请求它时附带低思考量；路由请求不附带，
+// 以免 require_parameters 把不支持该参数的非推理模型排除在外。
+const AI_REASONING_LIMIT = Object.freeze({ effort: 'low', exclude: true });
+let _aiReasoningModels = new Set();
+let _aiReasoningRejected = new Set();
+// 截断次数与从截断输出中抢救出的有效条目数，只用于日志说明。
+let _aiTruncations = 0;
+let _aiSalvagedRows = 0;
 
 function aiRunStatus() {
   const budgetSpent = (_aiDeadline > 0 && Date.now() >= _aiDeadline) || _aiRequestCount >= AI_MAX_REQUESTS;
@@ -2057,6 +2066,10 @@ function resetAIRunState() {
   _aiScoreDue = 0;
   _aiScoreMissed = 0;
   _aiPinRestUntil = 0;
+  _aiReasoningModels = new Set();
+  _aiReasoningRejected = new Set();
+  _aiTruncations = 0;
+  _aiSalvagedRows = 0;
 }
 
 function setAIPreferredModel(model) {
@@ -2098,14 +2111,21 @@ async function callModelsAPI(messages, {
   const model = configuredModel || OPENROUTER_FREE_MODEL;
   // 显式配置具体模型时完全尊重配置，只有免费路由才使用粘滞模型。
   const canPin = model === OPENROUTER_FREE_MODEL;
+  // 固定模型只因不接受思考量参数而被拒时，第二次尝试仍点名它（不再附带该参数）。
+  let keepPin = false;
   for (let attempt = 0; attempt < AI_CALL_ATTEMPTS; attempt++) {
     if (!aiAvailable(deadline, admission)) break;
     const delay = _aiRateLimitUntil - Date.now();
     if (delay >= deadline - Date.now()) break;
     if (delay > 0) await sleep(delay);
     if (!aiAvailable(deadline, admission)) break;
-    const pinned = canPin && attempt === 0 && Date.now() >= _aiPinRestUntil ? _aiPreferredModel : '';
+    const pinned = canPin && (attempt === 0 || keepPin) && Date.now() >= _aiPinRestUntil ? _aiPreferredModel : '';
+    keepPin = false;
     const response = await _callEndpoint(OPENROUTER_API, pinned || model, orKey, messages, temperature, timeout, responseSchema, deadline, admission);
+    if (response?.reasoningRejected) {
+      keepPin = !!pinned;
+      continue;
+    }
     if (pinned && (!response || response.retryAfterMs != null)) {
       // 固定模型失败后立即改走免费路由；路由下一次成功会重新选定模型。
       // 额度用尽、预算耗尽和本轮首次分钟级 429 不是模型本身的问题，保留它供下一批使用；
@@ -2130,9 +2150,27 @@ async function callModelsAPI(messages, {
       continue;
     }
 
-    if (response.truncated) onTruncation?.();
-    const rows = validateRows(parseJSONArrayResponse(response.content));
-    if (Array.isArray(rows) && rows.length > 0) {
+    let rows = validateRows(parseJSONArrayResponse(response.content));
+    if (!Array.isArray(rows)) rows = [];
+    let salvaged = 0;
+    let callerRetries = false;
+    if (response.truncated) {
+      // 截断前已完整写出的条目照常校验使用，只有缺的部分需要再请求。
+      if (!rows.length) {
+        const partial = validateRows(salvageTruncatedRows(response.content));
+        rows = Array.isArray(partial) ? partial : [];
+        salvaged = rows.length;
+      }
+      _aiTruncations++;
+      _aiSalvagedRows += salvaged;
+      const usage = response.reasoningTokens > 0
+        ? `；输出 ${response.completionTokens} tokens，其中思考 ${response.reasoningTokens}`
+        : response.completionTokens > 0 ? `；输出 ${response.completionTokens} tokens` : '';
+      console.warn(`  [AI] ${response.model}: 输出被截断，从中抢救 ${salvaged} 条有效评分${usage}`);
+      // 调用方返回 true 表示会把缺的节目拆成更小的批次再请求，这里就不再原样重发同一批。
+      callerRetries = onTruncation?.(salvaged) === true;
+    }
+    if (rows.length > 0) {
       _aiConsecutiveFailures = 0;
       _aiSuccessfulBatches++;
       // 固定模型成功时保留请求所用的 ID；响应可能报告不带 :free 的规范名，不能因此丢失固定。
@@ -2141,8 +2179,9 @@ async function callModelsAPI(messages, {
       console.log(`  [AI] 使用 OpenRouter: ${response.model}${pinned ? '（沿用上次成功模型）' : ''}`);
       return rows;
     }
-    console.warn(`  [AI] ${response.model}: 返回内容未通过当前批次校验${response.truncated ? '（输出被截断）' : ''}`);
-    if (response.truncated && onTruncation) return [];
+    if (!response.truncated) console.warn(`  [AI] ${response.model}: 返回内容未通过当前批次校验`);
+    // 截断说明模型可用、只是这一批太大；缩小批次重试不算连续失败，也不放弃固定模型。
+    if (callerRetries) return [];
     if (pinned) _aiPreferredModel = '';
   }
 
@@ -2160,6 +2199,8 @@ async function _callEndpoint(url, model, token, messages, temperature, timeout, 
   const headers = { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' };
   const payload = { model, messages, temperature, max_tokens: AI_MAX_TOKENS };
   if (responseSchema) payload.response_format = { type: 'json_schema', json_schema: responseSchema };
+  const limitReasoning = model !== OPENROUTER_FREE_MODEL && _aiReasoningModels.has(model) && !_aiReasoningRejected.has(model);
+  if (limitReasoning) payload.reasoning = { ...AI_REASONING_LIMIT };
   payload.provider = { require_parameters: true };
 
   const ctrl = new AbortController();
@@ -2182,6 +2223,12 @@ async function _callEndpoint(url, model, token, messages, temperature, timeout, 
     if (!r.ok) {
       await r.body?.cancel?.().catch(() => {});
       console.warn(`  [AI] ${model}: HTTP ${r.status}`);
+      if (limitReasoning && (r.status === 400 || r.status === 404)) {
+        // 该模型不接受思考量参数：本轮之后按原样请求它。
+        _aiReasoningRejected.add(model);
+        console.warn(`  [AI] ${model}: 不接受思考量限制参数，本轮之后不再附带`);
+        return { reasoningRejected: true };
+      }
       if (r.status === 401 || r.status === 402 || r.status === 403) {
         stopAICalls(`OpenRouter 拒绝请求 (HTTP ${r.status})`, r.status === 402 ? 'credit' : 'auth');
       }
@@ -2192,8 +2239,15 @@ async function _callEndpoint(url, model, token, messages, temperature, timeout, 
     const choice = data?.choices?.[0];
     const content = choice?.message?.content;
     const truncated = choice?.finish_reason === 'length';
+    const completionTokens = Math.max(0, safeNumber(data?.usage?.completion_tokens));
+    const reasoningTokens = Math.max(0, safeNumber(data?.usage?.completion_tokens_details?.reasoning_tokens));
+    const reasoningText = choice?.message?.reasoning;
+    if (reasoningTokens > 0 || (typeof reasoningText === 'string' && reasoningText.trim())) {
+      // 只记录具体模型；路由 ID 本身不是模型，不能据此附带参数。
+      for (const id of [model, routedModel]) if (id && id !== OPENROUTER_FREE_MODEL) _aiReasoningModels.add(id);
+    }
     if (truncated || (typeof content === 'string' && content.trim())) {
-      return { content: typeof content === 'string' ? content : '', model: routedModel, truncated };
+      return { content: typeof content === 'string' ? content : '', model: routedModel, truncated, completionTokens, reasoningTokens };
     }
     // OpenRouter 可能以 HTTP 200 返回上游错误对象或空内容；记录分类以便定位，下一次尝试可能路由到其他模型。
     const reason = data?.error
@@ -2345,6 +2399,45 @@ function parseJSONArrayResponse(resp) {
   return [];
 }
 
+// 被 max_tokens 截断的 {"results":[{…},{…},{"id":"… 无法整体解析，
+// 但截断点之前已完整闭合的对象是有效输出；逐个取出，交给调用方的批次校验。
+function salvageTruncatedRows(resp) {
+  if (typeof resp !== 'string' || !resp) return [];
+  const keyed = /"results"\s*:\s*\[/u.exec(resp);
+  const start = keyed ? keyed.index + keyed[0].length - 1 : resp.indexOf('[');
+  if (start < 0) return [];
+  const rows = [];
+  let depth = 0;
+  let objectStart = -1;
+  let inString = false;
+  let escape = false;
+  for (let i = start + 1; i < resp.length; i++) {
+    const ch = resp[i];
+    if (escape) { escape = false; continue; }
+    if (inString) {
+      if (ch === '\\') escape = true;
+      else if (ch === '"') inString = false;
+      continue;
+    }
+    if (ch === '"') inString = true;
+    else if (ch === '{' || ch === '[') {
+      if (depth === 0 && ch === '{') objectStart = i;
+      depth++;
+    } else if (ch === '}' || ch === ']') {
+      if (depth === 0) break;
+      depth--;
+      if (depth === 0 && ch === '}' && objectStart >= 0) {
+        try {
+          const row = JSON.parse(resp.slice(objectStart, i + 1));
+          if (row && typeof row === 'object' && !Array.isArray(row)) rows.push(row);
+        } catch {}
+        objectStart = -1;
+      }
+    }
+  }
+  return rows;
+}
+
 function buildAIResponseSchema(name, ids, properties, required) {
   const allowedIds = [...new Set(ids.map(id => safeText(id, 200)).filter(Boolean))];
   return {
@@ -2491,8 +2584,9 @@ async function aiScoreShows(shows) {
   const results = new Map();
   let batchSize = AI_BATCH_SIZE;
 
+  // 截断后缩小批次：已抢救出 k 条说明这批大约只装得下 k 条，否则减半；最小 1 部。
   const runBatch = async ({ category, shows: batch }) => {
-    let truncated = false;
+    let shrinkTo = 0;
     const systemPrompt = category === 'variety' ? AI_VARIETY_SCORE_SYSTEM : AI_KDRAMA_SCORE_SYSTEM;
     const items = batch.map(s => ({
       id: safeText(s.id, 200),
@@ -2513,7 +2607,14 @@ async function aiScoreShows(shows) {
     ], {
       responseSchema: buildAIResponseSchema(`iyf_${category}_scores`, allowedIds, AI_RECOMMENDATION_PROPERTIES, AI_RECOMMENDATION_REQUIRED),
       validateRows: candidateRows => validateAIResultRows(candidateRows, allowedIds, validateAIRecommendation),
-      onTruncation: batch.length > AI_SHORT_BATCH_SIZE ? () => { truncated = true; } : undefined,
+      onTruncation: salvaged => {
+        const next = Math.max(1, Math.min(batchSize, AI_SHORT_BATCH_SIZE, batch.length - 1,
+          salvaged > 0 ? salvaged : Math.ceil(batch.length / 2)));
+        // 单部仍被截断时没有更小的批次可拆，交给本次调用的第二次尝试（可能路由到别的模型）。
+        if (next >= batch.length) return false;
+        shrinkTo = next;
+        return true;
+      },
     });
 
     for (const item of rows) {
@@ -2525,16 +2626,17 @@ async function aiScoreShows(shows) {
         inputHash: aiScoreInputHash(show),
       });
     }
-    return truncated;
+    return shrinkTo;
   };
   const needsScore = show => !results.has(String(show.id));
   const runPass = async queue => {
     let batches = planAIScoreBatches(queue, scoringNow, batchSize);
     while (batches.length && aiAvailable()) {
       const batch = batches.shift();
-      if (await runBatch(batch)) {
-        batchSize = AI_SHORT_BATCH_SIZE;
-        // 已确认超过输出预算，按短批次继续原队列，保留已收到的有效评分。
+      const shrinkTo = await runBatch(batch);
+      if (shrinkTo) {
+        batchSize = shrinkTo;
+        // 已确认超过输出预算：只把这一批里还缺的节目和其余队列按更小的批次重排，已收到的有效评分保留。
         console.log(`  [AI] 输出被截断，本轮剩余评分改为每批最多 ${batchSize} 个节目`);
         batches = planAIScoreBatches([...batch.shows, ...batches.flatMap(item => item.shows)].filter(needsScore), scoringNow, batchSize);
       }
@@ -2552,8 +2654,12 @@ async function aiScoreShows(shows) {
   // 仍未拿到新分的节目：哈希未变的旧分继续参与排序（isUsableAIScore），下次运行再刷新。
   const missed = toScore.filter(needsScore);
   _aiScoreMissed = missed.length;
-  if (missed.length > 0) console.log(`  [AI] ${missed.length} 部未返回评分（${missed.filter(s => isUsableAIScore(s)).length} 部沿用旧分），下次运行自动补上`);
+  const keptOld = missed.filter(s => isUsableAIScore(s, scoringNow)).length;
+  if (missed.length > 0) console.log(`  [AI] ${missed.length} 部未返回评分（${keptOld} 部沿用旧分），下次运行自动补上`);
   console.log(`  [AI] 获取到 ${results.size} 条评分结果`);
+  console.log(`  [AI] 评分汇总: 应评分 ${toScore.length} 部，新评分 ${results.size} 部，沿用旧分 ${keptOld} 部，`
+    + `暂无 AI 分 ${missed.length - keptOld} 部；AI 请求累计 ${_aiRequestCount} 次，`
+    + `其中 ${_aiTruncations} 次输出被截断，从截断输出中抢救 ${_aiSalvagedRows} 部`);
   return results;
 }
 
