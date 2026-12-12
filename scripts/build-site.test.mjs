@@ -31,6 +31,26 @@ function createBuildFixture(directory, sourceData = JSON.parse(read(join(root, '
   return directory;
 }
 
+test('production builds reject any empty public category before writing output', t => {
+  const temporary = mkdtempSync(join(tmpdir(), 'iyf-empty-catalog-'));
+  t.after(() => rmSync(temporary, { recursive: true, force: true }));
+  const publicCategories = ['koreanDramas', 'chineseVariety'];
+  for (const [index, categories] of [...publicCategories.map(category => [category]), publicCategories].entries()) {
+    const source = JSON.parse(read(join(root, 'data/shows.json')));
+    for (const category of categories) {
+      source[category] = [];
+      source.stats[category] = 0;
+    }
+    const sourceRoot = createBuildFixture(join(temporary, `source-${index}`), source);
+    const output = join(sourceRoot, 'site');
+    const result = build(output, sourceRoot);
+    assert.ifError(result.error);
+    assert.equal(result.status, 1, result.stdout);
+    for (const category of categories) assert.match(result.stderr, new RegExp(`${category} must contain at least one show`, 'u'));
+    assert.equal(existsSync(output), false);
+  }
+});
+
 for (const [script, sourceFile] of [
   ['build-public-data.mjs', 'data/shows.json'],
   ['build-site-index.mjs', 'index.html'],

@@ -18,8 +18,6 @@ function snapshot(overrides = {}) {
     sourcePagesSucceeded: 30,
     sourcePagesMeaningful: 28,
     stats: { koreanDramas: 70, chineseVariety: 110, otherDramas: 12, totalScraped: 400 },
-    koreanDramas: [],
-    chineseVariety: [],
     ...overrides,
   };
 }
@@ -37,6 +35,12 @@ test('a missing aiRunStatus is tolerated', () => {
   assert.deepEqual(result.errors, []);
   assert.deepEqual(result.warnings, []);
   assert.match(renderSummary(snapshot(), result), /\| AI 状态 \| 未记录 \|/u);
+});
+
+test('empty public categories are unhealthy even with a fresh snapshot', () => {
+  const data = snapshot({ koreanDramas: [], chineseVariety: [] });
+  const result = evaluateHealth(data, { now: NOW });
+  assert.deepEqual(result.errors, ['韩剧推荐列表为空', '综艺推荐列表为空']);
 });
 
 test('search fallback and unknown source kinds only warn', () => {
