@@ -1289,7 +1289,7 @@
     "title": "综艺大热门",
     "year": 2014,
     "mediaType": "综艺",
-    "url": "https://image.tmdb.org/t/p/original/kDTwqBN8uAO1k95hfgV0GZfIONN.jpg",
+    "url": "https://image.tmdb.org/t/p/original/iHrCB90DBSVVIZfS7DHji6mhxZV.jpg",
     "source": "tmdb",
     "version": 16,
     "query": "綜藝大熱門",
@@ -1302,7 +1302,14 @@
     "wikidataId": "Q15895086",
     "cachedAt": "2026-08-23T16:34:15.441Z",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-21T07:26:41.179Z"
+    "externalMetadataCheckedAt": "2026-11-21T07:26:41.179Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/iHrCB90DBSVVIZfS7DHji6mhxZV.jpg",
+      "width": 1920,
+      "height": 2841,
+      "nextAt": 1804882416332
+    }
   },
   "isyLQyASOyy0": {
     "title": "喜剧总动员",
@@ -1327,7 +1334,7 @@
       "url": "https://image.tmdb.org/t/p/original/dXrUTn0TD8Dh6TnjSNneKYICRJ9.jpg",
       "width": 500,
       "height": 750,
-      "nextAt": 1797075831132
+      "nextAt": 1797365616110
     }
   },
   "Cj4bMbQNsF3": {
@@ -1353,7 +1360,7 @@
       "url": "https://image.tmdb.org/t/p/original/aYSV4d5CmOG8fFb8qXFGfBky2d9.jpg",
       "width": 500,
       "height": 750,
-      "nextAt": 1797075831137
+      "nextAt": 1797365616188
     }
   },
   "0gzV9zdAg5e": {
@@ -1605,7 +1612,14 @@
     "wikidataId": "",
     "cachedAt": "2026-08-23T16:34:17.597Z",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-21T19:30:27.438Z"
+    "externalMetadataCheckedAt": "2026-11-21T19:30:27.438Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/xuS1maDKsPz1TPlRLAnCbBYgRv2.jpg",
+      "width": 1000,
+      "height": 1405,
+      "nextAt": 1804882416241
+    }
   },
   "zbSYqIao0pB": {
     "title": "露营俱乐部",
@@ -1624,7 +1638,14 @@
     "wikidataId": "",
     "cachedAt": "2026-08-23T16:34:15.175Z",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-20T22:50:52.419Z"
+    "externalMetadataCheckedAt": "2026-11-20T22:50:52.419Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/qAO9OhXiAqvWt6O6rOqvk5dMaQq.jpg",
+      "width": 1500,
+      "height": 2250,
+      "nextAt": 1804882416305
+    }
   },
   "9oo4bay48uO": {
     "title": "美食告白记",
@@ -1649,7 +1670,7 @@
       "url": "https://image.tmdb.org/t/p/original/naFWSWYETogs3Lx4DQJBfQMn0TL.jpg",
       "width": 500,
       "height": 750,
-      "nextAt": 1797075831172
+      "nextAt": 1797365616216
     }
   },
   "jYWMjbpslLB": {
@@ -2646,7 +2667,14 @@
     "doubanMatchedTitle": "密室大逃脱 第八季",
     "doubanMatchedSeasonNumber": 8,
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-24T00:05:18.421Z"
+    "externalMetadataCheckedAt": "2026-11-24T00:05:18.421Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/t3r5eqxwONYs5AQqhxd4uZp7aOI.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1804882416302
+    }
   },
   "7euCZd6epLB": {
     "title": "心动的信号第9季",
@@ -2731,7 +2759,14 @@
     "externalMetadataCheckedAt": "2026-11-13T06:58:14.482Z",
     "doubanId": "37814458",
     "doubanMatchedTitle": "中餐厅 第十季",
-    "doubanMatchedSeasonNumber": 10
+    "doubanMatchedSeasonNumber": 10,
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/t6Tcysu5yULIiiyqrP0WhEwXNwk.jpg",
+      "width": 1672,
+      "height": 2508,
+      "nextAt": 1804882416309
+    }
   },
   "y03WGrOpLlG": {
     "title": "你好时光第2季",
@@ -3233,7 +3268,14 @@
     "doubanMatchedTitle": "极限挑战 第一季",
     "doubanMatchedSeasonNumber": 1,
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-19T20:49:59.855Z"
+    "externalMetadataCheckedAt": "2026-11-19T20:49:59.855Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/z9mYdBBSWzq85Oe6zeLHakRYUuZ.jpg",
+      "width": 848,
+      "height": 1200,
+      "nextAt": 1797365616271
+    }
   },
   "BJM8WxBHDeB": {
     "title": "脱口秀和Ta的朋友们第3季",
@@ -3463,7 +3505,7 @@
       "url": "https://image.tmdb.org/t/p/original/Acq5TAAV7fH9Yy93DaJvxyEPPdF.jpg",
       "width": 500,
       "height": 750,
-      "nextAt": 1797075831135
+      "nextAt": 1797365616178
     }
   },
   "bP71pZj8e7B": {
@@ -7174,7 +7216,7 @@
       "url": "https://image.tmdb.org/t/p/original/rlPmAOfTbNIEynbN2EhIrDPLA4.jpg",
       "width": 500,
       "height": 750,
-      "nextAt": 1797075831171
+      "nextAt": 1797365616174
     }
   },
   "7ZGzzuqLU6l": {
@@ -7290,7 +7332,7 @@
       "url": "https://image.tmdb.org/t/p/original/3last0MTMjt6B8beJKv6cdx09MS.jpg",
       "width": 770,
       "height": 1080,
-      "nextAt": 1797075831178
+      "nextAt": 1797365616219
     }
   },
   "GcrCssMdToA": {
@@ -8180,7 +8222,14 @@
     "doubanMatchedTitle": "触及真心",
     "doubanMatchedSeasonNumber": 0,
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-18T20:43:29.763Z"
+    "externalMetadataCheckedAt": "2026-11-18T20:43:29.763Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/cWdxiZwTxzqHkD2HKrETwTcwCRy.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1804882416240
+    }
   },
   "qmzJmjDCZaQ": {
     "title": "社内相亲",
@@ -9427,7 +9476,7 @@
     "imdbUrl": "",
     "wikidataId": "",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-08T04:47:12.673Z",
+    "externalMetadataCheckedAt": "2026-12-12T20:13:36.552Z",
     "cachedAt": "2026-11-08T04:47:12.676Z",
     "posterInspection": {
       "version": 1,
@@ -9454,7 +9503,7 @@
     "imdbUrl": "",
     "wikidataId": "",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-08T04:47:12.679Z",
+    "externalMetadataCheckedAt": "2026-12-12T20:13:36.550Z",
     "cachedAt": "2026-11-08T04:47:12.681Z",
     "posterInspection": {
       "version": 1,
@@ -9491,8 +9540,8 @@
     "wikipediaUrl": "https://ko.wikipedia.org/wiki/%EB%A7%88%EB%8B%88%EB%98%90%ED%81%B4%EB%9F%BD",
     "imdbUrl": "https://www.imdb.com/title/tt39755723/",
     "wikidataId": "Q139622572",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-08T04:47:13.563Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-12T20:13:36.716Z",
     "cachedAt": "2026-11-08T04:47:13.565Z",
     "posterInspection": {
       "version": 1,
@@ -9523,7 +9572,7 @@
     "imdbUrl": "https://www.imdb.com/title/tt38810320/",
     "wikidataId": "",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-08T04:47:13.616Z",
+    "externalMetadataCheckedAt": "2026-12-12T20:13:36.883Z",
     "cachedAt": "2026-11-08T04:47:13.618Z",
     "posterInspection": {
       "version": 1,
@@ -9549,8 +9598,8 @@
     "wikipediaUrl": "https://zh.wikipedia.org/wiki/%E9%84%89%E6%9D%91%E9%AD%94%E9%AB%AE%E5%B8%AB",
     "imdbUrl": "https://www.imdb.com/title/tt39168318/",
     "wikidataId": "Q137382345",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-08T04:47:13.718Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-12T20:13:36.718Z",
     "cachedAt": "2026-11-08T04:47:13.720Z",
     "posterInspection": {
       "version": 1,
@@ -9576,8 +9625,8 @@
     "wikipediaUrl": "https://zh.wikipedia.org/wiki/%E6%B3%B0%E6%A2%A8%E7%9A%84%E8%AA%B2%E5%BE%8C%E8%A1%A8%E6%BC%94%E7%8F%AD",
     "imdbUrl": "https://www.imdb.com/title/tt40115695/",
     "wikidataId": "Q141106055",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-08T04:47:13.778Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-12T20:13:36.767Z",
     "cachedAt": "2026-11-08T04:47:13.781Z",
     "posterInspection": {
       "version": 1,
@@ -10676,7 +10725,14 @@
     "wikidataId": "",
     "cachedAt": "2026-08-23T16:34:13.084Z",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-20T02:23:18.553Z"
+    "externalMetadataCheckedAt": "2026-11-20T02:23:18.553Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/77QFDqbgiLVkdp9lDDlsp6Lmuen.jpg",
+      "width": 1680,
+      "height": 2521,
+      "nextAt": 1804882416331
+    }
   },
   "EhgEl9UCdw9": {
     "title": "欢乐喜剧人",
@@ -10721,7 +10777,14 @@
     "wikidataId": "Q60150038",
     "cachedAt": "2026-08-23T16:34:13.569Z",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-20T13:39:42.905Z"
+    "externalMetadataCheckedAt": "2026-11-20T13:39:42.905Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/jW6hKB6LF6rvvab5mix9tYShcJc.jpg",
+      "width": 1078,
+      "height": 1617,
+      "nextAt": 1804882416213
+    }
   },
   "dlcok0hjPz0": {
     "title": "问问星星吧",
@@ -11459,7 +11522,14 @@
     "cachedAt": "2026-11-13T06:58:14.997Z",
     "doubanId": "36860180",
     "doubanMatchedTitle": "王牌对王牌 第九季",
-    "doubanMatchedSeasonNumber": 9
+    "doubanMatchedSeasonNumber": 9,
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/dJLq9SHSJ04sVghgStXR1ypGHDA.jpg",
+      "width": 1000,
+      "height": 1500,
+      "nextAt": 1804882416247
+    }
   },
   "KEujNGBCxH1": {
     "title": "萌探探探案第3季",
@@ -11656,7 +11726,14 @@
     "cachedAt": "2026-11-13T06:58:17.767Z",
     "doubanId": "37453965",
     "doubanMatchedTitle": "向往的生活 第八季",
-    "doubanMatchedSeasonNumber": 8
+    "doubanMatchedSeasonNumber": 8,
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/vyKJRdzZaOyWTJt62O3vBTbdz96.jpg",
+      "width": 1000,
+      "height": 1500,
+      "nextAt": 1804882416280
+    }
   },
   "bRFNfg1VVD1": {
     "title": "喜人奇妙夜第2季",
@@ -12016,7 +12093,14 @@
     "wikidataId": "Q20645067",
     "externalMetadataState": "complete",
     "externalMetadataCheckedAt": "2026-11-15T00:58:12.049Z",
-    "cachedAt": "2026-11-15T00:58:12.051Z"
+    "cachedAt": "2026-11-15T00:58:12.051Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/toTfqoUuvj1lcRmJsTtWQgKOHFP.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1804882416281
+    }
   },
   "I4zceGNoIaS": {
     "title": "我们的歌第2季",
@@ -13093,7 +13177,7 @@
     "imdbUrl": "https://www.imdb.com/title/tt39168318/",
     "wikidataId": "Q137382345",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-08T02:20:21.990Z",
+    "externalMetadataCheckedAt": "2026-12-12T20:13:36.718Z",
     "cachedAt": "2026-11-29T20:43:23.098Z",
     "posterInspection": {
       "version": 1,
@@ -13668,5 +13752,16 @@
       "height": 1536,
       "nextAt": 1804800631933
     }
+  },
+  "cMdXWJSAew8": {
+    "title": "宇宙闪烁请注意第2季",
+    "year": 2026,
+    "mediaType": "综艺",
+    "source": "tmdb",
+    "version": 16,
+    "negativeLookupVersion": 2,
+    "regional": "大陆",
+    "notFound": true,
+    "cachedAt": "2026-12-12T20:13:38.264Z"
   }
 }

@@ -6394,13 +6394,13 @@
     ]
   },
   "2026-12-12": {
-    "timestamp": "2026-12-12T05:58:51.903Z",
-    "totalFound": 6,
+    "timestamp": "2026-12-12T20:13:35.372Z",
+    "totalFound": 7,
     "shows": [
       {
         "title": "医到孤岛爱上你",
         "score": 7.1,
-        "playCount": 455339,
+        "playCount": 455425,
         "year": 2026,
         "actor": "李宰旭,辛睿恩,洪民基,李秀敬",
         "source": "api_index",
@@ -6411,12 +6411,12 @@
       },
       {
         "title": "神之珠",
-        "score": 7.1,
-        "playCount": 83905,
+        "score": 6.9,
+        "playCount": 88053,
         "year": 2026,
         "actor": "安普贤,李星民,尹筠相,金秀贤,河允庆",
         "source": "api_index",
-        "updateStatus": "更新到02",
+        "updateStatus": "更新到03",
         "contentType": "剧情",
         "mediaType": "电视剧",
         "regional": "韩国"
@@ -6424,7 +6424,7 @@
       {
         "title": "方糖之声",
         "score": 8.1,
-        "playCount": 52618,
+        "playCount": 53302,
         "year": 2026,
         "actor": "",
         "source": "api_index",
@@ -6436,7 +6436,7 @@
       {
         "title": "摩登音乐秀",
         "score": 3.9,
-        "playCount": 22284,
+        "playCount": 22302,
         "year": 2018,
         "actor": "臧鸿飞,ice,满舒克,马俊,阿肆,彭坦",
         "source": "search",
@@ -6468,6 +6468,18 @@
         "contentType": "",
         "mediaType": "综艺",
         "regional": "韩国"
+      },
+      {
+        "title": "宇宙闪烁请注意第2季",
+        "score": 0,
+        "playCount": 6015,
+        "year": 2026,
+        "actor": "黄晓明,黄子韬,刘耀文,邵子恒,王鹤棣,于洋",
+        "source": "api_index",
+        "updateStatus": "更新到20261212(第1期(二))",
+        "contentType": "真人秀",
+        "mediaType": "综艺",
+        "regional": "大陆"
       }
     ]
   }
