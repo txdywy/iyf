@@ -124,7 +124,7 @@ function createApp(fetchImpl = async () => { throw new Error('unexpected fetch')
     'showGrid', 'loading', 'empty', 'emptyMessage', 'emptyAction', 'loadMore', 'loadMoreButton',
     'loadMoreStatus', 'resetFilters', 'resultSummary', 'statTotal', 'statOngoing', 'statComplete',
     'statHighScore', 'updateInfo', 'yearTabLabel', 'varietyYearTabLabel', 'mainContent',
-    'filterToggle', 'playableFilterGroup', 'quickFilters',
+    'filterToggle', 'playableFilterGroup', 'quickFilters', 'pickShow', 'categories', 'moreTabs', 'app',
   ]) elements.set(id, element(id));
   elements.set('filterPlayable', Object.assign(element('filterPlayable'), { checked: false }));
   for (const [id, value] of [['filterStatus', 'all'], ['filterScore', '0'], ['sortBy', 'recommend'], ['searchInput', '']]) {
@@ -1285,15 +1285,15 @@ test('compact cards keep a few poster badges while the detail sheet carries the 
   await client.helpers.loadData();
   const markup = client.elements.showGrid.innerHTML;
   const poster = markup.match(/<div class="card-badges">([\s\S]*?)<\/div>/u)?.[1] || '';
-  assert.match(poster, /badge-ai">AI 91<span class="sr-only">/u);
+  assert.doesNotMatch(poster, /badge-ai/u);
   assert.match(poster, /badge-new">新加入</u);
   assert.doesNotMatch(poster, /badge-score|badge-ongoing|badge-playable/u, 'score, status and playability are shown outside the badge stack');
   assert.doesNotMatch(markup, /card-new-badge|badge-new-flag|>NEW<|>新剧</u, 'a show carries only one new marker');
-  assert.match(markup, /<span class="card-play-tag">可播放<\/span>/u);
+  assert.match(markup, /<span class="sr-only">可播放<\/span>/u);
   assert.match(markup, /<p class="card-sub"><span class="card-score">[\s\S]*?8\.6<\/span><span class="card-status ongoing">/u);
   assert.doesNotMatch(markup, /card-desc|card-links|card-action|card-mark"/u, 'descriptions, links and actions live in the detail sheet');
   const detail = client.helpers.renderDetail(data.koreanDramas[0]);
-  for (const badge of ['badge-playable">可播放', 'AI 推荐 91', '8.6', 'badge-new">新加入', 'badge-ongoing">连载']) assert.ok(detail.includes(badge), badge);
+  for (const badge of ['badge-playable">可播放', 'AI 推荐 91', '8.6', 'badge-new">新加入']) assert.ok(detail.includes(badge), badge);
   const css = readFileSync(new URL('../css/style.css', import.meta.url), 'utf8');
   assert.match(css, /@media \(max-width: 480px\) \{\s*\.show-grid\.is-compact \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\); gap: 10px; \}/u,
     'narrow screens show three posters per row, matching the poster sizes attribute');
@@ -1319,8 +1319,8 @@ test('playable cards carry a badge and a watch action while other cards offer a 
   helpers.setAllData(data);
   helpers.switchTab('korean', { animate: false });
   const [playableCard, infoCard] = cardMarkup(elements);
-  assert.match(playableCard, /card-play-tag">可播放</u);
-  assert.doesNotMatch(infoCard, /card-play-tag/u);
+  assert.match(playableCard, /sr-only">可播放</u);
+  assert.match(infoCard, /card-play-tag/u);
   const [playable, info] = data.koreanDramas.map(show => helpers.renderDetail(show));
   assert.match(playable, /badge-playable">可播放</u);
   assert.match(playable, /class="card-action primary" href="https:\/\/www\.yfsp\.tv\/play\/a"[^>]*>去观看/u);
@@ -1348,7 +1348,7 @@ test('the playable-only filter persists in the URL, stays bookmark-compatible an
   assert.deepEqual(renderedTitles(elements), ['剧目2']);
   assert.match(elements.resultSummary.textContent, /可播放/u);
   assert.equal(elements.resetFilters.hidden, false);
-  assert.equal(elements.filterToggle.textContent, '筛选与排序（1）');
+  assert.equal(elements.filterToggle.textContent, '筛选（1）');
 
   Object.assign(location, { search: '', hash: '#korean' });
   helpers.handleUrlStateChange();
@@ -1459,12 +1459,12 @@ test('cards show one new marker, no internal discovery label and only high AI ma
   let cards = cardMarkup(elements);
   assert.equal((cards[0].match(/badge-new">新加入</gu) || []).length, 1, 'one new marker per card');
   assert.doesNotMatch(cards[0], /新发现|>新剧</u);
-  assert.match(cards[0], /badge-ai">AI 88<span class="sr-only">分（AI 推荐，口味匹配度，满分100）<\/span>/u);
+  assert.doesNotMatch(cards[0], /badge-ai/u);
   assert.match(helpers.renderDetail(data.koreanDramas[0]), /badge-ai"><span aria-hidden="true">🤖<\/span> AI 推荐 88<span class="sr-only">/u);
   assert.match(cards[1], /badge-new">新剧</u);
   assert.doesNotMatch(cards[1], /badge-ai/u, 'scores below 70 are not highlighted');
   assert.doesNotMatch(helpers.renderDetail(data.koreanDramas[1]), /badge-ai/u);
-  assert.match(cards[2], /AI 70/u);
+  assert.match(helpers.renderDetail(data.koreanDramas[2]), /AI 推荐 70/u);
   assert.doesNotMatch(cards[2], /badge-new/u);
   assert.match(cards[3], /badge-new">新加入</u, 'a recent arrival is marked regardless of release year');
 
@@ -1601,7 +1601,7 @@ test('the schedule tab hides recommendation-only sorts and filters and restores 
   elements.filterPlayable.checked = true;
   elements.filterStatus.value = 'complete';
   elements.filterStatus.dispatch('change');
-  assert.equal(elements.filterToggle.textContent, '筛选与排序（2）');
+  assert.equal(elements.filterToggle.textContent, '筛选（2）');
 
   await helpers.switchTab('tvmaze');
   assert.equal(option('sort', 'popular').hidden, true);
@@ -1609,7 +1609,7 @@ test('the schedule tab hides recommendation-only sorts and filters and restores 
   assert.equal(elements.playableFilterGroup.hidden, true);
   assert.equal(elements.filterStatus.value, 'all', 'a hidden selected option falls back to the visible default');
   assert.match(elements.showGrid.innerHTML, /时间表节目/u, 'the hidden playable filter does not empty the schedule');
-  assert.equal(elements.filterToggle.textContent, '筛选与排序');
+  assert.equal(elements.filterToggle.textContent, '筛选');
 
   helpers.switchTab('korean', { animate: false });
   assert.equal(option('sort', 'popular').hidden, false);
@@ -2203,7 +2203,7 @@ test('the weekly hot tab shows chart ranks, the chart period and accessible comp
   const data = hotSnapshot();
   helpers.setAllData(data);
   helpers.switchTab('hot', { animate: false });
-  assert.match(elements.showGrid.innerHTML, /<span class="badge badge-rank">第3<span class="sr-only">/u);
+  assert.match(elements.showGrid.innerHTML, /<span class="badge badge-rank">原榜第3名<span class="sr-only">/u);
   assert.match(elements.resultSummary.textContent, /榜期 2026-11-09 至 2026-11-15/u);
   const detail = helpers.renderDetail(data.koreanHot.shows[0]);
   assert.doesNotMatch(detail, /class="card-action"[^>]*>Netflix/u, 'evidence is not a heavy full-width button');
@@ -2627,4 +2627,28 @@ test('a missing requested detail does not poison a concurrent valid row from the
   await new Promise(resolve => setImmediate(resolve));
   assert.match(pane.innerHTML, /完好的节目简介/u);
   assert.doesNotMatch(pane.innerHTML, /重试简介/u);
+});
+
+test('discovery navigation expands and the picker opens different eligible shows', () => {
+  const client = createApp();
+  const { helpers, elements } = client;
+  const { dialog, content } = detailDialog(client);
+  helpers.setAllData(snapshot(2));
+  helpers.bindTabs();
+  helpers.switchTab('korean', { animate: false });
+  elements.moreTabs.dispatch('click');
+  assert.equal(elements.categories.classList.contains('expanded'), true);
+  assert.equal(elements.pickShow.hidden, false);
+  elements.pickShow.dispatch('click');
+  assert.equal(dialog.open, true);
+  const first = content.innerHTML;
+  dialog.close();
+  elements.pickShow.dispatch('click');
+  assert.notEqual(content.innerHTML, first);
+  dialog.close();
+  helpers.switchTab('mine', { animate: false });
+  assert.equal(elements.pickShow.hidden, true);
+  assert.equal(elements.app.classList.contains('empty-list'), true);
+  elements.emptyAction.onclick();
+  assert.equal(elements.app.classList.contains('empty-list'), false);
 });

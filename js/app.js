@@ -425,10 +425,11 @@
     if (!allData) return;
     const el = document.getElementById('updateInfo');
     if (!el) return;
+    el.title = '';
     if (activeTabName === 'hot') {
       const hot = allData.koreanHot;
       const stale = hot && Date.now() - Date.parse(`${hot.weekEnd}T23:59:59+09:00`) > 10 * DAY_MS;
-      const label = hot ? `榜期 ${hot.weekStart} 至 ${hot.weekEnd}${stale ? ' · 最近一期，等待更新' : ''} · 按周榜展示` : '暂无可核实的热播周榜';
+      const label = hot ? (stale ? '最近一期，等待更新' : '热播周榜') : '暂无可核实的热播周榜';
       const text = `${label}${notice}`;
       if (el.textContent !== text) el.textContent = text;
       return;
@@ -451,6 +452,11 @@
     const freshnessNotice = freshness.label ? ` · ${freshness.label}` : '';
     const staleNotice = freshness.stale && !(refreshedSince && !refreshedSince.stale) ? ' · 数据可能过期' : '';
     const text = `最后更新: ${timeStr}${freshnessNotice} · 共 ${kr} 部韩剧 · ${vr} 档综艺${sourceNotice}${staleNotice}${notice}`;
+    if (!notice && !degraded && !freshness.stale && freshness.label) {
+      el.title = text;
+      if (el.textContent !== freshness.label) el.textContent = freshness.label;
+      return;
+    }
     // role=status 会朗读每次写入；内容未变时不重复播报。
     if (el.textContent !== text) el.textContent = text;
   }
@@ -694,7 +700,23 @@
   }
 
   // ── 标签切换 ──────────────────────────────────────────
+  function expandCategories(open) {
+    document.getElementById('categories')?.classList.toggle('expanded', open);
+    document.getElementById('moreTabs')?.setAttribute('aria-expanded', String(open));
+  }
+
   function bindTabs() {
+    const more = document.getElementById('moreTabs');
+    more?.addEventListener('click', () => expandCategories(more.getAttribute('aria-expanded') !== 'true'));
+    let lastPick;
+    document.getElementById('pickShow')?.addEventListener('click', () => {
+      const unseen = _filteredShows.filter(show => getShowMark(show) !== 'seen');
+      const pool = unseen.length ? unseen : _filteredShows;
+      const choices = pool.length > 1 ? pool.filter(show => show !== lastPick) : pool;
+      if (!choices.length || activeTabName === 'tvmaze') return;
+      lastPick = choices[Math.floor(Math.random() * choices.length)];
+      openDetail(lastPick);
+    });
     const tabs = [...document.querySelectorAll('.tab')];
     tabs.forEach(btn => {
       btn.addEventListener('click', () => selectTabByUser(btn.dataset.tab));
@@ -709,6 +731,7 @@
         else if (event.key === 'End') nextIndex = visibleTabs.length - 1;
         if (nextIndex == null) return;
         event.preventDefault();
+        expandCategories(true);
         visibleTabs[nextIndex].focus({ preventScroll: true });
         // 方向键只是在标签间移动：替换当前历史记录，不为途经的每个标签留一条；
         // 途经时间表时稍等片刻再请求，连续按键不会发出又取消外部请求。
@@ -756,6 +779,10 @@
     const sortSelect = document.getElementById('sortBy');
     if (rememberSort && sortSelect?.value) _tabSortPreferences.set(activeTabName, sortSelect.value);
     activeTabName = tab;
+    expandCategories(!['korean', 'variety', 'hot', 'mine'].includes(tab));
+    const picker = document.getElementById('pickShow');
+    if (picker) picker.hidden = true;
+    document.getElementById('app')?.classList.toggle('empty-list', false);
     updateHotTabVisibility();
     if (sortSelect) sortSelect.value = _tabSortPreferences.get(tab) || DEFAULT_SORT_BY_TAB[tab] || 'recommend';
     updateTabSpecificControls();
@@ -904,6 +931,7 @@
         select.value = select.value === shortcut.value ? shortcut.off : shortcut.value;
         if (shortcut.control === 'filterStatus') _scheduleHiddenStatus = '';
         applyAndSync();
+        document.getElementById('mainContent')?.scrollIntoView?.({ block: 'start' });
       });
     }
     const searchInput = document.getElementById('searchInput');
@@ -1155,6 +1183,12 @@
     if (loading) loading.style.display = 'none';
     if (grid) grid.setAttribute('aria-busy', 'false');
 
+    const picker = document.getElementById('pickShow');
+    if (picker) picker.hidden = shows.length < 2 || activeTabName === 'tvmaze';
+    grid.classList.toggle('short-chart', activeTabName === 'hot' && shows.length < 3);
+    document.getElementById('app')?.classList.toggle('empty-list',
+      activeTabName === 'mine' && !shows.length && !hasActiveResultFilters());
+
     if (!shows.length) {
       if (grid) grid.innerHTML = '';
       resetRenderedShows();
@@ -1170,7 +1204,10 @@
         const unlisted = countUnlistedMarks();
         setEmptyState(unlisted
           ? `${unlisted} 个已标记节目暂不在当前推荐里，重新上架后会回到这里。`
-          : '还没有标记节目。点开任意节目，在详情里点“想看”或“看过”，它们会出现在这里（只保存在这台设备的浏览器里）。');
+          : '还没有标记节目。在详情里点“想看”或“看过”，片单会保存在这台设备的浏览器里。', '去发现好剧', () => {
+            selectTabByUser('korean');
+            document.getElementById('tab-korean')?.focus();
+          });
       }
       else setEmptyState('😢 暂无符合当前条件的推荐');
       return;
@@ -1264,8 +1301,6 @@
     if (show.tmdbCoverPending === true || show.coverQuality === 'low' || show.coverQuality === 'fallback') badges.push('<span class="badge badge-cover-pending">封面待升级</span>');
     const newBadge = getNewBadgeLabel(show, dataYear);
     if (newBadge) badges.push(`<span class="badge badge-new">${newBadge}</span>`);
-    if (isShowComplete(show)) badges.push('<span class="badge badge-complete">完结</span>');
-    else if (isShowOngoing(show)) badges.push('<span class="badge badge-ongoing">连载</span>');
     return badges;
   }
 
@@ -1273,19 +1308,15 @@
   function renderCard(show, index, dataYear = getCurrentDataYear()) {
     const titleId = `card-${index}-title`;
     const playUrl = getPlayableUrl(show);
-    const aiScore = normalizeAIScore(show.aiScore);
     const posterBadges = [];
     // 周榜标签里标出榜单名次（同一周多个榜单取最好名次）。
     const rank = activeTabName === 'hot' ? getHotRank(show) : 0;
-    if (rank) posterBadges.push(`<span class="badge badge-rank">第${rank}<span class="sr-only">名（本期周榜）</span></span>`);
-    if (Number.isFinite(aiScore) && aiScore >= AI_BADGE_MIN_SCORE) {
-      posterBadges.push(`<span class="badge badge-ai">AI ${escapeHtml(String(aiScore))}<span class="sr-only">分（AI 推荐，口味匹配度，满分100）</span></span>`);
-    }
+    if (rank) posterBadges.push(`<span class="badge badge-rank">原榜第${rank}名<span class="sr-only">（本期周榜）</span></span>`);
     const newBadge = getNewBadgeLabel(show, dataYear);
     if (newBadge) posterBadges.push(`<span class="badge badge-new">${newBadge}</span>`);
     else if (show.isClassic) posterBadges.push('<span class="badge badge-classic">经典</span>');
     // 海报上最多两个角标，名次优先。
-    posterBadges.splice(2);
+    posterBadges.splice(1);
 
     const displayScore = getDisplayScore(show);
     const scoreHtml = displayScore
@@ -1301,12 +1332,12 @@
         <div class="card-poster">
           ${renderPoster(show.coverImg, show.title, index, '🎬', POSTER_SIZES_COMPACT)}
           <div class="card-badges">${posterBadges.join('')}</div>
-          ${playUrl ? '<span class="card-play-tag">可播放</span>' : ''}
+          ${playUrl ? '<span class="sr-only">可播放</span>' : '<span class="card-play-tag">暂无播放源</span>'}
           <span class="card-mark-pill"${mark ? '' : ' hidden'}>${MARK_LABELS[mark] || ''}</span>
           ${activeTabName === 'mine' && mark === 'want' ? renderDragHandle(show) : ''}
         </div>
         <div class="card-body">
-          <div class="recommend-bar" style="width:${recommendWidth}%" role="img" aria-label="相对推荐度 ${recommendWidth}%"></div>
+          <div class="sr-only" role="img" aria-label="相对推荐度 ${recommendWidth}%"></div>
           <h3 class="card-title" id="${titleId}"><a class="card-open" href="${escapeHtml(detailHref)}" data-show-id="${escapeHtml(show.id)}">${escapeHtml(show.title)}</a></h3>
           <p class="card-sub">${category}${scoreHtml}<span class="card-status ${isShowOngoing(show) ? 'ongoing' : ''}">${escapeHtml(getStatusText(show))}</span></p>
         </div>
@@ -1382,8 +1413,8 @@
   function renderDetailProse(prose) {
     const description = toText(prose?.description).trim();
     return (
-      (description ? `<p class="detail-desc">${prose.descriptionSource === 'ai' ? '<span class="detail-label">AI生成推荐语</span>' : ''}${escapeHtml(description)}</p>` : '') +
-      (prose?.aiReason ? `<p class="card-ai-reason"><span aria-hidden="true">🤖</span> AI推荐: ${escapeHtml(prose.aiReason)}</p>` : '')
+      (prose?.aiReason ? `<p class="card-ai-reason">AI推荐: ${escapeHtml(prose.aiReason)}</p>` : '') +
+      (description ? `<p class="detail-desc">${prose.descriptionSource === 'ai' ? '<span class="detail-label">AI生成推荐语</span>' : ''}${escapeHtml(description)}</p>` : '')
     );
   }
 
@@ -1510,7 +1541,7 @@
     const toggle = document.getElementById('filterToggle');
     if (toggle) {
       const count = [state.status !== 'all', state.score !== '0', state.sort !== defaultSort, state.playable].filter(Boolean).length;
-      const label = count ? `筛选与排序（${count}）` : '筛选与排序';
+      const label = count ? `筛选（${count}）` : '筛选';
       if (toggle.textContent !== label) toggle.textContent = label;
     }
     updateQuickFilters(state);
@@ -1540,7 +1571,7 @@
     if (unlistedText) activeFilters.push(`另有 ${unlistedText}`);
     if (activeTabName === 'mine' && _filteredShows.filter(show => getShowMark(show) === 'want').length > 1) activeFilters.push('按住 ⠿ 拖动调整想看顺序');
     const hot = activeTabName === 'hot' ? allData?.koreanHot : null;
-    if (hot) activeFilters.unshift(`榜期 ${hot.weekStart} 至 ${hot.weekEnd}`);
+    if (hot) activeFilters.unshift(`仅展示本站收录节目，保留原榜名次 · 榜期 ${hot.weekStart} 至 ${hot.weekEnd}`);
     const suffix = activeFilters.length ? ` · ${activeFilters.join(' · ')}` : '';
     const noun = REMOTE_TAB_LABELS[activeTabName] ? '个节目' : '个推荐结果';
     const countText = visibleTotal < total ? `显示 ${visibleTotal} / ${total} ${noun}` : `显示 ${total} ${noun}`;

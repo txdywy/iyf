@@ -29,24 +29,27 @@
     <!-- 头部 -->
     <header class="header">
       <div class="container">
-        <h1 class="logo"><span class="logo-icon" aria-hidden="true">🎬</span> 剧荒救星</h1>
-        <p class="subtitle">精选韩剧与轻松搞笑综艺，帮你快速找到下一部想看的内容</p>
+        <h1 class="logo"><span class="logo-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 28 28" fill="none"><rect x="1" y="1" width="26" height="26" rx="8" fill="#a899ff"/><path d="M10 7.5 21 14 10 20.5Z" fill="#14121e"/></svg></span> 剧荒救星</h1>
+        <button id="pickShow" type="button" hidden>帮我选一部</button>
         <div class="update-info" id="updateInfo" role="status" aria-live="polite">加载中…</div>
       </div>
     </header>
 
     <!-- 导航标签 -->
     <nav class="tabs" aria-label="内容分类">
-      <div class="container" role="tablist">
-        <button id="tab-korean" class="tab active" data-tab="korean" role="tab" aria-controls="showGrid" aria-selected="true" tabindex="0"><span aria-hidden="true">🇰🇷</span> 韩剧推荐</button>
-        <button id="tab-hot" class="tab" data-tab="hot" role="tab" aria-controls="showGrid" aria-selected="false" tabindex="-1"><span aria-hidden="true">📊</span> 热播周榜</button>
-        <button id="tab-year" class="tab" data-tab="year" role="tab" aria-controls="showGrid" aria-selected="false" tabindex="-1"><span aria-hidden="true">🔥</span> <span class="tab-year-label" id="yearTabLabel">今年新剧</span></button>
-        <button id="tab-varietyYear" class="tab" data-tab="varietyYear" role="tab" aria-controls="showGrid" aria-selected="false" tabindex="-1"><span aria-hidden="true">😂</span> <span class="tab-year-label tab-year-label-variety" id="varietyYearTabLabel">今年新综艺</span></button>
-        <button id="tab-variety" class="tab" data-tab="variety" role="tab" aria-controls="showGrid" aria-selected="false" tabindex="-1"><span aria-hidden="true">🎬</span> 全部综艺</button>
-        <button id="tab-new" class="tab" data-tab="new" role="tab" aria-controls="showGrid" aria-selected="false" tabindex="-1"><span aria-hidden="true">🆕</span> 新近加入</button>
-        <button id="tab-classic" class="tab" data-tab="classic" role="tab" aria-controls="showGrid" aria-selected="false" tabindex="-1"><span aria-hidden="true">🏆</span> 经典必看</button>
-        <button id="tab-mine" class="tab" data-tab="mine" role="tab" aria-controls="showGrid" aria-selected="false" tabindex="-1"><span aria-hidden="true">⭐</span> 我的片单</button>
-        <button id="tab-tvmaze" class="tab" data-tab="tvmaze" role="tab" aria-controls="showGrid" aria-selected="false" tabindex="-1"><span aria-hidden="true">📡</span> 韩剧电视排期</button>
+      <div class="container nav-shell">
+      <div id="categories" role="tablist" aria-label="内容分类">
+        <button id="tab-korean" class="tab active" data-tab="korean" role="tab" aria-controls="showGrid" aria-selected="true" tabindex="0">韩剧</button>
+        <button id="tab-variety" class="tab" data-tab="variety" role="tab" aria-controls="showGrid" aria-selected="false" tabindex="-1">综艺</button>
+        <button id="tab-hot" class="tab" data-tab="hot" role="tab" aria-controls="showGrid" aria-selected="false" tabindex="-1">周榜</button>
+        <button id="tab-mine" class="tab" data-tab="mine" role="tab" aria-controls="showGrid" aria-selected="false" tabindex="-1">片单</button>
+        <button id="tab-year" class="tab" data-tab="year" role="tab" aria-controls="showGrid" aria-selected="false" tabindex="-1"><span class="tab-year-label" id="yearTabLabel">今年新剧</span></button>
+        <button id="tab-varietyYear" class="tab" data-tab="varietyYear" role="tab" aria-controls="showGrid" aria-selected="false" tabindex="-1"><span class="tab-year-label tab-year-label-variety" id="varietyYearTabLabel">今年新综艺</span></button>
+        <button id="tab-new" class="tab" data-tab="new" role="tab" aria-controls="showGrid" aria-selected="false" tabindex="-1">新近加入</button>
+        <button id="tab-classic" class="tab" data-tab="classic" role="tab" aria-controls="showGrid" aria-selected="false" tabindex="-1">经典必看</button>
+        <button id="tab-tvmaze" class="tab" data-tab="tvmaze" role="tab" aria-controls="showGrid" aria-selected="false" tabindex="-1">韩剧电视排期</button>
+      </div>
+      <button type="button" id="moreTabs" aria-expanded="false" aria-controls="categories">更多</button>
       </div>
     </nav>
 
@@ -90,7 +93,7 @@
           <div class="search-box">
             <input type="search" id="searchInput" placeholder="搜索全部韩剧和综艺的剧名/演员…" aria-label="搜索全部韩剧和综艺的剧名/演员" autocomplete="off">
           </div>
-          <button class="filter-toggle" id="filterToggle" type="button" aria-controls="filterControls" aria-expanded="false">筛选与排序</button>
+          <button class="filter-toggle" id="filterToggle" type="button" aria-controls="filterControls" aria-expanded="false">筛选</button>
         </div>
         <!-- 静态标签与脚本首次写入的固定标签一致，数据到达前占住这一行，避免下方内容跳动。 -->
         <div class="quick-filters" id="quickFilters" role="group" aria-label="快捷筛选"><button class="chip" type="button" data-chip="playable" aria-pressed="false">可播放</button><button class="chip" type="button" data-chip="ongoing" aria-pressed="false">连载中</button><button class="chip" type="button" data-chip="score8" aria-pressed="false">8 分以上</button></div>
@@ -102,29 +105,6 @@
     </section>
 
     <!-- 统计栏 -->
-    <section class="stats-bar" aria-labelledby="statsHeading">
-      <div class="container">
-        <h2 class="sr-only" id="statsHeading">当前筛选结果统计</h2>
-        <div class="stat-item">
-          <span class="stat-num" id="statTotal">0</span>
-          <span class="stat-label">当前结果</span>
-        </div>
-        <button class="stat-item stat-shortcut" type="button" data-stat-filter="ongoing" aria-pressed="false">
-          <span class="stat-num" id="statOngoing">0</span>
-          <span class="stat-label">正在连载</span>
-        </button>
-        <button class="stat-item stat-shortcut" type="button" data-stat-filter="complete" aria-pressed="false">
-          <span class="stat-num" id="statComplete">0</span>
-          <span class="stat-label">已完结</span>
-        </button>
-        <button class="stat-item stat-shortcut" type="button" data-stat-filter="highScore" aria-pressed="false">
-          <span class="stat-num" id="statHighScore">0</span>
-          <span class="stat-label">高分佳作</span>
-        </button>
-        <p class="badge-legend"><span class="badge badge-ai">AI 推荐</span> 口味匹配度≥70（满分100，非观众评分） · <span class="badge badge-playable">可播放</span> 有播放源</p>
-      </div>
-    </section>
-
     <p class="detail-notice container" id="detailNotice" role="status" hidden></p>
 
     <!-- 内容区域 -->
@@ -214,6 +194,31 @@
     <!-- 底部 -->
     <button class="back-to-top" id="backToTop" type="button" hidden><span aria-hidden="true">↑</span> 回到顶部</button>
 
+    <details class="catalog-info container"><summary>当前结果统计与评分说明</summary>
+    <section class="stats-bar" aria-labelledby="statsHeading">
+      <div class="container">
+        <h2 class="sr-only" id="statsHeading">当前筛选结果统计</h2>
+        <div class="stat-item">
+          <span class="stat-num" id="statTotal">0</span>
+          <span class="stat-label">当前结果</span>
+        </div>
+        <button class="stat-item stat-shortcut" type="button" data-stat-filter="ongoing" aria-pressed="false">
+          <span class="stat-num" id="statOngoing">0</span>
+          <span class="stat-label">正在连载</span>
+        </button>
+        <button class="stat-item stat-shortcut" type="button" data-stat-filter="complete" aria-pressed="false">
+          <span class="stat-num" id="statComplete">0</span>
+          <span class="stat-label">已完结</span>
+        </button>
+        <button class="stat-item stat-shortcut" type="button" data-stat-filter="highScore" aria-pressed="false">
+          <span class="stat-num" id="statHighScore">0</span>
+          <span class="stat-label">高分佳作</span>
+        </button>
+        <p class="badge-legend"><span class="badge badge-ai">AI 推荐</span> 口味匹配度≥70（满分100，非观众评分） · <span class="badge badge-playable">可播放</span> 有播放源</p>
+      </div>
+    </section>
+
+    </details>
     <footer class="footer">
       <div class="container">
         <p>数据来源: 爱壹帆 · 按日抓取，更新时间以页面显示为准 · 仅供个人学习使用</p>
