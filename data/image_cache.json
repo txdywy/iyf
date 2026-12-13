@@ -1763,8 +1763,8 @@
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/sfZawhbu32LxTJAzYfgFObfXl0i.jpg",
-      "nextAt": 1797144188126,
-      "failures": 2
+      "nextAt": 1797204871320,
+      "failures": 3
     }
   },
   "d8cPi6no7w6": {
@@ -1861,8 +1861,8 @@
     "imdbUrl": "https://www.imdb.com/title/tt35051401/",
     "wikidataId": "Q137723110",
     "cachedAt": "2026-08-23T16:34:04.605Z",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-08T17:59:51.734Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-13T19:34:31.651Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/rq60ZPk4gUD3uTmvf1yDE4iMvTK.jpg",
@@ -1995,7 +1995,7 @@
     "wikidataId": "",
     "cachedAt": "2026-08-23T16:34:16.326Z",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-08T17:59:51.690Z",
+    "externalMetadataCheckedAt": "2026-12-13T19:34:31.598Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/oeGpGMRJnCJFNI3J2vVUktX8gTF.jpg",
@@ -2021,7 +2021,7 @@
     "wikidataId": "",
     "cachedAt": "2026-08-23T16:34:14.266Z",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-08T17:59:51.639Z",
+    "externalMetadataCheckedAt": "2026-12-13T19:34:31.598Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/dp8lfZ4iRErqgQzFufNuFAgC8G4.jpg",
@@ -3767,7 +3767,7 @@
     "doubanMatchedTitle": "天籁与少年",
     "doubanMatchedSeasonNumber": 0,
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-09T06:54:29.783Z",
+    "externalMetadataCheckedAt": "2026-12-13T19:34:31.608Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/fIWQfjXB9xDl8I5xqHBaGeCqxO7.jpg",
@@ -3999,8 +3999,8 @@
     "doubanId": "37172401",
     "doubanMatchedTitle": "鼠惑",
     "doubanMatchedSeasonNumber": 0,
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-09T06:54:29.878Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-13T19:34:31.653Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/ipIcSJUXBenqEWXXhc0WYb9l4DN.jpg",
@@ -4175,28 +4175,6 @@
       "nextAt": 1804279382081
     }
   },
-  "za6lGyOJlTz0": {
-    "title": "深渊无间",
-    "year": 2026,
-    "mediaType": "电视剧",
-    "url": "https://image.tmdb.org/t/p/original/b9ngtGNgaHBbLihRrT0MsPRY0GW.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "深渊无间",
-    "matchedTitle": "深渊无间",
-    "tmdbId": 301489,
-    "tmdbUrl": "https://www.themoviedb.org/tv/301489",
-    "doubanUrl": "https://movie.douban.com/subject/36576514/",
-    "wikipediaUrl": "",
-    "imdbUrl": "https://www.imdb.com/title/tt38582061/",
-    "wikidataId": "",
-    "cachedAt": "2026-09-09T15:49:16.081Z",
-    "doubanId": "36576514",
-    "doubanMatchedTitle": "深渊无间",
-    "doubanMatchedSeasonNumber": 0,
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-22T19:51:47.086Z"
-  },
   "3yT57y07VHT": {
     "title": "中头奖还是要上班",
     "year": 2026,
@@ -4225,28 +4203,6 @@
       "height": 3000,
       "nextAt": 1804408639163
     }
-  },
-  "sOHxTQWGYuF": {
-    "title": "冬城猎凶",
-    "year": 2026,
-    "mediaType": "电视剧",
-    "url": "https://image.tmdb.org/t/p/original/kTpJhjszBMaIUZQdYoIOmfBuQP7.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "冬城猎凶",
-    "matchedTitle": "冬城猎凶",
-    "tmdbId": 290863,
-    "tmdbUrl": "https://www.themoviedb.org/tv/290863",
-    "doubanUrl": "https://movie.douban.com/subject/37264799/",
-    "wikipediaUrl": "",
-    "imdbUrl": "https://www.imdb.com/title/tt36597769/",
-    "wikidataId": "",
-    "cachedAt": "2026-09-10T15:44:20.815Z",
-    "doubanId": "37264799",
-    "doubanMatchedTitle": "冬城猎凶",
-    "doubanMatchedSeasonNumber": 0,
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-22T19:51:47.095Z"
   },
   "5hsiZRhY942": {
     "title": "打歌",
@@ -4327,40 +4283,6 @@
       "height": 3000,
       "nextAt": 1804648914066
     }
-  },
-  "NwapzvnT6O5": {
-    "title": "云雀叫天录",
-    "year": 2026,
-    "mediaType": "电视剧",
-    "url": "https://image.tmdb.org/t/p/original/nHAqLcS38jFpNsDRI0mZLIUmRVI.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "云雀叫天录",
-    "matchedTitle": "云雀叫天录",
-    "tmdbId": 288873,
-    "tmdbUrl": "https://www.themoviedb.org/tv/288873",
-    "doubanUrl": "",
-    "wikipediaUrl": "",
-    "imdbUrl": "https://www.imdb.com/title/tt32046615/",
-    "wikidataId": "",
-    "cachedAt": "2026-09-14T17:31:17.710Z"
-  },
-  "wQZWgVExH07": {
-    "title": "我要看见你",
-    "year": 2026,
-    "mediaType": "电视剧",
-    "url": "https://image.tmdb.org/t/p/original/p4AoDeBu9noVAuojRFd4qe7sYug.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "我要看见你",
-    "matchedTitle": "我要看见你",
-    "tmdbId": 333327,
-    "tmdbUrl": "https://www.themoviedb.org/tv/333327",
-    "doubanUrl": "",
-    "wikipediaUrl": "",
-    "imdbUrl": "",
-    "wikidataId": "",
-    "cachedAt": "2026-09-14T17:31:17.897Z"
   },
   "2Fv4OwSOCY9": {
     "title": "第六感: B side",
@@ -5556,8 +5478,8 @@
     "doubanId": "37746098",
     "doubanMatchedTitle": "恋爱博士",
     "doubanMatchedSeasonNumber": 0,
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-09T06:54:29.952Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-13T19:34:31.651Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/mi6MY0MHWSGulv9mjn5kTn0Kocf.jpg",
