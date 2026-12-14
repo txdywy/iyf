@@ -1,9 +1,4 @@
 {
-  "2026-10-15": {
-    "timestamp": "2026-10-15T22:40:54.863Z",
-    "totalFound": 0,
-    "shows": []
-  },
   "2026-10-16": {
     "timestamp": "2026-10-16T15:58:22.057Z",
     "totalFound": 1,
@@ -6551,6 +6546,96 @@
         "source": "search",
         "updateStatus": "02集全",
         "contentType": "",
+        "mediaType": "综艺",
+        "regional": "韩国"
+      }
+    ]
+  },
+  "2026-12-14": {
+    "timestamp": "2026-12-14T03:52:57.387Z",
+    "totalFound": 7,
+    "shows": [
+      {
+        "title": "医到孤岛爱上你",
+        "score": 7.1,
+        "playCount": 455627,
+        "year": 2026,
+        "actor": "李宰旭,辛睿恩,洪民基,李秀敬",
+        "source": "api_index",
+        "updateStatus": "12集全",
+        "contentType": "剧情",
+        "mediaType": "电视剧",
+        "regional": "韩国"
+      },
+      {
+        "title": "神之珠",
+        "score": 7.1,
+        "playCount": 101661,
+        "year": 2026,
+        "actor": "安普贤,李星民,尹筠相,金秀贤,河允庆",
+        "source": "api_index",
+        "updateStatus": "更新到04",
+        "contentType": "剧情",
+        "mediaType": "电视剧",
+        "regional": "韩国"
+      },
+      {
+        "title": "方糖之声",
+        "score": 8.1,
+        "playCount": 54442,
+        "year": 2026,
+        "actor": "",
+        "source": "api_index",
+        "updateStatus": "10集全",
+        "contentType": "同性",
+        "mediaType": "电视剧",
+        "regional": "韩国"
+      },
+      {
+        "title": "摩登音乐秀",
+        "score": 3.9,
+        "playCount": 22326,
+        "year": 2018,
+        "actor": "臧鸿飞,ice,满舒克,马俊,阿肆,彭坦",
+        "source": "search",
+        "updateStatus": "20181202集全",
+        "contentType": "",
+        "mediaType": "综艺",
+        "regional": "大陆"
+      },
+      {
+        "title": "音乐同学会-好歌谣",
+        "score": 0,
+        "playCount": 18207,
+        "year": 2020,
+        "actor": "李寿根,郑恩地,刘世允,金信英",
+        "source": "search",
+        "updateStatus": "20200216集全",
+        "contentType": "",
+        "mediaType": "综艺",
+        "regional": "韩国"
+      },
+      {
+        "title": "我的音乐老师，你好",
+        "score": 3.3,
+        "playCount": 10888,
+        "year": 2020,
+        "actor": "尹度玹,金在奂,刘载焕]",
+        "source": "search",
+        "updateStatus": "02集全",
+        "contentType": "",
+        "mediaType": "综艺",
+        "regional": "韩国"
+      },
+      {
+        "title": "我的AI伴侣 - 奇异恋爱",
+        "score": 0,
+        "playCount": 0,
+        "year": 2026,
+        "actor": "",
+        "source": "tmdb_discover",
+        "updateStatus": "6集全",
+        "contentType": "真人秀",
         "mediaType": "综艺",
         "regional": "韩国"
       }

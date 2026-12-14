@@ -1419,7 +1419,7 @@
       "url": "https://image.tmdb.org/t/p/original/lBdsqTtwmoSjhdIcLT7W5Td4I7t.jpg",
       "width": 500,
       "height": 750,
-      "nextAt": 1797193220640
+      "nextAt": 1797479578290
     }
   },
   "V58UNe249y7": {
@@ -1763,8 +1763,8 @@
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/sfZawhbu32LxTJAzYfgFObfXl0i.jpg",
-      "nextAt": 1797204871320,
-      "failures": 3
+      "nextAt": 1797249178316,
+      "failures": 4
     }
   },
   "d8cPi6no7w6": {
@@ -1917,13 +1917,13 @@
     "wikidataId": "",
     "cachedAt": "2026-08-23T16:34:18.470Z",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-09T06:54:30.101Z",
+    "externalMetadataCheckedAt": "2026-12-14T03:52:58.594Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/7oV37bvyNSQRTUNFlqSvoCJtiDV.jpg",
       "width": 683,
       "height": 1024,
-      "nextAt": 1797193220799
+      "nextAt": 1797479578303
     }
   },
   "mHLrqVBpTu1": {
@@ -2372,7 +2372,7 @@
     "doubanMatchedTitle": "我剩下的恋爱",
     "doubanMatchedSeasonNumber": 0,
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-09T06:54:30.139Z",
+    "externalMetadataCheckedAt": "2026-12-14T03:52:58.590Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/umXrq6v4D6PDhYSgLfK3j22bT4z.jpg",
@@ -2551,7 +2551,7 @@
       "url": "https://image.tmdb.org/t/p/original/mUecywjNB5G2U0CPQEn4AEWoYpJ.jpg",
       "width": 800,
       "height": 1200,
-      "nextAt": 1797193220643
+      "nextAt": 1797479578291
     }
   },
   "mTmMCoTFAX1": {
@@ -7431,8 +7431,8 @@
     "tmdbUrl": "https://www.themoviedb.org/tv/316702",
     "cachedAt": "2026-11-07T12:39:10.160Z",
     "doubanUrl": "https://movie.douban.com/subject/37469809/",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-09T22:32:18.920Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-14T03:52:58.622Z",
     "wikipediaUrl": "https://zh.wikipedia.org/wiki/%E6%9C%80%E5%BE%8C%E4%B8%80%E6%A1%8C",
     "imdbUrl": "https://www.imdb.com/title/tt49692512/",
     "wikidataId": "Q141440062",
@@ -7461,11 +7461,11 @@
     "tmdbUrl": "https://www.themoviedb.org/tv/318634",
     "cachedAt": "2026-11-07T12:39:10.160Z",
     "doubanUrl": "https://movie.douban.com/subject/38385205/",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-09T22:32:18.725Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-14T03:52:58.618Z",
     "wikipediaUrl": "",
     "imdbUrl": "https://www.imdb.com/title/tt48409766/",
-    "wikidataId": "",
+    "wikidataId": "Q142385303",
     "doubanId": "38385205",
     "doubanMatchedTitle": "解不开的我们",
     "doubanMatchedSeasonNumber": 0,
@@ -8271,8 +8271,8 @@
     "tmdbUrl": "https://www.themoviedb.org/tv/279246",
     "cachedAt": "2026-11-07T12:39:10.160Z",
     "doubanUrl": "https://movie.douban.com/subject/37071110/",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-09T06:54:30.778Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-14T03:52:58.607Z",
     "doubanId": "37071110",
     "doubanMatchedTitle": "再婚皇后",
     "doubanMatchedSeasonNumber": 0,
@@ -8301,14 +8301,14 @@
     "tmdbUrl": "https://www.themoviedb.org/tv/307478",
     "cachedAt": "2026-11-07T12:39:10.160Z",
     "doubanUrl": "https://movie.douban.com/subject/37421514/",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-09T22:32:18.712Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-14T03:52:58.616Z",
     "doubanId": "37421514",
     "doubanMatchedTitle": "谎言",
     "doubanMatchedSeasonNumber": 0,
     "wikipediaUrl": "",
     "imdbUrl": "https://www.imdb.com/title/tt47657141/",
-    "wikidataId": "",
+    "wikidataId": "Q136934322",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/ixROi1nI3FRahoXe8L4PDOB86uI.jpg",
@@ -8582,7 +8582,7 @@
     "matchedTitle": "婚姻之后",
     "tmdbId": 300954,
     "tmdbUrl": "https://www.themoviedb.org/tv/300954",
-    "doubanUrl": "",
+    "doubanUrl": "https://movie.douban.com/subject/37356451/",
     "wikipediaUrl": "https://zh.wikipedia.org/wiki/%E5%A9%9A%E5%A7%BB%E4%B9%8B%E5%BE%8C",
     "imdbUrl": "https://www.imdb.com/title/tt39393581/",
     "wikidataId": "Q137711588",
@@ -8595,7 +8595,10 @@
       "width": 1438,
       "height": 2160,
       "nextAt": 1804472421430
-    }
+    },
+    "doubanId": "37356451",
+    "doubanMatchedTitle": "婚姻之后",
+    "doubanMatchedSeasonNumber": 0
   },
   "m9vXBrcGOnF": {
     "title": "明天也要上班！",
@@ -8909,7 +8912,7 @@
     "matchedTitle": "夺命许愿",
     "tmdbId": 285838,
     "tmdbUrl": "https://www.themoviedb.org/tv/285838",
-    "doubanUrl": "",
+    "doubanUrl": "https://movie.douban.com/subject/37125831/",
     "wikipediaUrl": "https://zh.wikipedia.org/wiki/Girigo%EF%BC%9A%E5%A5%AA%E5%91%BD%E8%A8%B1%E9%A1%98",
     "imdbUrl": "https://www.imdb.com/title/tt36104233/",
     "wikidataId": "Q137836018",
@@ -8922,7 +8925,10 @@
       "width": 1680,
       "height": 2520,
       "nextAt": 1804365860036
-    }
+    },
+    "doubanId": "37125831",
+    "doubanMatchedTitle": "夺命许愿",
+    "doubanMatchedSeasonNumber": 0
   },
   "BYxVKmVVywF": {
     "title": "稻草人",
@@ -8936,7 +8942,7 @@
     "matchedTitle": "稻草人",
     "tmdbId": 292121,
     "tmdbUrl": "https://www.themoviedb.org/tv/292121",
-    "doubanUrl": "",
+    "doubanUrl": "https://movie.douban.com/subject/37233550/",
     "wikipediaUrl": "https://zh.wikipedia.org/wiki/%E7%A8%BB%E8%8D%89%E4%BA%BA_(%E9%9B%BB%E8%A6%96%E5%8A%87)",
     "imdbUrl": "https://www.imdb.com/title/tt39245629/",
     "wikidataId": "Q138027135",
@@ -8949,7 +8955,10 @@
       "width": 1280,
       "height": 1920,
       "nextAt": 1804365860196
-    }
+    },
+    "doubanId": "37233550",
+    "doubanMatchedTitle": "稻草人",
+    "doubanMatchedSeasonNumber": 0
   },
   "FumpYnCEUxC": {
     "title": "浪漫的绝对值",
@@ -13768,5 +13777,43 @@
     "regional": "大陆",
     "notFound": true,
     "cachedAt": "2026-12-12T20:13:38.264Z"
+  },
+  "tmdb_tv_330048": {
+    "title": "心动就住在一起",
+    "year": 2026,
+    "mediaType": "综艺",
+    "regional": "大陆",
+    "url": "https://image.tmdb.org/t/p/original/fiDKCXwoDqE4PHbOcLblpWxa9pv.jpg",
+    "source": "tmdb",
+    "version": 16,
+    "query": "discover:330048",
+    "matchedTitle": "心动就住在一起",
+    "tmdbId": 330048,
+    "tmdbUrl": "https://www.themoviedb.org/tv/330048",
+    "cachedAt": "2026-12-14T03:52:56.524Z"
+  },
+  "tmdb_tv_330741": {
+    "title": "我的AI伴侣 - 奇异恋爱",
+    "year": 2026,
+    "mediaType": "综艺",
+    "regional": "韩国",
+    "url": "https://image.tmdb.org/t/p/original/A2z27odBeuX2O4nMniJYRa0zHlp.jpg",
+    "source": "tmdb",
+    "version": 16,
+    "query": "discover:330741",
+    "matchedTitle": "我的AI伴侣 - 奇异恋爱",
+    "tmdbId": 330741,
+    "tmdbUrl": "https://www.themoviedb.org/tv/330741",
+    "cachedAt": "2026-12-14T03:52:56.524Z",
+    "doubanUrl": "",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/A2z27odBeuX2O4nMniJYRa0zHlp.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1804996378303
+    },
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-14T03:52:56.524Z"
   }
 }
