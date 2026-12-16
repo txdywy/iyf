@@ -1,23 +1,4 @@
 {
-  "2026-11-16": {
-    "timestamp": "2026-11-16T22:22:36.864Z",
-    "koreanDramasCount": 112,
-    "chineseVarietyCount": 160,
-    "topKoreanDramas": [
-      "百日谎言",
-      "恋爱充电中",
-      "心动制造所",
-      "中头奖还是要上班",
-      "柔美的细胞小将第3季"
-    ],
-    "topVariety": [
-      "欢乐喜剧人",
-      "青春环游记第5季",
-      "欢乐喜剧人第4季",
-      "哈哈哈哈哈第6季",
-      "你好星期六"
-    ]
-  },
   "2026-11-17": {
     "timestamp": "2026-11-17T15:51:30.982Z",
     "koreanDramasCount": 111,
@@ -554,6 +535,25 @@
     "timestamp": "2026-12-15T10:19:40.482Z",
     "koreanDramasCount": 129,
     "chineseVarietyCount": 179,
+    "topKoreanDramas": [
+      "我的有罪之人",
+      "恋爱充电中",
+      "百日谎言",
+      "我的完美秘书",
+      "孤单又灿烂的神-鬼怪"
+    ],
+    "topVariety": [
+      "先出发再说",
+      "欢乐喜剧人",
+      "奔跑吧第10季",
+      "青春环游记第5季",
+      "奔跑吧兄弟"
+    ]
+  },
+  "2026-12-16": {
+    "timestamp": "2026-12-16T00:52:52.533Z",
+    "koreanDramasCount": 129,
+    "chineseVarietyCount": 180,
     "topKoreanDramas": [
       "我的有罪之人",
       "恋爱充电中",

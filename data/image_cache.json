@@ -1341,7 +1341,7 @@
       "url": "https://image.tmdb.org/t/p/original/dXrUTn0TD8Dh6TnjSNneKYICRJ9.jpg",
       "width": 500,
       "height": 750,
-      "nextAt": 1797365616110
+      "nextAt": 1797641311688
     }
   },
   "Cj4bMbQNsF3": {
@@ -1367,7 +1367,7 @@
       "url": "https://image.tmdb.org/t/p/original/aYSV4d5CmOG8fFb8qXFGfBky2d9.jpg",
       "width": 500,
       "height": 750,
-      "nextAt": 1797365616188
+      "nextAt": 1797641311731
     }
   },
   "0gzV9zdAg5e": {
@@ -1684,7 +1684,7 @@
       "url": "https://image.tmdb.org/t/p/original/naFWSWYETogs3Lx4DQJBfQMn0TL.jpg",
       "width": 500,
       "height": 750,
-      "nextAt": 1797365616216
+      "nextAt": 1797641311742
     }
   },
   "jYWMjbpslLB": {
@@ -1763,8 +1763,8 @@
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/sfZawhbu32LxTJAzYfgFObfXl0i.jpg",
-      "nextAt": 1797342288692,
-      "failures": 5
+      "nextAt": 1797497311796,
+      "failures": 6
     }
   },
   "d8cPi6no7w6": {
@@ -3295,7 +3295,7 @@
       "url": "https://image.tmdb.org/t/p/original/z9mYdBBSWzq85Oe6zeLHakRYUuZ.jpg",
       "width": 848,
       "height": 1200,
-      "nextAt": 1797365616271
+      "nextAt": 1797641311799
     }
   },
   "BJM8WxBHDeB": {
@@ -3526,7 +3526,7 @@
       "url": "https://image.tmdb.org/t/p/original/Acq5TAAV7fH9Yy93DaJvxyEPPdF.jpg",
       "width": 500,
       "height": 750,
-      "nextAt": 1797365616178
+      "nextAt": 1797641311704
     }
   },
   "bP71pZj8e7B": {
@@ -4312,43 +4312,6 @@
       "height": 1522,
       "nextAt": 1804800630092
     }
-  },
-  "jXd4CUbzybL": {
-    "title": "侠女内莉",
-    "year": 2026,
-    "mediaType": "电视剧",
-    "url": "https://image.tmdb.org/t/p/original/l5gxBGG8RVECttvH4lBn2YkNR13.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "侠女内莉",
-    "matchedTitle": "侠女内莉",
-    "tmdbId": 273207,
-    "tmdbUrl": "https://www.themoviedb.org/tv/273207",
-    "doubanUrl": "",
-    "wikipediaUrl": "https://en.wikipedia.org/wiki/Neagley",
-    "imdbUrl": "https://www.imdb.com/title/tt33539520/",
-    "wikidataId": "Q132661267",
-    "cachedAt": "2026-09-16T15:59:54.734Z"
-  },
-  "6W9TZLzmr4M": {
-    "title": "劣探德克尔第2季",
-    "year": 2026,
-    "mediaType": "电视剧",
-    "url": "https://image.tmdb.org/t/p/original/iNOXveSqB5tUTmGKxp5flQuQ72f.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "season-direct:302074:2",
-    "matchedTitle": "劣探德克尔第 2 季",
-    "tmdbId": 302074,
-    "tmdbUrl": "https://www.themoviedb.org/tv/302074/season/2",
-    "tmdbSeriesId": 302074,
-    "tmdbSeasonId": 532868,
-    "tmdbSeasonNumber": 2,
-    "doubanUrl": "",
-    "wikipediaUrl": "https://zh.wikipedia.org/wiki/%E7%BD%AA%E5%BD%B1%E7%A7%81%E6%8E%A2",
-    "imdbUrl": "https://www.imdb.com/title/tt37063558/",
-    "wikidataId": "Q138555024",
-    "cachedAt": "2026-09-16T15:59:54.796Z"
   },
   "cwb9ePy0FID": {
     "title": "流人第6季",
@@ -7170,7 +7133,7 @@
       "url": "https://image.tmdb.org/t/p/original/rlPmAOfTbNIEynbN2EhIrDPLA4.jpg",
       "width": 500,
       "height": 750,
-      "nextAt": 1797365616174
+      "nextAt": 1797641311697
     }
   },
   "7ZGzzuqLU6l": {
@@ -7286,7 +7249,7 @@
       "url": "https://image.tmdb.org/t/p/original/3last0MTMjt6B8beJKv6cdx09MS.jpg",
       "width": 770,
       "height": 1080,
-      "nextAt": 1797365616219
+      "nextAt": 1797641311753
     }
   },
   "GcrCssMdToA": {
@@ -11562,8 +11525,8 @@
     "wikipediaUrl": "https://zh.wikipedia.org/wiki/%E5%93%88%E5%93%88%E5%93%88%E5%93%88%E5%93%88",
     "imdbUrl": "https://www.imdb.com/title/tt14098718/",
     "wikidataId": "Q109342499",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-13T06:58:16.626Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-16T00:48:32.111Z",
     "cachedAt": "2026-11-13T06:58:16.628Z",
     "doubanId": "37561228",
     "doubanMatchedTitle": "哈哈哈哈哈 第六季",
@@ -11631,7 +11594,7 @@
     "imdbUrl": "",
     "wikidataId": "",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-13T06:58:17.133Z",
+    "externalMetadataCheckedAt": "2026-12-16T00:48:31.993Z",
     "cachedAt": "2026-11-13T06:58:17.136Z",
     "doubanId": "37562142",
     "doubanMatchedTitle": "种地吧4",
@@ -11665,7 +11628,7 @@
     "imdbUrl": "",
     "wikidataId": "",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-13T06:58:17.457Z",
+    "externalMetadataCheckedAt": "2026-12-16T00:48:32.380Z",
     "cachedAt": "2026-11-13T06:58:17.459Z",
     "doubanId": "36036719",
     "doubanMatchedTitle": "快乐再出发 第二季",
@@ -11698,8 +11661,8 @@
     "wikipediaUrl": "https://zh.wikipedia.org/wiki/%E5%90%91%E5%BE%80%E7%9A%84%E7%94%9F%E6%B4%BB",
     "imdbUrl": "https://www.imdb.com/title/tt10525584/",
     "wikidataId": "Q30945908",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-13T06:58:17.765Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-16T00:48:32.113Z",
     "cachedAt": "2026-11-13T06:58:17.767Z",
     "doubanId": "37453965",
     "doubanMatchedTitle": "向往的生活 第八季",
@@ -11760,7 +11723,7 @@
     "imdbUrl": "https://www.imdb.com/title/tt35348702/",
     "wikidataId": "",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-13T06:58:19.181Z",
+    "externalMetadataCheckedAt": "2026-12-16T00:48:32.155Z",
     "cachedAt": "2026-11-13T06:58:19.183Z",
     "posterInspection": {
       "version": 1,
@@ -11815,10 +11778,10 @@
     "tmdbUrl": "https://www.themoviedb.org/tv/301354",
     "doubanUrl": "https://movie.douban.com/subject/37530006/",
     "wikipediaUrl": "",
-    "imdbUrl": "",
-    "wikidataId": "",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-14T18:19:32.435Z",
+    "imdbUrl": "https://www.imdb.com/title/tt42152429/",
+    "wikidataId": "Q136539132",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-16T00:48:32.166Z",
     "cachedAt": "2026-11-14T18:19:32.438Z",
     "doubanId": "37530006",
     "doubanMatchedTitle": "文武",
@@ -13750,12 +13713,32 @@
     "title": "宇宙闪烁请注意第2季",
     "year": 2026,
     "mediaType": "综艺",
+    "regional": "大陆",
+    "url": "https://image.tmdb.org/t/p/original/cOxIToD0Ww1UAsT2pCLJPh4SSPN.jpg",
     "source": "tmdb",
     "version": 16,
-    "negativeLookupVersion": 2,
-    "regional": "大陆",
-    "notFound": true,
-    "cachedAt": "2026-12-12T20:13:38.264Z"
+    "query": "season-direct:309100:2",
+    "matchedTitle": "宇宙闪烁请注意第 2 季",
+    "matchedSeriesTitle": "宇宙闪烁请注意",
+    "tmdbId": 309100,
+    "tmdbUrl": "https://www.themoviedb.org/tv/309100/season/2",
+    "tmdbSeriesId": 309100,
+    "tmdbSeasonId": 562703,
+    "tmdbSeasonNumber": 2,
+    "doubanUrl": "",
+    "wikipediaUrl": "",
+    "imdbUrl": "https://www.imdb.com/title/tt39255005/",
+    "wikidataId": "Q139178532",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-16T00:48:33.582Z",
+    "cachedAt": "2026-12-16T00:48:33.585Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/cOxIToD0Ww1UAsT2pCLJPh4SSPN.jpg",
+      "width": 1000,
+      "height": 1500,
+      "nextAt": 1805158113661
+    }
   },
   "tmdb_tv_330048": {
     "title": "心动就住在一起",
@@ -13794,5 +13777,32 @@
     },
     "externalMetadataState": "unknown",
     "externalMetadataCheckedAt": "2026-12-14T03:52:56.524Z"
+  },
+  "tmdb_tv_340210": {
+    "title": "真男人的旅行法 in 台湾",
+    "year": 2026,
+    "mediaType": "综艺",
+    "regional": "韩国",
+    "url": "https://image.tmdb.org/t/p/original/bVWO739QVxxG6jyeJAqwCwIEUc4.jpg",
+    "source": "tmdb",
+    "version": 16,
+    "query": "discover:340210",
+    "matchedTitle": "真男人的旅行法 in 台湾",
+    "tmdbId": 340210,
+    "tmdbUrl": "https://www.themoviedb.org/tv/340210",
+    "cachedAt": "2026-12-16T00:48:29.892Z",
+    "doubanUrl": "https://movie.douban.com/subject/38927984/",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/bVWO739QVxxG6jyeJAqwCwIEUc4.jpg",
+      "width": 500,
+      "height": 750,
+      "nextAt": 1797641311772
+    },
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-16T00:48:29.892Z",
+    "doubanId": "38927984",
+    "doubanMatchedTitle": "真男人的旅行法 in 台湾",
+    "doubanMatchedSeasonNumber": 0
   }
 }
