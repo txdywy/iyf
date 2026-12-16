@@ -6684,13 +6684,13 @@
     ]
   },
   "2026-12-16": {
-    "timestamp": "2026-12-16T00:48:30.872Z",
+    "timestamp": "2026-12-16T15:40:57.586Z",
     "totalFound": 7,
     "shows": [
       {
         "title": "医到孤岛爱上你",
         "score": 7.1,
-        "playCount": 455882,
+        "playCount": 455948,
         "year": 2026,
         "actor": "李宰旭,辛睿恩,洪民基,李秀敬",
         "source": "api_index",
@@ -6701,8 +6701,8 @@
       },
       {
         "title": "神之珠",
-        "score": 6.9,
-        "playCount": 112674,
+        "score": 7,
+        "playCount": 115400,
         "year": 2026,
         "actor": "安普贤,李星民,尹筠相,金秀贤,河允庆",
         "source": "api_index",
@@ -6714,7 +6714,7 @@
       {
         "title": "方糖之声",
         "score": 8.1,
-        "playCount": 55968,
+        "playCount": 56408,
         "year": 2026,
         "actor": "",
         "source": "api_index",
@@ -6726,7 +6726,7 @@
       {
         "title": "摩登音乐秀",
         "score": 3.9,
-        "playCount": 22337,
+        "playCount": 22342,
         "year": 2018,
         "actor": "臧鸿飞,ice,满舒克,马俊,阿肆,彭坦",
         "source": "search",
@@ -6738,7 +6738,7 @@
       {
         "title": "音乐同学会-好歌谣",
         "score": 0,
-        "playCount": 18211,
+        "playCount": 18219,
         "year": 2020,
         "actor": "李寿根,郑恩地,刘世允,金信英",
         "source": "search",
@@ -6750,7 +6750,7 @@
       {
         "title": "我的音乐老师，你好",
         "score": 3.3,
-        "playCount": 10890,
+        "playCount": 10891,
         "year": 2020,
         "actor": "尹度玹,金在奂,刘载焕]",
         "source": "search",

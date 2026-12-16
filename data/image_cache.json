@@ -2946,7 +2946,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-13T04:43:10.743Z"
+    "cachedAt": "2026-12-16T15:41:02.699Z"
   },
   "seed_var_2026_11": {
     "title": "五十公里桃花坞第6季",
@@ -3005,7 +3005,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-13T04:43:10.737Z"
+    "cachedAt": "2026-12-16T15:41:02.719Z"
   },
   "seed_var_2026_15": {
     "title": "快乐再出发第2季",
@@ -3040,7 +3040,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-13T04:43:11.274Z"
+    "cachedAt": "2026-12-16T15:41:03.646Z"
   },
   "seed_var_2026_18": {
     "title": "向往的生活第8季",
@@ -3137,7 +3137,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-13T04:43:11.798Z"
+    "cachedAt": "2026-12-16T15:41:04.143Z"
   },
   "seed_var_2026_24": {
     "title": "披荆斩棘的哥哥",
@@ -3263,7 +3263,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-13T04:43:12.361Z"
+    "cachedAt": "2026-12-16T15:41:04.847Z"
   },
   "seed_var_c02": {
     "title": "极限挑战第一季",
@@ -3924,7 +3924,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-13T04:43:11.816Z"
+    "cachedAt": "2026-12-16T15:41:04.125Z"
   },
   "RYE0AHtUFX5": {
     "title": "跨界喜剧王",
@@ -3967,7 +3967,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-13T04:43:10.199Z"
+    "cachedAt": "2026-12-16T15:41:01.965Z"
   },
   "w9BV2AZ6tr9": {
     "title": "我家那闺女",
@@ -3978,7 +3978,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-13T04:43:10.209Z"
+    "cachedAt": "2026-12-16T15:41:01.996Z"
   },
   "wkooR40Eji0": {
     "title": "鼠惑",
@@ -4884,7 +4884,7 @@
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/2VEPYJq6hlXggOEbAP4twMffuNY.jpg",
-      "nextAt": 1797396188778
+      "nextAt": 1797694860362
     }
   },
   "TpafUxh0a39": {
@@ -6132,7 +6132,7 @@
       "url": "https://image.tmdb.org/t/p/original/u3tm372j1MCrrupUNkycvP0QCaj.jpg",
       "width": 781,
       "height": 1172,
-      "nextAt": 1797396188081
+      "nextAt": 1797694859105
     }
   },
   "e2rCXFzJUz2": {
@@ -9559,7 +9559,7 @@
       "url": "https://image.tmdb.org/t/p/original/9JGUuze9MX0Q05aLOFgZgtzY3I4.jpg",
       "width": 900,
       "height": 1268,
-      "nextAt": 1797396188077
+      "nextAt": 1797694859141
     }
   },
   "fbiPqaS4o05": {
@@ -11435,7 +11435,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-13T04:43:09.694Z"
+    "cachedAt": "2026-12-16T15:41:01.468Z"
   },
   "Bd8c3zCGqNO": {
     "title": "王牌对王牌第9季",
@@ -11815,7 +11815,7 @@
     "imdbUrl": "",
     "wikidataId": "",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-14T18:19:34.467Z",
+    "externalMetadataCheckedAt": "2026-12-16T15:41:00.702Z",
     "cachedAt": "2026-11-14T18:19:34.470Z",
     "posterInspection": {
       "version": 1,
@@ -11970,7 +11970,7 @@
     "imdbUrl": "",
     "wikidataId": "",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-15T00:58:13.326Z",
+    "externalMetadataCheckedAt": "2026-12-16T15:41:00.882Z",
     "cachedAt": "2026-11-15T00:58:13.328Z",
     "posterInspection": {
       "version": 1,
@@ -12004,7 +12004,7 @@
     "imdbUrl": "",
     "wikidataId": "",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-15T00:58:12.802Z",
+    "externalMetadataCheckedAt": "2026-12-16T15:41:00.793Z",
     "cachedAt": "2026-11-15T00:58:12.804Z",
     "posterInspection": {
       "version": 1,
@@ -12035,7 +12035,7 @@
     "imdbUrl": "https://www.imdb.com/title/tt7131118/",
     "wikidataId": "Q20645067",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-15T00:58:12.049Z",
+    "externalMetadataCheckedAt": "2026-12-16T15:41:01.020Z",
     "cachedAt": "2026-11-15T00:58:12.051Z",
     "posterInspection": {
       "version": 1,
@@ -12066,14 +12066,14 @@
     "imdbUrl": "",
     "wikidataId": "",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-15T00:58:12.797Z",
+    "externalMetadataCheckedAt": "2026-12-16T15:41:00.700Z",
     "cachedAt": "2026-11-15T00:58:12.800Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/kx9u3Bx0MDyyVUONTx8nwhadaPj.jpg",
       "width": 500,
       "height": 750,
-      "nextAt": 1797396188128
+      "nextAt": 1797694859106
     }
   },
   "I6VMziD9VX3": {
@@ -12097,7 +12097,7 @@
     "imdbUrl": "",
     "wikidataId": "",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-15T00:58:12.919Z",
+    "externalMetadataCheckedAt": "2026-12-16T15:41:00.793Z",
     "cachedAt": "2026-11-15T00:58:12.921Z",
     "posterInspection": {
       "version": 1,
