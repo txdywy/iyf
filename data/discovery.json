@@ -1,22 +1,4 @@
 {
-  "2026-10-18": {
-    "timestamp": "2026-10-18T15:17:04.582Z",
-    "totalFound": 1,
-    "shows": [
-      {
-        "title": "跨界喜剧王",
-        "score": 5,
-        "playCount": 160970,
-        "year": 2018,
-        "actor": "潘长江,杨树林,文松,张晨光,沙宝亮,海一天,张檬,徐海乔,柳岩",
-        "source": "search",
-        "updateStatus": "20181110集全",
-        "contentType": "",
-        "mediaType": "综艺",
-        "regional": "大陆"
-      }
-    ]
-  },
   "2026-10-19": {
     "timestamp": "2026-10-19T18:15:00.202Z",
     "totalFound": 2,
@@ -6768,6 +6750,84 @@
         "source": "tmdb_discover",
         "updateStatus": "更新到04",
         "contentType": "真人秀",
+        "mediaType": "综艺",
+        "regional": "韩国"
+      }
+    ]
+  },
+  "2026-12-17": {
+    "timestamp": "2026-12-17T06:10:27.512Z",
+    "totalFound": 6,
+    "shows": [
+      {
+        "title": "医到孤岛爱上你",
+        "score": 7.1,
+        "playCount": 455988,
+        "year": 2026,
+        "actor": "李宰旭,辛睿恩,洪民基,李秀敬",
+        "source": "api_index",
+        "updateStatus": "12集全",
+        "contentType": "剧情",
+        "mediaType": "电视剧",
+        "regional": "韩国"
+      },
+      {
+        "title": "神之珠",
+        "score": 7,
+        "playCount": 117282,
+        "year": 2026,
+        "actor": "安普贤,李星民,尹筠相,金秀贤,河允庆",
+        "source": "api_index",
+        "updateStatus": "更新到04",
+        "contentType": "剧情",
+        "mediaType": "电视剧",
+        "regional": "韩国"
+      },
+      {
+        "title": "方糖之声",
+        "score": 8.1,
+        "playCount": 56869,
+        "year": 2026,
+        "actor": "",
+        "source": "api_index",
+        "updateStatus": "10集全",
+        "contentType": "同性",
+        "mediaType": "电视剧",
+        "regional": "韩国"
+      },
+      {
+        "title": "摩登音乐秀",
+        "score": 3.9,
+        "playCount": 22346,
+        "year": 2018,
+        "actor": "臧鸿飞,ice,满舒克,马俊,阿肆,彭坦",
+        "source": "search",
+        "updateStatus": "20181202集全",
+        "contentType": "",
+        "mediaType": "综艺",
+        "regional": "大陆"
+      },
+      {
+        "title": "音乐同学会-好歌谣",
+        "score": 0,
+        "playCount": 18219,
+        "year": 2020,
+        "actor": "李寿根,郑恩地,刘世允,金信英",
+        "source": "search",
+        "updateStatus": "20200216集全",
+        "contentType": "",
+        "mediaType": "综艺",
+        "regional": "韩国"
+      },
+      {
+        "title": "我的音乐老师，你好",
+        "score": 3.3,
+        "playCount": 10891,
+        "year": 2020,
+        "actor": "尹度玹,金在奂,刘载焕]",
+        "source": "search",
+        "updateStatus": "02集全",
+        "contentType": "",
         "mediaType": "综艺",
         "regional": "韩国"
       }

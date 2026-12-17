@@ -1419,7 +1419,7 @@
       "url": "https://image.tmdb.org/t/p/original/lBdsqTtwmoSjhdIcLT7W5Td4I7t.jpg",
       "width": 500,
       "height": 750,
-      "nextAt": 1797479578290
+      "nextAt": 1797747028282
     }
   },
   "V58UNe249y7": {
@@ -1923,7 +1923,7 @@
       "url": "https://image.tmdb.org/t/p/original/7oV37bvyNSQRTUNFlqSvoCJtiDV.jpg",
       "width": 683,
       "height": 1024,
-      "nextAt": 1797479578303
+      "nextAt": 1797747028282
     }
   },
   "mHLrqVBpTu1": {
@@ -2455,8 +2455,8 @@
     "imdbUrl": "https://www.imdb.com/title/tt44093541/",
     "wikidataId": "Q140423087",
     "cachedAt": "2026-08-23T16:33:58.052Z",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-15T12:20:05.111Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-17T06:10:28.550Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/n7RTW6BCq6pIbl5jsDxXNORZdxj.jpg",
@@ -2551,7 +2551,7 @@
       "url": "https://image.tmdb.org/t/p/original/mUecywjNB5G2U0CPQEn4AEWoYpJ.jpg",
       "width": 800,
       "height": 1200,
-      "nextAt": 1797479578291
+      "nextAt": 1797747028317
     }
   },
   "mTmMCoTFAX1": {
@@ -4313,16 +4313,6 @@
       "nextAt": 1804800630092
     }
   },
-  "cwb9ePy0FID": {
-    "title": "流人第6季",
-    "year": 2026,
-    "mediaType": "电视剧",
-    "source": "tmdb",
-    "version": 16,
-    "negativeLookupVersion": 2,
-    "notFound": true,
-    "cachedAt": "2026-09-17T16:06:58.832Z"
-  },
   "2BVNKXzjZAL": {
     "title": "云画的月光10周年综艺特辑",
     "year": 2026,
@@ -4333,40 +4323,6 @@
     "regional": "韩国",
     "notFound": true,
     "cachedAt": "2026-12-15T10:11:15.394Z"
-  },
-  "s8YNDsGXayH": {
-    "title": "怪物：丽兹·波顿的故事",
-    "year": 2026,
-    "mediaType": "电视剧",
-    "url": "https://image.tmdb.org/t/p/original/83fGFSTzaQe7YGv72MwZ0hjJfCC.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "怪物：丽兹·波顿的故事",
-    "matchedTitle": "怪物：丽兹·波顿的故事",
-    "tmdbId": 299939,
-    "tmdbUrl": "https://www.themoviedb.org/tv/299939",
-    "doubanUrl": "",
-    "wikipediaUrl": "",
-    "imdbUrl": "",
-    "wikidataId": "",
-    "cachedAt": "2026-09-17T16:06:57.262Z"
-  },
-  "ap99rMWcT8E": {
-    "title": "黑白清道夫",
-    "year": 2026,
-    "mediaType": "电视剧",
-    "url": "https://image.tmdb.org/t/p/original/mZ0rPTMe9XfrWRUAeoJzr62cyIa.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "黑白清道夫",
-    "matchedTitle": "黑白清道夫",
-    "tmdbId": 312663,
-    "tmdbUrl": "https://www.themoviedb.org/tv/312663",
-    "doubanUrl": "",
-    "wikipediaUrl": "",
-    "imdbUrl": "https://www.imdb.com/title/tt39495239/",
-    "wikidataId": "",
-    "cachedAt": "2026-09-17T16:06:57.437Z"
   },
   "1k5esHK0NfC": {
     "title": "一瓯春",
@@ -4389,23 +4345,6 @@
     "doubanMatchedSeasonNumber": 0,
     "externalMetadataState": "complete",
     "externalMetadataCheckedAt": "2026-11-23T07:54:30.317Z"
-  },
-  "yYYmTiDexWI": {
-    "title": "假面美颜",
-    "year": 2026,
-    "mediaType": "电视剧",
-    "url": "https://image.tmdb.org/t/p/original/r87DTrK1FC5tEjK32JmJzOYw48T.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "假面美颜",
-    "matchedTitle": "假面美颜",
-    "tmdbId": 298008,
-    "tmdbUrl": "https://www.themoviedb.org/tv/298008",
-    "doubanUrl": "",
-    "wikipediaUrl": "",
-    "imdbUrl": "https://www.imdb.com/title/tt37884325/",
-    "wikidataId": "Q138007013",
-    "cachedAt": "2026-09-18T02:53:05.898Z"
   },
   "R8rJEmy4LDK": {
     "title": "挑情丑闻",
@@ -7704,8 +7643,8 @@
     "imdbUrl": "https://www.imdb.com/title/tt39333617/",
     "wikidataId": "Q131386568",
     "cachedAt": "2026-08-23T16:33:58.236Z",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-15T12:20:05.130Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-17T06:10:28.608Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/etY1kHe8NTFFNHdL6FmJcNuvCLW.jpg",
@@ -7730,8 +7669,8 @@
     "imdbUrl": "https://www.imdb.com/title/tt35848827/",
     "wikidataId": "Q132561179",
     "cachedAt": "2026-08-23T16:33:58.253Z",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-15T12:20:05.207Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-17T06:10:28.601Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/eKXpgaizikUIRuHs84THxoLvpCK.jpg",
@@ -7756,8 +7695,8 @@
     "imdbUrl": "https://www.imdb.com/title/tt36732944/",
     "wikidataId": "Q137843064",
     "cachedAt": "2026-08-23T16:33:58.387Z",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-15T12:20:05.210Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-17T06:10:28.603Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/nUUqgOoVJSpc9QYzRDK0kZ5g8eG.jpg",
@@ -9892,8 +9831,8 @@
     "imdbUrl": "https://www.imdb.com/title/tt30293074/",
     "wikidataId": "Q125121395",
     "cachedAt": "2026-08-23T16:33:58.219Z",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-15T12:20:05.120Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-17T06:10:28.554Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/kDd4zcu7ZxshPabiznEHQfl7khz.jpg",
@@ -9956,8 +9895,8 @@
     "imdbUrl": "https://www.imdb.com/title/tt39306333/",
     "wikidataId": "Q137700437",
     "cachedAt": "2026-08-23T16:33:58.477Z",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-15T12:20:05.221Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-17T06:10:28.647Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/owAOUhbj3wg4eaU0mLkUQ22ss9p.jpg",
