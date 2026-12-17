@@ -6756,13 +6756,13 @@
     ]
   },
   "2026-12-17": {
-    "timestamp": "2026-12-17T06:10:27.512Z",
+    "timestamp": "2026-12-17T17:58:34.207Z",
     "totalFound": 6,
     "shows": [
       {
         "title": "医到孤岛爱上你",
         "score": 7.1,
-        "playCount": 455988,
+        "playCount": 456052,
         "year": 2026,
         "actor": "李宰旭,辛睿恩,洪民基,李秀敬",
         "source": "api_index",
@@ -6773,8 +6773,8 @@
       },
       {
         "title": "神之珠",
-        "score": 7,
-        "playCount": 117282,
+        "score": 7.1,
+        "playCount": 119248,
         "year": 2026,
         "actor": "安普贤,李星民,尹筠相,金秀贤,河允庆",
         "source": "api_index",
@@ -6786,7 +6786,7 @@
       {
         "title": "方糖之声",
         "score": 8.1,
-        "playCount": 56869,
+        "playCount": 57309,
         "year": 2026,
         "actor": "",
         "source": "api_index",
@@ -6798,7 +6798,7 @@
       {
         "title": "摩登音乐秀",
         "score": 3.9,
-        "playCount": 22346,
+        "playCount": 22356,
         "year": 2018,
         "actor": "臧鸿飞,ice,满舒克,马俊,阿肆,彭坦",
         "source": "search",

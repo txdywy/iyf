@@ -1763,8 +1763,8 @@
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/sfZawhbu32LxTJAzYfgFObfXl0i.jpg",
-      "nextAt": 1797497311796,
-      "failures": 6
+      "nextAt": 1797760714938,
+      "failures": 7
     }
   },
   "d8cPi6no7w6": {
@@ -4385,46 +4385,6 @@
     "regional": "大陆",
     "notFound": true,
     "cachedAt": "2026-12-15T10:11:15.021Z"
-  },
-  "2JYYXdy9ED1": {
-    "title": "黑帮领地第2季",
-    "year": 2026,
-    "mediaType": "电视剧",
-    "source": "tmdb",
-    "version": 16,
-    "negativeLookupVersion": 2,
-    "notFound": true,
-    "cachedAt": "2026-09-18T15:42:48.169Z"
-  },
-  "WsLxO5geHQ9": {
-    "title": "幸福伽菜子的快乐杀手生活第2季",
-    "year": 2026,
-    "mediaType": "电视剧",
-    "url": "https://image.tmdb.org/t/p/original/9we3qnm4O26ictjpUvHJ9nNiyN6.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "season-direct:253797:2",
-    "matchedTitle": "幸福伽菜子的快乐杀手生活第 2 季",
-    "tmdbId": 253797,
-    "tmdbUrl": "https://www.themoviedb.org/tv/253797/season/2",
-    "tmdbSeriesId": 253797,
-    "tmdbSeasonId": 529152,
-    "tmdbSeasonNumber": 2,
-    "doubanUrl": "",
-    "wikipediaUrl": "",
-    "imdbUrl": "https://www.imdb.com/title/tt36200170/",
-    "wikidataId": "",
-    "cachedAt": "2026-09-18T15:42:48.278Z"
-  },
-  "bmNQ6PPEpd5": {
-    "title": "万物既伟大又渺小第7季",
-    "year": 2026,
-    "mediaType": "电视剧",
-    "source": "tmdb",
-    "version": 16,
-    "negativeLookupVersion": 2,
-    "notFound": true,
-    "cachedAt": "2026-09-18T15:42:48.725Z"
   },
   "VY2VjY0eDK8": {
     "title": "神秘的声音",
@@ -7747,8 +7707,8 @@
     "imdbUrl": "https://www.imdb.com/title/tt39387440/",
     "wikidataId": "Q137711304",
     "cachedAt": "2026-08-23T16:33:59.111Z",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-15T21:21:45.872Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-17T17:58:35.177Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/cLe0DqQYaEXPGOwgZEYjj56aBG5.jpg",
@@ -7773,8 +7733,8 @@
     "imdbUrl": "https://www.imdb.com/title/tt37253311/",
     "wikidataId": "Q134848097",
     "cachedAt": "2026-08-23T16:33:59.269Z",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-15T21:21:45.949Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-17T17:58:35.193Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/4NubO2ExEQyWBkquVnICA3E7eu0.jpg",
@@ -9921,8 +9881,8 @@
     "imdbUrl": "https://www.imdb.com/title/tt39137681/",
     "wikidataId": "Q136527446",
     "cachedAt": "2026-08-23T16:33:58.931Z",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-15T21:21:45.846Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-17T17:58:35.171Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/t9Bsd55jN8MHgOsQeTDKKq8mKxC.jpg",
@@ -9947,8 +9907,8 @@
     "imdbUrl": "https://www.imdb.com/title/tt39453765/",
     "wikidataId": "Q137668853",
     "cachedAt": "2026-08-23T16:33:58.653Z",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-15T21:21:45.861Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-17T17:58:35.167Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/uizZr2DBv3v0r7SF46t5J0ehJB3.jpg",
@@ -9973,8 +9933,8 @@
     "imdbUrl": "https://www.imdb.com/title/tt33429144/",
     "wikidataId": "Q130241021",
     "cachedAt": "2026-08-23T16:33:59.594Z",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-15T21:21:45.968Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-17T17:58:35.194Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/cLrhsrhP2jwECGteePePGGqr0rF.jpg",
@@ -12070,7 +12030,7 @@
     "imdbUrl": "",
     "wikidataId": "",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-15T12:20:06.292Z",
+    "externalMetadataCheckedAt": "2026-12-17T17:58:35.141Z",
     "cachedAt": "2026-11-15T12:20:06.294Z",
     "posterInspection": {
       "version": 1,
