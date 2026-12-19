@@ -6876,13 +6876,13 @@
     ]
   },
   "2026-12-19": {
-    "timestamp": "2026-12-19T05:29:33.798Z",
-    "totalFound": 7,
+    "timestamp": "2026-12-19T17:13:15.191Z",
+    "totalFound": 8,
     "shows": [
       {
         "title": "医到孤岛爱上你",
         "score": 7.1,
-        "playCount": 456194,
+        "playCount": 456279,
         "year": 2026,
         "actor": "李宰旭,辛睿恩,洪民基,李秀敬",
         "source": "api_index",
@@ -6893,12 +6893,12 @@
       },
       {
         "title": "神之珠",
-        "score": 7.1,
-        "playCount": 123830,
+        "score": 6.8,
+        "playCount": 127113,
         "year": 2026,
         "actor": "安普贤,李星民,尹筠相,金秀贤,河允庆",
         "source": "api_index",
-        "updateStatus": "更新到04",
+        "updateStatus": "更新到05",
         "contentType": "剧情",
         "mediaType": "电视剧",
         "regional": "韩国"
@@ -6906,7 +6906,7 @@
       {
         "title": "方糖之声",
         "score": 8.1,
-        "playCount": 58359,
+        "playCount": 58884,
         "year": 2026,
         "actor": "",
         "source": "api_index",
@@ -6918,7 +6918,7 @@
       {
         "title": "家族计划第2季",
         "score": 0,
-        "playCount": 10763,
+        "playCount": 18374,
         "year": 2026,
         "actor": "裴斗娜,白润植,朴所罗门,李琇仙,朴炳垠",
         "source": "api_index",
@@ -6930,7 +6930,7 @@
       {
         "title": "摩登音乐秀",
         "score": 3.9,
-        "playCount": 22376,
+        "playCount": 22384,
         "year": 2018,
         "actor": "臧鸿飞,ice,满舒克,马俊,阿肆,彭坦",
         "source": "search",
@@ -6942,7 +6942,7 @@
       {
         "title": "音乐同学会-好歌谣",
         "score": 0,
-        "playCount": 18219,
+        "playCount": 18226,
         "year": 2020,
         "actor": "李寿根,郑恩地,刘世允,金信英",
         "source": "search",
@@ -6962,6 +6962,18 @@
         "contentType": "",
         "mediaType": "综艺",
         "regional": "韩国"
+      },
+      {
+        "title": "旷野地图加载中",
+        "score": 0,
+        "playCount": 1664,
+        "year": 2026,
+        "actor": "大张伟,许凯,周笔畅,彭昱畅,张真源,张宥浩",
+        "source": "api_index",
+        "updateStatus": "更新到20261219(第1期)",
+        "contentType": "真人秀",
+        "mediaType": "综艺",
+        "regional": "大陆"
       }
     ]
   }

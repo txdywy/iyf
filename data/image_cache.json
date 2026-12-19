@@ -2946,7 +2946,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-16T15:41:02.699Z"
+    "cachedAt": "2026-12-19T17:13:18.924Z"
   },
   "seed_var_2026_11": {
     "title": "五十公里桃花坞第6季",
@@ -3005,7 +3005,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-16T15:41:02.719Z"
+    "cachedAt": "2026-12-19T17:13:18.844Z"
   },
   "seed_var_2026_15": {
     "title": "快乐再出发第2季",
@@ -3040,7 +3040,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-16T15:41:03.646Z"
+    "cachedAt": "2026-12-19T17:13:19.472Z"
   },
   "seed_var_2026_18": {
     "title": "向往的生活第8季",
@@ -3137,7 +3137,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-16T15:41:04.143Z"
+    "cachedAt": "2026-12-19T17:13:19.922Z"
   },
   "seed_var_2026_24": {
     "title": "披荆斩棘的哥哥",
@@ -3263,7 +3263,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-16T15:41:04.847Z"
+    "cachedAt": "2026-12-19T17:13:20.489Z"
   },
   "seed_var_c02": {
     "title": "极限挑战第一季",
@@ -3924,7 +3924,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-16T15:41:04.125Z"
+    "cachedAt": "2026-12-19T17:13:20.001Z"
   },
   "RYE0AHtUFX5": {
     "title": "跨界喜剧王",
@@ -3967,7 +3967,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-16T15:41:01.965Z"
+    "cachedAt": "2026-12-19T17:13:18.303Z"
   },
   "w9BV2AZ6tr9": {
     "title": "我家那闺女",
@@ -3978,7 +3978,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-16T15:41:01.996Z"
+    "cachedAt": "2026-12-19T17:13:18.309Z"
   },
   "wkooR40Eji0": {
     "title": "鼠惑",
@@ -4396,23 +4396,6 @@
     "notFound": true,
     "cachedAt": "2026-09-21T03:00:25.932Z"
   },
-  "fnpbuFmw8wC": {
-    "title": "汤米和塔彭丝",
-    "year": 2026,
-    "mediaType": "电视剧",
-    "url": "https://image.tmdb.org/t/p/original/oWaQfIj5gVbHWn3acLTzzes7EK0.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "汤米和塔彭丝",
-    "matchedTitle": "汤米和塔彭丝",
-    "tmdbId": 318312,
-    "tmdbUrl": "https://www.themoviedb.org/tv/318312",
-    "doubanUrl": "",
-    "wikipediaUrl": "https://en.wikipedia.org/wiki/Agatha_Christie%27s_Tommy_%26_Tuppence",
-    "imdbUrl": "https://www.imdb.com/title/tt37332908/",
-    "wikidataId": "Q136412381",
-    "cachedAt": "2026-09-20T15:19:25.494Z"
-  },
   "ustUU2pztrN": {
     "title": "美国人质",
     "year": 2026,
@@ -4725,7 +4708,7 @@
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/2VEPYJq6hlXggOEbAP4twMffuNY.jpg",
-      "nextAt": 1797694860362
+      "nextAt": 1797959597203
     }
   },
   "TpafUxh0a39": {
@@ -5447,8 +5430,8 @@
     "wikipediaUrl": "https://zh.wikipedia.org/wiki/%E6%84%9B%E4%B8%8A%E8%8D%89%E8%8E%93%E7%9A%84%E5%AD%A3%E7%AF%80",
     "imdbUrl": "https://www.imdb.com/title/tt38937897/",
     "wikidataId": "Q141131777",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-17T08:38:44.347Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-19T17:13:17.517Z",
     "cachedAt": "2026-11-17T08:38:44.352Z",
     "posterInspection": {
       "version": 1,
@@ -5973,7 +5956,7 @@
       "url": "https://image.tmdb.org/t/p/original/u3tm372j1MCrrupUNkycvP0QCaj.jpg",
       "width": 781,
       "height": 1172,
-      "nextAt": 1797694859105
+      "nextAt": 1797959596119
     }
   },
   "e2rCXFzJUz2": {
@@ -7808,8 +7791,8 @@
     "imdbUrl": "https://www.imdb.com/title/tt18352538/",
     "wikidataId": "Q110244733",
     "cachedAt": "2026-08-23T16:34:01.831Z",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-17T15:50:42.024Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-19T17:13:17.529Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/7SoKJEKeVaHicaP4rv5R4qNtt5Q.jpg",
@@ -7834,8 +7817,8 @@
     "imdbUrl": "https://www.imdb.com/title/tt22265394/",
     "wikidataId": "Q111986155",
     "cachedAt": "2026-08-23T16:34:01.833Z",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-17T15:50:42.032Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-19T17:13:17.534Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/kUo2SvEZtLW83NG6aHEmIGuQial.jpg",
@@ -9400,7 +9383,7 @@
       "url": "https://image.tmdb.org/t/p/original/9JGUuze9MX0Q05aLOFgZgtzY3I4.jpg",
       "width": 900,
       "height": 1268,
-      "nextAt": 1797694859141
+      "nextAt": 1797959596118
     }
   },
   "fbiPqaS4o05": {
@@ -10059,8 +10042,8 @@
     "imdbUrl": "https://www.imdb.com/title/tt21344706/",
     "wikidataId": "Q113197148",
     "cachedAt": "2026-08-23T16:34:01.646Z",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-17T08:09:24.989Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-19T17:13:17.515Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/4ANJBZETwHOmtofE5D0QjpCWB9w.jpg",
@@ -10739,8 +10722,8 @@
     "imdbUrl": "https://www.imdb.com/title/tt5182866/",
     "wikidataId": "Q19657395",
     "cachedAt": "2026-08-23T16:34:01.794Z",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-17T15:50:41.909Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-19T17:13:17.514Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/cX068rNsLNFnRCTNbqqARhwbhug.jpg",
@@ -10989,10 +10972,10 @@
     "tmdbUrl": "https://www.themoviedb.org/tv/326975",
     "doubanUrl": "",
     "wikipediaUrl": "",
-    "imdbUrl": "",
+    "imdbUrl": "https://www.imdb.com/title/tt50828583/",
     "wikidataId": "",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-17T08:38:44.256Z",
+    "externalMetadataCheckedAt": "2026-12-19T17:13:17.451Z",
     "cachedAt": "2026-11-17T08:38:44.261Z",
     "posterInspection": {
       "version": 1,
@@ -11276,7 +11259,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-16T15:41:01.468Z"
+    "cachedAt": "2026-12-19T17:13:17.860Z"
   },
   "Bd8c3zCGqNO": {
     "title": "王牌对王牌第9季",
@@ -11914,7 +11897,7 @@
       "url": "https://image.tmdb.org/t/p/original/kx9u3Bx0MDyyVUONTx8nwhadaPj.jpg",
       "width": 500,
       "height": 750,
-      "nextAt": 1797694859106
+      "nextAt": 1797959596121
     }
   },
   "I6VMziD9VX3": {
@@ -13690,5 +13673,32 @@
     "regional": "韩国",
     "notFound": true,
     "cachedAt": "2026-12-18T17:46:24.712Z"
+  },
+  "tSkiH87SuK8": {
+    "title": "旷野地图加载中",
+    "year": 2026,
+    "mediaType": "综艺",
+    "regional": "大陆",
+    "url": "https://image.tmdb.org/t/p/original/rFv0oNraDP8D86AKKCKa9DoHMi8.jpg",
+    "source": "tmdb",
+    "version": 16,
+    "query": "旷野地图加载中",
+    "matchedTitle": "旷野地图加载中",
+    "tmdbId": 342259,
+    "tmdbUrl": "https://www.themoviedb.org/tv/342259",
+    "doubanUrl": "",
+    "wikipediaUrl": "",
+    "imdbUrl": "",
+    "wikidataId": "",
+    "externalMetadataState": "complete",
+    "externalMetadataCheckedAt": "2026-12-19T17:13:17.809Z",
+    "cachedAt": "2026-12-19T17:13:17.814Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/rFv0oNraDP8D86AKKCKa9DoHMi8.jpg",
+      "width": 1026,
+      "height": 1434,
+      "nextAt": 1805476397846
+    }
   }
 }
