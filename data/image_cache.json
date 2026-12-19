@@ -1341,7 +1341,7 @@
       "url": "https://image.tmdb.org/t/p/original/dXrUTn0TD8Dh6TnjSNneKYICRJ9.jpg",
       "width": 500,
       "height": 750,
-      "nextAt": 1797641311688
+      "nextAt": 1797917375135
     }
   },
   "Cj4bMbQNsF3": {
@@ -1367,7 +1367,7 @@
       "url": "https://image.tmdb.org/t/p/original/aYSV4d5CmOG8fFb8qXFGfBky2d9.jpg",
       "width": 500,
       "height": 750,
-      "nextAt": 1797641311731
+      "nextAt": 1797917375202
     }
   },
   "0gzV9zdAg5e": {
@@ -1684,7 +1684,7 @@
       "url": "https://image.tmdb.org/t/p/original/naFWSWYETogs3Lx4DQJBfQMn0TL.jpg",
       "width": 500,
       "height": 750,
-      "nextAt": 1797641311742
+      "nextAt": 1797917375203
     }
   },
   "jYWMjbpslLB": {
@@ -3295,7 +3295,7 @@
       "url": "https://image.tmdb.org/t/p/original/z9mYdBBSWzq85Oe6zeLHakRYUuZ.jpg",
       "width": 848,
       "height": 1200,
-      "nextAt": 1797641311799
+      "nextAt": 1797917375266
     }
   },
   "BJM8WxBHDeB": {
@@ -3526,7 +3526,7 @@
       "url": "https://image.tmdb.org/t/p/original/Acq5TAAV7fH9Yy93DaJvxyEPPdF.jpg",
       "width": 500,
       "height": 750,
-      "nextAt": 1797641311704
+      "nextAt": 1797917375141
     }
   },
   "bP71pZj8e7B": {
@@ -6974,7 +6974,7 @@
       "url": "https://image.tmdb.org/t/p/original/rlPmAOfTbNIEynbN2EhIrDPLA4.jpg",
       "width": 500,
       "height": 750,
-      "nextAt": 1797641311697
+      "nextAt": 1797917375142
     }
   },
   "7ZGzzuqLU6l": {
@@ -7090,7 +7090,7 @@
       "url": "https://image.tmdb.org/t/p/original/3last0MTMjt6B8beJKv6cdx09MS.jpg",
       "width": 770,
       "height": 1080,
-      "nextAt": 1797641311753
+      "nextAt": 1797917375212
     }
   },
   "GcrCssMdToA": {
@@ -7756,8 +7756,8 @@
     "imdbUrl": "https://www.imdb.com/title/tt33509073/",
     "wikidataId": "Q127690872",
     "cachedAt": "2026-08-23T16:34:01.639Z",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-17T08:09:24.988Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-19T05:29:36.202Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/cG3NF1JWtiOG6pjtdKnTfLqOf7Y.jpg",
@@ -7782,8 +7782,8 @@
     "imdbUrl": "https://www.imdb.com/title/tt29311315/",
     "wikidataId": "Q126100333",
     "cachedAt": "2026-08-23T16:34:01.477Z",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-17T08:09:24.941Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-19T05:29:35.884Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/e0Hbm6HpAxdKkLD2FIWNumNlZ6r.jpg",
@@ -8613,8 +8613,8 @@
     "wikipediaUrl": "https://zh.wikipedia.org/wiki/%E9%86%AB%E5%88%B0%E5%AD%A4%E5%B3%B6%E6%84%9B%E4%B8%8A%E4%BD%A0",
     "imdbUrl": "https://www.imdb.com/title/tt39184653/",
     "wikidataId": "Q137394211",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-08T04:47:09.591Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-19T05:29:35.807Z",
     "cachedAt": "2026-11-08T04:47:09.594Z",
     "doubanId": "36680637",
     "doubanMatchedTitle": "医到孤岛爱上你",
@@ -10687,8 +10687,8 @@
     "imdbUrl": "https://www.imdb.com/title/tt28197611/",
     "wikidataId": "Q124243610",
     "cachedAt": "2026-08-23T16:34:01.464Z",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-17T08:09:24.906Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-19T05:29:35.799Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/1rwKQ9Bhsbu5PoFmRZwu9oSAkNy.jpg",
@@ -10713,8 +10713,8 @@
     "imdbUrl": "https://www.imdb.com/title/tt24640580/",
     "wikidataId": "Q109317559",
     "cachedAt": "2026-08-23T16:34:01.611Z",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-17T08:09:24.918Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-19T05:29:35.803Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/4iaJvLUc6cIpUQn56llNV2p9lcP.jpg",
@@ -12037,7 +12037,7 @@
     "imdbUrl": "",
     "wikidataId": "",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-16T22:21:22.631Z",
+    "externalMetadataCheckedAt": "2026-12-19T05:29:35.605Z",
     "cachedAt": "2026-11-16T22:21:22.634Z",
     "doubanId": "38412163",
     "doubanMatchedTitle": "日落时分说爱你2",
@@ -13535,7 +13535,7 @@
     "matchedTitle": "单程博弈法",
     "tmdbId": 345379,
     "tmdbUrl": "https://www.themoviedb.org/tv/345379",
-    "doubanUrl": "",
+    "doubanUrl": "https://movie.douban.com/subject/39131382/",
     "wikipediaUrl": "",
     "imdbUrl": "",
     "wikidataId": "",
@@ -13548,7 +13548,10 @@
       "width": 1024,
       "height": 1536,
       "nextAt": 1804800631933
-    }
+    },
+    "doubanId": "39131382",
+    "doubanMatchedTitle": "单程博弈法",
+    "doubanMatchedSeasonNumber": 0
   },
   "cMdXWJSAew8": {
     "title": "宇宙闪烁请注意第2季",
@@ -13638,7 +13641,7 @@
       "url": "https://image.tmdb.org/t/p/original/bVWO739QVxxG6jyeJAqwCwIEUc4.jpg",
       "width": 500,
       "height": 750,
-      "nextAt": 1797641311772
+      "nextAt": 1797917375263
     },
     "externalMetadataState": "unknown",
     "externalMetadataCheckedAt": "2026-12-16T00:48:29.892Z",
