@@ -4028,8 +4028,8 @@
     "doubanId": "37233549",
     "doubanMatchedTitle": "夏季",
     "doubanMatchedSeasonNumber": 0,
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-18T07:44:00.828Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-20T05:21:05.822Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/hoMVKNaoTuBcVtwTaT5QV6ctyOf.jpg",
@@ -4385,33 +4385,6 @@
     "regional": "大陆",
     "notFound": true,
     "cachedAt": "2026-12-18T17:46:23.811Z"
-  },
-  "MFuEaTx0MVB": {
-    "title": "阿波罗陷落",
-    "year": 2026,
-    "mediaType": "电视剧",
-    "source": "tmdb",
-    "version": 16,
-    "negativeLookupVersion": 2,
-    "notFound": true,
-    "cachedAt": "2026-09-21T03:00:25.932Z"
-  },
-  "ustUU2pztrN": {
-    "title": "美国人质",
-    "year": 2026,
-    "mediaType": "电视剧",
-    "url": "https://image.tmdb.org/t/p/original/p3Ro0ngezX9aNZY6j3vYbpQqVhr.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "美国人质",
-    "matchedTitle": "美国人质",
-    "tmdbId": 239618,
-    "tmdbUrl": "https://www.themoviedb.org/tv/239618",
-    "doubanUrl": "",
-    "wikipediaUrl": "https://en.wikipedia.org/wiki/American_Hostage_(TV_series)",
-    "imdbUrl": "https://www.imdb.com/title/tt30051064/",
-    "wikidataId": "Q141108648",
-    "cachedAt": "2026-09-21T03:00:25.507Z"
   },
   "Iyrhcam2TF0": {
     "title": "巴比伦柏林第5季",
@@ -4981,7 +4954,7 @@
     "doubanMatchedTitle": "少年，注意",
     "doubanMatchedSeasonNumber": 0,
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-18T07:44:00.657Z",
+    "externalMetadataCheckedAt": "2026-12-20T05:21:05.799Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/qH7cbJ8F0YQ0xZv4loMq0TpWb4x.jpg",
@@ -7846,8 +7819,8 @@
     "doubanId": "26815054",
     "doubanMatchedTitle": "大力女子都奉顺",
     "doubanMatchedSeasonNumber": 0,
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-17T15:50:42.315Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-20T05:21:05.760Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/qYjHpOXwOyRw7bsJk448Sih1ysV.jpg",
@@ -8536,8 +8509,8 @@
     "wikipediaUrl": "https://zh.wikipedia.org/wiki/%E6%9C%AB%E8%A1%8C%E6%89%8B%E8%A8%98",
     "imdbUrl": "https://www.imdb.com/title/tt36270432/",
     "wikidataId": "Q137836165",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-17T15:50:42.921Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-20T05:21:05.813Z",
     "cachedAt": "2026-11-17T15:50:42.925Z",
     "doubanId": "37249356",
     "doubanMatchedTitle": "最后一排的男孩",
@@ -10247,8 +10220,8 @@
     "doubanId": "33464863",
     "doubanMatchedTitle": "机智医生生活",
     "doubanMatchedSeasonNumber": 0,
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-17T15:50:42.147Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-20T05:21:05.761Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/9JM1O5N8wYLgtROBXjvganJUn0p.jpg",
@@ -10780,8 +10753,8 @@
     "doubanId": "26836808",
     "doubanMatchedTitle": "举重妖精金福珠",
     "doubanMatchedSeasonNumber": 0,
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-17T15:50:42.253Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-20T05:21:05.764Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/1vypApDmLNScNVZWLVaZLhwmq4A.jpg",
@@ -11823,7 +11796,7 @@
     "tmdbSeriesId": 229572,
     "tmdbSeasonId": 448571,
     "tmdbSeasonNumber": 2,
-    "doubanUrl": "",
+    "doubanUrl": "https://movie.douban.com/subject/36977962/",
     "wikipediaUrl": "",
     "imdbUrl": "",
     "wikidataId": "",
@@ -11836,7 +11809,10 @@
       "width": 1000,
       "height": 1500,
       "nextAt": 1804279381833
-    }
+    },
+    "doubanId": "36977962",
+    "doubanMatchedTitle": "快乐的大人 第二季",
+    "doubanMatchedSeasonNumber": 2
   },
   "BizuNUiRGEK": {
     "title": "极限挑战第10季",
@@ -11854,7 +11830,7 @@
     "tmdbSeriesId": 89620,
     "tmdbSeasonId": 389538,
     "tmdbSeasonNumber": 10,
-    "doubanUrl": "",
+    "doubanUrl": "https://movie.douban.com/subject/36700888/",
     "wikipediaUrl": "https://zh.wikipedia.org/wiki/%E6%9E%81%E9%99%90%E6%8C%91%E6%88%98",
     "imdbUrl": "https://www.imdb.com/title/tt7131118/",
     "wikidataId": "Q20645067",
@@ -11867,7 +11843,10 @@
       "width": 2000,
       "height": 3000,
       "nextAt": 1804882416281
-    }
+    },
+    "doubanId": "36700888",
+    "doubanMatchedTitle": "极限挑战 第十季",
+    "doubanMatchedSeasonNumber": 10
   },
   "I4zceGNoIaS": {
     "title": "我们的歌第2季",
@@ -11885,7 +11864,7 @@
     "tmdbSeriesId": 99496,
     "tmdbSeasonId": 165540,
     "tmdbSeasonNumber": 2,
-    "doubanUrl": "",
+    "doubanUrl": "https://movie.douban.com/subject/34968857/",
     "wikipediaUrl": "",
     "imdbUrl": "",
     "wikidataId": "",
@@ -11898,7 +11877,10 @@
       "width": 500,
       "height": 750,
       "nextAt": 1797959596121
-    }
+    },
+    "doubanId": "34968857",
+    "doubanMatchedTitle": "我们的歌 第二季",
+    "doubanMatchedSeasonNumber": 2
   },
   "I6VMziD9VX3": {
     "title": "天赐的声音第7季",
@@ -13552,7 +13534,7 @@
     "tmdbSeriesId": 309100,
     "tmdbSeasonId": 562703,
     "tmdbSeasonNumber": 2,
-    "doubanUrl": "",
+    "doubanUrl": "https://movie.douban.com/subject/38436821/",
     "wikipediaUrl": "",
     "imdbUrl": "https://www.imdb.com/title/tt39255005/",
     "wikidataId": "Q139178532",
@@ -13565,7 +13547,10 @@
       "width": 1000,
       "height": 1500,
       "nextAt": 1805158113661
-    }
+    },
+    "doubanId": "38436821",
+    "doubanMatchedTitle": "宇宙闪烁请注意 第2季",
+    "doubanMatchedSeasonNumber": 2
   },
   "tmdb_tv_330048": {
     "title": "心动就住在一起",
@@ -13700,5 +13685,53 @@
       "height": 1434,
       "nextAt": 1805476397846
     }
+  },
+  "tmdb_tv_338744": {
+    "title": "前特种部队王牌，成了怪物警察",
+    "year": 2026,
+    "mediaType": "电视剧",
+    "regional": "韩国",
+    "url": "https://image.tmdb.org/t/p/original/dvHGctTl0IxiRbKU6mE8z0TK5GC.jpg",
+    "source": "tmdb",
+    "version": 16,
+    "query": "discover:338744",
+    "matchedTitle": "前特种部队王牌，成了怪物警察",
+    "tmdbId": 338744,
+    "tmdbUrl": "https://www.themoviedb.org/tv/338744",
+    "cachedAt": "2026-12-20T05:20:52.982Z",
+    "doubanUrl": "",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/dvHGctTl0IxiRbKU6mE8z0TK5GC.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1805520065446
+    },
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-20T05:20:52.982Z"
+  },
+  "tmdb_tv_341851": {
+    "title": "兰香如故·花胜秋宴",
+    "year": 2026,
+    "mediaType": "综艺",
+    "regional": "大陆",
+    "url": "https://image.tmdb.org/t/p/original/8lmUfNAki8Gkkee51FE8h5xKoEu.jpg",
+    "source": "tmdb",
+    "version": 16,
+    "query": "discover:341851",
+    "matchedTitle": "兰香如故·花胜秋宴",
+    "tmdbId": 341851,
+    "tmdbUrl": "https://www.themoviedb.org/tv/341851",
+    "cachedAt": "2026-12-20T05:21:03.713Z",
+    "doubanUrl": "",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/8lmUfNAki8Gkkee51FE8h5xKoEu.jpg",
+      "width": 1500,
+      "height": 2250,
+      "nextAt": 1805520065449
+    },
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-20T05:21:03.713Z"
   }
 }

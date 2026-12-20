@@ -1,58 +1,4 @@
 {
-  "2026-10-21": {
-    "timestamp": "2026-10-21T16:30:07.143Z",
-    "totalFound": 4,
-    "shows": [
-      {
-        "title": "跨界喜剧王",
-        "score": 5,
-        "playCount": 160995,
-        "year": 2018,
-        "actor": "潘长江,杨树林,文松,张晨光,沙宝亮,海一天,张檬,徐海乔,柳岩",
-        "source": "search",
-        "updateStatus": "20181110集全",
-        "contentType": "",
-        "mediaType": "综艺",
-        "regional": "大陆"
-      },
-      {
-        "title": "偏爱之恋第2季",
-        "score": 0,
-        "playCount": 5195,
-        "year": 2026,
-        "actor": "王天晴,王晟,刘予宁,刘乐怡,刘欣橪,任淳熙,张艺,李宗道,郑守栋,金震宇,胡可儿,高宇恒,钱诗涵,梁泳枫,黄思洋,蔡子伊",
-        "source": "api_index",
-        "updateStatus": "更新到20261020(上)",
-        "contentType": "真人秀",
-        "mediaType": "综艺",
-        "regional": "大陆"
-      },
-      {
-        "title": "令人心动的offer第8季",
-        "score": 0,
-        "playCount": 4650,
-        "year": 2026,
-        "actor": "陈铭,贺峻霖,徐志胜,张纯烨,麻昊宁,徐晔",
-        "source": "api_index",
-        "updateStatus": "更新到集结篇",
-        "contentType": "真人秀",
-        "mediaType": "综艺",
-        "regional": "大陆"
-      },
-      {
-        "title": "当家爸爸的聚会第2季",
-        "score": 0,
-        "playCount": 2500,
-        "year": 2026,
-        "actor": "肖,萨琪拉,赵治远,周有君,法特,张雅莲",
-        "source": "api_index",
-        "updateStatus": "更新到20261018(第1期)",
-        "contentType": "真人秀",
-        "mediaType": "综艺",
-        "regional": "大陆"
-      }
-    ]
-  },
   "2026-10-22": {
     "timestamp": "2026-10-22T16:30:35.105Z",
     "totalFound": 1,
@@ -6971,6 +6917,120 @@
         "actor": "大张伟,许凯,周笔畅,彭昱畅,张真源,张宥浩",
         "source": "api_index",
         "updateStatus": "更新到20261219(第1期)",
+        "contentType": "真人秀",
+        "mediaType": "综艺",
+        "regional": "大陆"
+      }
+    ]
+  },
+  "2026-12-20": {
+    "timestamp": "2026-12-20T05:21:04.692Z",
+    "totalFound": 9,
+    "shows": [
+      {
+        "title": "医到孤岛爱上你",
+        "score": 7.1,
+        "playCount": 456308,
+        "year": 2026,
+        "actor": "李宰旭,辛睿恩,洪民基,李秀敬",
+        "source": "api_index",
+        "updateStatus": "12集全",
+        "contentType": "剧情",
+        "mediaType": "电视剧",
+        "regional": "韩国"
+      },
+      {
+        "title": "神之珠",
+        "score": 6.9,
+        "playCount": 131301,
+        "year": 2026,
+        "actor": "安普贤,李星民,尹筠相,金秀贤,河允庆",
+        "source": "api_index",
+        "updateStatus": "更新到05",
+        "contentType": "剧情",
+        "mediaType": "电视剧",
+        "regional": "韩国"
+      },
+      {
+        "title": "方糖之声",
+        "score": 7.8,
+        "playCount": 59177,
+        "year": 2026,
+        "actor": "",
+        "source": "api_index",
+        "updateStatus": "10集全",
+        "contentType": "同性",
+        "mediaType": "电视剧",
+        "regional": "韩国"
+      },
+      {
+        "title": "家族计划第2季",
+        "score": 0,
+        "playCount": 22685,
+        "year": 2026,
+        "actor": "裴斗娜,白润植,朴所罗门,李琇仙,朴炳垠",
+        "source": "api_index",
+        "updateStatus": "更新到02",
+        "contentType": "动作",
+        "mediaType": "电视剧",
+        "regional": "韩国"
+      },
+      {
+        "title": "前特种部队王牌，成了怪物警察",
+        "score": 0,
+        "playCount": 0,
+        "year": 2026,
+        "actor": "",
+        "source": "tmdb_discover",
+        "updateStatus": "更新到01",
+        "contentType": "剧情·动作",
+        "mediaType": "电视剧",
+        "regional": "韩国"
+      },
+      {
+        "title": "摩登音乐秀",
+        "score": 3.9,
+        "playCount": 22388,
+        "year": 2018,
+        "actor": "臧鸿飞,ice,满舒克,马俊,阿肆,彭坦",
+        "source": "search",
+        "updateStatus": "20181202集全",
+        "contentType": "",
+        "mediaType": "综艺",
+        "regional": "大陆"
+      },
+      {
+        "title": "音乐同学会-好歌谣",
+        "score": 0,
+        "playCount": 18227,
+        "year": 2020,
+        "actor": "李寿根,郑恩地,刘世允,金信英",
+        "source": "search",
+        "updateStatus": "20200216集全",
+        "contentType": "",
+        "mediaType": "综艺",
+        "regional": "韩国"
+      },
+      {
+        "title": "我的音乐老师，你好",
+        "score": 3.3,
+        "playCount": 10892,
+        "year": 2020,
+        "actor": "尹度玹,金在奂,刘载焕]",
+        "source": "search",
+        "updateStatus": "02集全",
+        "contentType": "",
+        "mediaType": "综艺",
+        "regional": "韩国"
+      },
+      {
+        "title": "兰香如故·花胜秋宴",
+        "score": 0,
+        "playCount": 0,
+        "year": 2026,
+        "actor": "",
+        "source": "tmdb_discover",
+        "updateStatus": "2集全",
         "contentType": "真人秀",
         "mediaType": "综艺",
         "regional": "大陆"
