@@ -6924,13 +6924,13 @@
     ]
   },
   "2026-12-20": {
-    "timestamp": "2026-12-20T05:21:04.692Z",
+    "timestamp": "2026-12-20T17:25:18.448Z",
     "totalFound": 9,
     "shows": [
       {
         "title": "医到孤岛爱上你",
         "score": 7.1,
-        "playCount": 456308,
+        "playCount": 456364,
         "year": 2026,
         "actor": "李宰旭,辛睿恩,洪民基,李秀敬",
         "source": "api_index",
@@ -6942,11 +6942,11 @@
       {
         "title": "神之珠",
         "score": 6.9,
-        "playCount": 131301,
+        "playCount": 136267,
         "year": 2026,
         "actor": "安普贤,李星民,尹筠相,金秀贤,河允庆",
         "source": "api_index",
-        "updateStatus": "更新到05",
+        "updateStatus": "更新到06",
         "contentType": "剧情",
         "mediaType": "电视剧",
         "regional": "韩国"
@@ -6954,7 +6954,7 @@
       {
         "title": "方糖之声",
         "score": 7.8,
-        "playCount": 59177,
+        "playCount": 59603,
         "year": 2026,
         "actor": "",
         "source": "api_index",
@@ -6965,8 +6965,8 @@
       },
       {
         "title": "家族计划第2季",
-        "score": 0,
-        "playCount": 22685,
+        "score": 7,
+        "playCount": 27745,
         "year": 2026,
         "actor": "裴斗娜,白润植,朴所罗门,李琇仙,朴炳垠",
         "source": "api_index",
@@ -6990,7 +6990,7 @@
       {
         "title": "摩登音乐秀",
         "score": 3.9,
-        "playCount": 22388,
+        "playCount": 22394,
         "year": 2018,
         "actor": "臧鸿飞,ice,满舒克,马俊,阿肆,彭坦",
         "source": "search",
@@ -7014,7 +7014,7 @@
       {
         "title": "我的音乐老师，你好",
         "score": 3.3,
-        "playCount": 10892,
+        "playCount": 10893,
         "year": 2020,
         "actor": "尹度玹,金在奂,刘载焕]",
         "source": "search",

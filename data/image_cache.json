@@ -1419,7 +1419,7 @@
       "url": "https://image.tmdb.org/t/p/original/lBdsqTtwmoSjhdIcLT7W5Td4I7t.jpg",
       "width": 500,
       "height": 750,
-      "nextAt": 1797747028282
+      "nextAt": 1798046720323
     }
   },
   "V58UNe249y7": {
@@ -1763,8 +1763,8 @@
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/sfZawhbu32LxTJAzYfgFObfXl0i.jpg",
-      "nextAt": 1797760714938,
-      "failures": 7
+      "nextAt": 1798248320342,
+      "failures": 8
     }
   },
   "d8cPi6no7w6": {
@@ -1923,7 +1923,7 @@
       "url": "https://image.tmdb.org/t/p/original/7oV37bvyNSQRTUNFlqSvoCJtiDV.jpg",
       "width": 683,
       "height": 1024,
-      "nextAt": 1797747028282
+      "nextAt": 1798046720324
     }
   },
   "mHLrqVBpTu1": {
@@ -2551,7 +2551,7 @@
       "url": "https://image.tmdb.org/t/p/original/mUecywjNB5G2U0CPQEn4AEWoYpJ.jpg",
       "width": 800,
       "height": 1200,
-      "nextAt": 1797747028317
+      "nextAt": 1798046720324
     }
   },
   "mTmMCoTFAX1": {
@@ -4385,26 +4385,6 @@
     "regional": "大陆",
     "notFound": true,
     "cachedAt": "2026-12-18T17:46:23.811Z"
-  },
-  "Iyrhcam2TF0": {
-    "title": "巴比伦柏林第5季",
-    "year": 2026,
-    "mediaType": "电视剧",
-    "url": "https://image.tmdb.org/t/p/original/wpRtGY4SBaDcM1jEdVTRUWvLmUJ.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "season-direct:66980:5",
-    "matchedTitle": "巴比伦柏林第 5 季",
-    "tmdbId": 66980,
-    "tmdbUrl": "https://www.themoviedb.org/tv/66980/season/5",
-    "tmdbSeriesId": 66980,
-    "tmdbSeasonId": 533159,
-    "tmdbSeasonNumber": 5,
-    "doubanUrl": "",
-    "wikipediaUrl": "https://zh.wikipedia.org/wiki/%E5%B7%B4%E6%AF%94%E4%BC%A6%E6%9F%8F%E6%9E%97",
-    "imdbUrl": "https://www.imdb.com/title/tt4378376/",
-    "wikidataId": "Q22998408",
-    "cachedAt": "2026-09-21T16:22:23.870Z"
   },
   "BXW351VZuwB": {
     "title": "火线家族",
@@ -7848,8 +7828,8 @@
     "doubanId": "35131278",
     "doubanMatchedTitle": "文森佐",
     "doubanMatchedSeasonNumber": 0,
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-18T07:44:01.045Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-20T17:25:20.643Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/nmaxPlQDFkS823vNe4evRfQJNIb.jpg",
@@ -7877,8 +7857,8 @@
     "doubanId": "25870057",
     "doubanMatchedTitle": "未生",
     "doubanMatchedSeasonNumber": 0,
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-18T07:44:00.920Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-20T17:25:20.649Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/mJ8Poa51F3SjfZ6fJDpUGnFh4Ys.jpg",
@@ -7935,8 +7915,8 @@
     "doubanId": "30304086",
     "doubanMatchedTitle": "触及真心",
     "doubanMatchedSeasonNumber": 0,
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-18T20:43:29.763Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-20T17:25:20.670Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/cWdxiZwTxzqHkD2HKrETwTcwCRy.jpg",
@@ -9715,8 +9695,8 @@
     "wikipediaUrl": "https://zh.wikipedia.org/wiki/%E7%90%86%E4%BA%8B%E9%95%B7%E5%92%8C%E6%88%91%E7%9A%84%E7%A7%98%E5%AF%86%E9%97%9C%E4%BF%82",
     "imdbUrl": "https://www.imdb.com/title/tt39375130/",
     "wikidataId": "Q137217475",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-18T07:44:01.718Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-20T17:25:20.668Z",
     "cachedAt": "2026-11-18T07:44:01.721Z",
     "posterInspection": {
       "version": 1,
@@ -10041,8 +10021,8 @@
     "imdbUrl": "https://www.imdb.com/title/tt8585954/",
     "wikidataId": "Q55038915",
     "cachedAt": "2026-08-23T16:34:02.843Z",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-18T07:44:01.258Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-20T17:25:20.665Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/iMTuaQNukHwZi4oTOzrJvpsLO7L.jpg",
@@ -10724,8 +10704,8 @@
     "doubanId": "27081753",
     "doubanMatchedTitle": "机智牢房生活",
     "doubanMatchedSeasonNumber": 0,
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-18T07:44:00.937Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-20T17:25:20.646Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/1Fh6tG3Tgoojxi2RKKjvBruwlpe.jpg",
