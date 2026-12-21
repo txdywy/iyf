@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { applyVerifiedKoreanDrama, buildKoreanHotList, koreanPlayIdentity, loadKoreanDramaEvidence, updateKoreanPlayObservations } from './korean-drama-sources.mjs';
+import { applyVerifiedKoreanDrama, buildKoreanHotList, koreanPlayIdentity, loadKoreanDramaEvidence, netflixTmdbCandidates, resolveNetflixTmdbIds, updateKoreanPlayObservations } from './korean-drama-sources.mjs';
 
 test('same-week Netflix evidence appears once when the complete feed replaces a pinned chart', () => {
   const evidence = loadKoreanDramaEvidence();
@@ -101,4 +101,95 @@ test('subtitle-only Korean variety sequel is scoped to its verified season', () 
     const other = { ...show, ...diff };
     assert.equal(applyVerifiedKoreanDrama(other, evidence, {}), other);
   }
+});
+
+const netflixWeek = '2026-12-13';
+const netflixRows = (overrides = {}) => Array.from({ length: 10 }, (_, index) => ({
+  rank: index + 1, season: 1, title: `Fixture ${index + 1}`, ...(overrides[index + 1] || {}),
+}));
+const koreanCard = (id, tmdbId, extra = {}) => ({ id, title: `剧${id}`, year: 2026, regional: '韩国', mediaType: '电视剧',
+  tmdbId, tmdbUrl: `https://www.themoviedb.org/tv/${tmdbId}`, ...extra });
+const noEvidence = () => ({ titles: {}, charts: [] });
+
+test('TMDB search keeps only same-name Korean series that had premiered by the chart week', () => {
+  const results = [
+    { id: 1, name: 'Tantara', original_name: '탄타라', original_language: 'ko', origin_country: ['KR'], first_air_date: '2026-12-05' },
+    { id: 2, name: 'Tantara', original_name: 'タンタラ', original_language: 'ja', origin_country: ['JP'], first_air_date: '2020-01-01' },
+    { id: 3, name: 'Tantara Returns', original_language: 'ko', origin_country: ['KR'], first_air_date: '2026-01-01' },
+    { id: 4, name: 'TANTARA!', original_language: 'ko', origin_country: ['KR'], first_air_date: '2027-01-01' },
+    { id: 5, name: 'Something else', original_name: 'tantara', original_language: 'ko', first_air_date: '2016-05-01' },
+    { id: 6, name: 'Tantara', original_language: 'ko', origin_country: ['KR'] },
+    { id: 1, name: 'Tantara', original_language: 'ko', first_air_date: '2026-12-05' },
+  ];
+  assert.deepEqual(netflixTmdbCandidates({ title: 'Tantara' }, { results }, netflixWeek), [1, 5]);
+  assert.deepEqual(netflixTmdbCandidates({ title: 'Tantara' }, null, netflixWeek), []);
+  assert.throws(() => netflixTmdbCandidates({ title: 'Tantara' }, { results: 'bad' }, netflixWeek));
+});
+
+test('Netflix rows reuse same-week TMDB results, retry failed searches and stop at the search limit', async () => {
+  const searched = [];
+  const search = async title => {
+    searched.push(title);
+    if (title === 'Fixture 2') throw new Error('timeout');
+    return { results: title === 'Fixture 3' ? [{ id: 33, name: title, original_language: 'ko', first_air_date: '2026-01-01' }] : [] };
+  };
+  const previous = { weekEnd: netflixWeek, rows: netflixRows({ 1: { tmdbIds: [11] } }) };
+  const fresh = { weekEnd: netflixWeek, rows: netflixRows() };
+  const first = await resolveNetflixTmdbIds(fresh, previous, search, { limit: 3, log() {} });
+  assert.deepEqual(searched, ['Fixture 2', 'Fixture 3', 'Fixture 4']);
+  assert.deepEqual(first.rows.map(row => row.tmdbIds), [[11], undefined, [33], [], ...Array(6).fill(undefined)]);
+  assert.equal(fresh.rows[0].tmdbIds, undefined);
+
+  searched.length = 0;
+  const second = await resolveNetflixTmdbIds(first, first, search, { limit: 10, log() {} });
+  assert.deepEqual(searched, ['Fixture 2', 'Fixture 5', 'Fixture 6', 'Fixture 7', 'Fixture 8', 'Fixture 9', 'Fixture 10']);
+  assert.deepEqual(second.rows[2].tmdbIds, [33]);
+
+  searched.length = 0;
+  const nextWeek = { weekEnd: '2026-12-20', rows: netflixRows() };
+  await resolveNetflixTmdbIds(nextWeek, second, search, { limit: 1, log() {} });
+  assert.deepEqual(searched, ['Fixture 1']);
+});
+
+test('a catalogue drama without hand-verified evidence joins the weekly chart by its TMDB ID', () => {
+  const tantara = koreanCard('tantara', 256726);
+  const rows = netflixRows({ 6: { title: 'Tantara', tmdbIds: [256726] }, 2: { title: 'Gift', tmdbIds: [999] } });
+  const hot = buildKoreanHotList([tantara, koreanCard('other', 42)], noEvidence(), { netflix: { weekEnd: netflixWeek, rows } }, '2026-12-14T00:00:00Z');
+  assert.equal(hot.weekEnd, netflixWeek);
+  assert.deepEqual(hot.shows.map(show => show.id), ['tantara']);
+  assert.deepEqual(hot.shows[0].hotEvidence, [{ source: 'Netflix 全球非英语榜', rank: 6,
+    url: `https://www.netflix.com/tudum/top10/tv-non-english?week=${netflixWeek}` }]);
+});
+
+test('TMDB chart matches respect seasons and refuse ambiguous or excluded catalogue cards', () => {
+  const s1 = koreanCard('s1', 500);
+  const s2 = koreanCard('s2', 500, { title: '剧第2季', tmdbSeriesId: 500, tmdbSeasonNumber: 2,
+    tmdbUrl: 'https://www.themoviedb.org/tv/500/season/2' });
+  const chart = (catalog, row, evidence = noEvidence()) =>
+    buildKoreanHotList(catalog, evidence, { netflix: { weekEnd: netflixWeek, rows: netflixRows({ 1: row }) } }, '2026-12-14T00:00:00Z')
+      .shows.map(show => show.id);
+  assert.deepEqual(chart([s1, s2], { season: 2, tmdbIds: [500] }), ['s2']);
+  assert.deepEqual(chart([s1, s2], { season: 1, tmdbIds: [500] }), ['s1']);
+  assert.deepEqual(chart([s1, s2], { season: 3, tmdbIds: [500] }), []);
+  assert.deepEqual(chart([s1], { season: null, tmdbIds: [500] }), ['s1']);
+  assert.deepEqual(chart([s1, s2], { season: null, tmdbIds: [500] }), []);
+  assert.deepEqual(chart([s2], { season: null, tmdbIds: [500] }), []);
+  assert.deepEqual(chart([s1, koreanCard('twin', 501)], { tmdbIds: [500, 501] }), []);
+  assert.deepEqual(chart([{ ...s1, regional: '日本' }], { tmdbIds: [500] }), []);
+  const excluded = { titles: { horror: { title: '剧s1', year: 2026, aliases: [], tmdbId: 500, excluded: '恐怖题材' } }, charts: [] };
+  assert.deepEqual(chart([s1], { tmdbIds: [500] }, excluded), []);
+});
+
+test('a TMDB chart match for a verified drama is listed once with its other chart ranks', () => {
+  const evidence = loadKoreanDramaEvidence();
+  const show = { id: 'series', title: '百日谎言', year: 2026, regional: '韩国', mediaType: '电视剧',
+    tmdbUrl: 'https://www.themoviedb.org/tv/293607' };
+  const weekEnd = '2026-11-01';
+  const rows = Array.from({ length: 10 }, (_, index) => ({ rank: index + 1, season: 1,
+    title: index === 3 ? 'A Different Netflix Title' : `Fixture ${index}`, ...(index === 3 ? { tmdbIds: [293607] } : {}) }));
+  const hot = buildKoreanHotList([show], evidence, { netflix: { weekEnd, rows } }, '2026-11-02T00:00:00Z');
+  const listed = hot.shows.filter(item => item.id === show.id);
+  assert.equal(listed.length, 1);
+  assert.equal(listed[0].hotEvidence.filter(item => item.source.includes('全球')).length, 1);
+  assert.equal(listed[0].hotEvidence.find(item => item.source.includes('全球')).rank, 4);
 });
