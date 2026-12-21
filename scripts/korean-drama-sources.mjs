@@ -257,18 +257,26 @@ function validNetflix(value) {
 
 const netflixRowKey = row => JSON.stringify([row.title, row.season]);
 
+// 第一季或未标季号的行只认两年内开播的剧集，免得老韩剧借同名外国剧上榜。
+const NETFLIX_FIRST_SEASON_MAX_AGE_DAYS = 730;
+
 // TMDB 英文搜索结果里，只有同名（英文名或原名完全一致）、韩国出品、榜单周前已开播的剧集算候选。
+// 同名剧里只要有一部别国剧集在榜单周前开播（比如日本翻拍版），这一行就无法判断是哪部，整行不收。
 export function netflixTmdbCandidates(row, data, weekEnd) {
   if (data === null) return [];
   if (!record(data) || !Array.isArray(data.results)) throw new Error('TMDB search returned invalid data');
   const want = keyOf(row.title);
+  const earliest = row.season === 1 || row.season === null
+    ? dateKey(Date.parse(weekEnd) - NETFLIX_FIRST_SEASON_MAX_AGE_DAYS * DAY) : '';
   const ids = [];
   for (const result of data.results) {
     if (!record(result) || !positiveInt(result.id) || (result.media_type !== undefined && result.media_type !== 'tv')) continue;
+    if (![result.name, result.original_name].some(name => keyOf(name) === want)) continue;
+    if (!validDay(result.first_air_date) || result.first_air_date > weekEnd) continue;
     const korean = result.original_language === 'ko' ||
       (Array.isArray(result.origin_country) && result.origin_country.includes('KR'));
-    if (!korean || !validDay(result.first_air_date) || result.first_air_date > weekEnd) continue;
-    if ([result.name, result.original_name].some(name => keyOf(name) === want) && !ids.includes(result.id)) ids.push(result.id);
+    if (!korean) return [];
+    if (result.first_air_date >= earliest && !ids.includes(result.id)) ids.push(result.id);
   }
   return ids.slice(0, MAX_NETFLIX_TMDB_IDS);
 }

@@ -114,16 +114,26 @@ const noEvidence = () => ({ titles: {}, charts: [] });
 test('TMDB search keeps only same-name Korean series that had premiered by the chart week', () => {
   const results = [
     { id: 1, name: 'Tantara', original_name: '탄타라', original_language: 'ko', origin_country: ['KR'], first_air_date: '2026-12-05' },
-    { id: 2, name: 'Tantara', original_name: 'タンタラ', original_language: 'ja', origin_country: ['JP'], first_air_date: '2020-01-01' },
+    { id: 2, name: 'Tantara', original_name: 'タンタラ', original_language: 'ja', origin_country: ['JP'], first_air_date: '2027-01-01' },
     { id: 3, name: 'Tantara Returns', original_language: 'ko', origin_country: ['KR'], first_air_date: '2026-01-01' },
     { id: 4, name: 'TANTARA!', original_language: 'ko', origin_country: ['KR'], first_air_date: '2027-01-01' },
-    { id: 5, name: 'Something else', original_name: 'tantara', original_language: 'ko', first_air_date: '2016-05-01' },
+    { id: 5, name: 'Something else', original_name: 'tantara', original_language: 'ko', first_air_date: '2025-05-01' },
+    { id: 7, name: 'Tantara', original_language: 'ko', origin_country: ['KR'], first_air_date: '2016-05-01' },
     { id: 6, name: 'Tantara', original_language: 'ko', origin_country: ['KR'] },
     { id: 1, name: 'Tantara', original_language: 'ko', first_air_date: '2026-12-05' },
   ];
-  assert.deepEqual(netflixTmdbCandidates({ title: 'Tantara' }, { results }, netflixWeek), [1, 5]);
-  assert.deepEqual(netflixTmdbCandidates({ title: 'Tantara' }, null, netflixWeek), []);
-  assert.throws(() => netflixTmdbCandidates({ title: 'Tantara' }, { results: 'bad' }, netflixWeek));
+  assert.deepEqual(netflixTmdbCandidates({ title: 'Tantara', season: 1 }, { results }, netflixWeek), [1, 5]);
+  assert.deepEqual(netflixTmdbCandidates({ title: 'Tantara', season: 1 }, null, netflixWeek), []);
+  // 同名的日本翻拍版已开播时无法判断 Netflix 指的是哪一部，老韩剧不能借它上榜。
+  const remake = [
+    { id: 64840, name: 'Signal', original_language: 'ko', origin_country: ['KR'], first_air_date: '2016-01-22' },
+    { id: 77000, name: 'Signal', original_language: 'ja', origin_country: ['JP'], first_air_date: '2018-04-10' },
+  ];
+  assert.deepEqual(netflixTmdbCandidates({ title: 'Signal', season: 2 }, { results: remake }, netflixWeek), []);
+  assert.deepEqual(netflixTmdbCandidates({ title: 'Signal', season: 2 }, { results: remake.slice(0, 1) }, netflixWeek), [64840]);
+  assert.deepEqual(netflixTmdbCandidates({ title: 'Signal', season: 1 }, { results: remake.slice(0, 1) }, netflixWeek), []);
+  assert.deepEqual(netflixTmdbCandidates({ title: 'Signal', season: null }, { results: remake.slice(0, 1) }, netflixWeek), []);
+  assert.throws(() => netflixTmdbCandidates({ title: 'Tantara', season: 1 }, { results: 'bad' }, netflixWeek));
 });
 
 test('Netflix rows reuse same-week TMDB results, retry failed searches and stop at the search limit', async () => {
