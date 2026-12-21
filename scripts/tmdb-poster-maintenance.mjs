@@ -1,4 +1,4 @@
-import { chooseTmdbPoster, classifyTmdbPoster, isTmdbPosterPath, nextPosterRefreshAt } from './tmdb-poster-quality.mjs';
+import { chooseTmdbPoster, classifyTmdbPoster, isTmdbPosterPath, nextPosterRefreshAt, posterLanguage, posterLanguageTier } from './tmdb-poster-quality.mjs';
 
 const IMAGE_BASE = 'https://image.tmdb.org/t/p/original';
 const POSITIVE_ID = /^[1-9]\d{0,9}$/u;
@@ -43,8 +43,13 @@ export function posterCoverQuality(entry) {
 }
 
 export function isPosterAuditDue(entry, now) {
-  const nextAt = inspection(entry)?.nextAt;
+  const record = inspection(entry);
+  const nextAt = record?.nextAt;
   if (!Number.isFinite(nextAt)) return true;
+  // HD records measured before lettering was compared carry no lang: check their
+  // gallery once (in the normal due order) so a foreign-language HD poster can
+  // give way to a readable one. A failure backoff still applies.
+  if (typeof record.lang !== 'string' && !record.failures && posterCoverQuality(entry) === 'hd') return true;
   // An invalid future timestamp must not permanently stop the queue.
   return nextAt <= now || nextAt > nextPosterRefreshAt({ now, quality: 'hd' });
 }
@@ -58,8 +63,13 @@ export function posterAuditDueAt(entry) {
   return Number.isFinite(dueAt) ? dueAt : 0;
 }
 
-function setInspection(entry, poster, now, failures = 0) {
+function setInspection(entry, poster, now, failures = 0, { galleryChecked = false } = {}) {
+  const previous = inspection(entry);
   const quality = poster ? classifyTmdbPoster(poster) : 'unknown';
+  // lang records the current file's lettering once a verified gallery was compared;
+  // '' means textless or not listed. Keep an earlier value through failures/deferrals.
+  const lang = poster && Object.hasOwn(poster, 'iso_639_1') ? posterLanguage(poster)
+    : galleryChecked ? '' : typeof previous?.lang === 'string' ? previous.lang : undefined;
   const measured = quality === 'hd' || quality === 'low' ||
     (quality === 'invalid' && Number.isSafeInteger(poster?.width) && Number.isSafeInteger(poster?.height) &&
       poster.width > 0 && poster.height > 0 && poster.width <= 32768 && poster.height <= 32768);
@@ -68,6 +78,7 @@ function setInspection(entry, poster, now, failures = 0) {
     ...(measured ? { width: poster.width, height: poster.height } : {}),
     nextAt: nextPosterRefreshAt({ now, quality: quality === 'invalid' ? 'low' : quality, failures }),
     ...(failures ? { failures } : {}),
+    ...(lang !== undefined ? { lang } : {}),
   };
 }
 
@@ -115,12 +126,15 @@ export function applyPosterGallery(entry, target, payload, { now, preferredLangu
         selected.poster.height >= measured.height * 1.2));
   const confirmedMissing = missingOriginalUrl && missingOriginalUrl === entry.url &&
     (selected?.quality === 'hd' || selected?.quality === 'low');
+  // Both HD: a readable poster replaces one lettered in a foreign language.
+  const readableHd = selected?.quality === 'hd' && measured && currentQuality === 'hd' &&
+    posterLanguageTier(selected.poster, preferredLanguages) < posterLanguageTier(measured, preferredLanguages);
   // Historical dimensions remain valid metrics, not permission to replace a
   // file omitted from the current gallery. Never downgrade a working HD image.
   const promote = !!selected && (confirmedMissing ||
-    (selected.quality === 'hd' && measured && currentQuality !== 'hd') || betterLow);
+    (selected.quality === 'hd' && measured && currentQuality !== 'hd') || betterLow || readableHd);
   if (promote) entry.url = IMAGE_BASE + selected.poster.file_path;
-  setInspection(entry, promote ? selected.poster : measured || knownDimensions(entry), now);
+  setInspection(entry, promote ? selected.poster : measured || knownDimensions(entry), now, 0, { galleryChecked: true });
   return true;
 }
 

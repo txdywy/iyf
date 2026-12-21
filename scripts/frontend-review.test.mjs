@@ -2254,6 +2254,17 @@ test('an unchanged network response confirms when an old hot link should fall ba
   assert.match(client.elements.showGrid.innerHTML, /剧目0/u);
 });
 
+test('an empty latest chart week hides the weekly tab and an old hot link falls back', async () => {
+  const data = hotSnapshot();
+  data.koreanHot.shows = [];
+  const client = createApp(async () => ({ ok: true, json: async () => structuredClone(data) }), structuredClone(data));
+  Object.assign(client.location, { href: 'https://example.test/#hot', hash: '#hot' });
+  await client.helpers.init();
+  assert.equal(client.document.getElementById('tab-hot').hidden, true, 'an empty chart is not offered as a tab');
+  assert.equal(client.location.hash, '#korean');
+  assert.match(client.elements.showGrid.innerHTML, /剧目0/u);
+});
+
 test('a later-discovered watchlist alias cannot undo a canonical removal', () => {
   const data = snapshot(2);
   const show = data.koreanDramas[0];

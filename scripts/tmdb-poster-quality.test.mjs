@@ -71,3 +71,17 @@ test("normal refresh and transient retry schedules are distinct and bounded", ()
   assert.ok(nextPosterRefreshAt({ now, failures: 999 }) <= now + 7 * day);
   assert.throws(() => nextPosterRefreshAt({ now: Infinity }), TypeError);
 });
+
+test("a measured HD poster lettered in a foreign language loses to a readable HD poster", () => {
+  const pt = poster("pt-huge", 2000, 3000, "pt");
+  const en = poster("en", 1024, 1536, "en");
+  const textless = poster("textless", 1000, 1500, null);
+  const zhLow = poster("zh-low", 800, 1200, "zh");
+  assert.equal(chooseTmdbPoster([pt, en, zhLow]).poster, en);
+  assert.equal(chooseTmdbPoster([pt, textless, zhLow]).poster, textless);
+  assert.equal(chooseTmdbPoster([pt, poster("xx", 1000, 1500, "xx")]).poster.file_path, "/xx.jpg");
+  // Quality still comes first: a sharp foreign poster beats a low readable one.
+  assert.deepEqual(chooseTmdbPoster([pt, zhLow]), { poster: pt, quality: "hd" });
+  // An explicitly preferred language counts as readable.
+  assert.equal(chooseTmdbPoster([en, poster("ja", 1600, 2400, "ja")], { preferredLanguages: ["ja"] }).poster.file_path, "/ja.jpg");
+});
