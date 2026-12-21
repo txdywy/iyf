@@ -1,23 +1,4 @@
 {
-  "2026-11-21": {
-    "timestamp": "2026-11-21T19:31:19.261Z",
-    "koreanDramasCount": 120,
-    "chineseVarietyCount": 165,
-    "topKoreanDramas": [
-      "我的有罪之人",
-      "恋爱充电中",
-      "百日谎言",
-      "我的完美秘书",
-      "背着善在跑吧"
-    ],
-    "topVariety": [
-      "欢乐喜剧人",
-      "青春环游记第5季",
-      "奔跑吧兄弟",
-      "欢乐喜剧人第4季",
-      "哈哈哈哈哈第6季"
-    ]
-  },
   "2026-11-22": {
     "timestamp": "2026-11-22T19:53:34.492Z",
     "koreanDramasCount": 120,
@@ -552,6 +533,25 @@
   },
   "2026-12-20": {
     "timestamp": "2026-12-20T17:33:49.164Z",
+    "koreanDramasCount": 130,
+    "chineseVarietyCount": 183,
+    "topKoreanDramas": [
+      "我的有罪之人",
+      "恋爱充电中",
+      "百日谎言",
+      "孤单又灿烂的神-鬼怪",
+      "我的完美秘书"
+    ],
+    "topVariety": [
+      "先出发再说",
+      "欢乐喜剧人",
+      "奔跑吧第10季",
+      "青春环游记第5季",
+      "奔跑吧兄弟"
+    ]
+  },
+  "2026-12-21": {
+    "timestamp": "2026-12-21T06:05:04.097Z",
     "koreanDramasCount": 130,
     "chineseVarietyCount": 183,
     "topKoreanDramas": [
