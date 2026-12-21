@@ -517,7 +517,8 @@
   }
 
   function hasHotList() {
-    return !allData || Boolean(allData.koreanHot);
+    // 最新一期没有可核实韩剧时榜单为空，空标签只会让人点进去看到空页，同样隐藏。
+    return !allData || (Array.isArray(allData.koreanHot?.shows) && allData.koreanHot.shows.length > 0);
   }
 
   function restoreFilterControls(state) {
@@ -1198,7 +1199,6 @@
         if (_dataLoadFailed) setEmptyState('热播周榜加载失败，请检查网络后重试。', '重试', loadData);
         else setEmptyState('正在加载热播周榜…');
       }
-      else if (activeTabName === 'hot' && allData?.koreanHot?.shows?.length === 0) setEmptyState('本期周榜暂无可核实的韩剧。');
       else if (hasActiveResultFilters()) setEmptyState('😢 暂无符合当前条件的推荐', '清除筛选', () => resetFilters({ focusSearch: true }));
       else if (activeTabName === 'mine') {
         const unlisted = countUnlistedMarks();

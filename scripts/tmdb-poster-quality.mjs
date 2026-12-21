@@ -29,9 +29,23 @@ export function classifyTmdbPoster(poster) {
   return width >= MIN_HD_WIDTH && height >= MIN_HD_HEIGHT ? "hd" : "low";
 }
 
+// Chinese viewers can read Chinese, Korean-drama originals, English and textless art.
+// Posters lettered in other languages (pt, fr, ar …) only stand in when nothing
+// readable of the same measured quality exists.
+const READABLE_LANGUAGES = Object.freeze(["zh", "ko", "en"]);
+
+export function posterLanguage(poster) {
+  const language = typeof poster?.iso_639_1 === "string" ? poster.iso_639_1.trim().toLowerCase() : "";
+  return language === "xx" ? "" : language;
+}
+
+export function posterLanguageTier(poster, preferredLanguages = LANGUAGE_DEFAULT) {
+  const language = posterLanguage(poster);
+  return !language || READABLE_LANGUAGES.includes(language) || preferredLanguages.includes(language) ? 0 : 1;
+}
+
 function languageRank(poster, preferredLanguages) {
-  const language = typeof poster.iso_639_1 === "string" ? poster.iso_639_1.toLowerCase() : "";
-  const i = preferredLanguages.indexOf(language);
+  const i = preferredLanguages.indexOf(posterLanguage(poster));
   return i < 0 ? preferredLanguages.length : i;
 }
 
@@ -58,9 +72,14 @@ export function chooseTmdbPoster(posters, { preferredLanguages = LANGUAGE_DEFAUL
   const candidates = posters.map(poster => ({ poster, quality: classifyTmdbPoster(poster) }))
     .filter(({ quality }) => quality !== "invalid");
   if (!candidates.length) return null;
-  candidates.sort((a, b) => QUALITY_RANK[b.quality] - QUALITY_RANK[a.quality] || compareMetrics(a, b));
+  const tier = poster => posterLanguageTier(poster, preferredLanguages);
+  // Quality first, then readable lettering, then size: a measured HD poster in a
+  // foreign script never displaces a measured HD poster viewers can read.
+  candidates.sort((a, b) => QUALITY_RANK[b.quality] - QUALITY_RANK[a.quality]
+    || tier(a.poster) - tier(b.poster) || compareMetrics(a, b));
   const best = candidates[0];
   const comparable = candidates.filter(({ poster, quality }) => quality === best.quality
+    && tier(poster) === tier(best.poster)
     && (quality === "unknown" || (poster.width >= best.poster.width * COMPARABLE_DIMENSIONS
       && poster.height >= best.poster.height * COMPARABLE_DIMENSIONS)));
   comparable.sort((a, b) => languageRank(a.poster, preferredLanguages)

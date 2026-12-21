@@ -2059,6 +2059,10 @@ let _aiPinnedRateLimits = 0;
 const AI_REASONING_LIMIT = Object.freeze({ effort: 'low', exclude: true });
 let _aiReasoningModels = new Set();
 let _aiReasoningRejected = new Set();
+// 已附带低思考量仍把整份输出耗在思考上、一条结果都没写出的模型：它对小批次也一样，
+// 继续固定只会每批白花一次请求和一分钟预算，本轮改走免费路由且不再固定它。
+const AI_OVERTHINKING_RATIO = 0.9;
+let _aiOverthinkingModels = new Set();
 // 截断次数与从截断输出中抢救出的有效条目数，只用于日志说明。
 let _aiTruncations = 0;
 let _aiSalvagedRows = 0;
@@ -2085,6 +2089,7 @@ function resetAIRunState() {
   _aiPinRestUntil = 0;
   _aiReasoningModels = new Set();
   _aiReasoningRejected = new Set();
+  _aiOverthinkingModels = new Set();
   _aiTruncations = 0;
   _aiSalvagedRows = 0;
 }
@@ -2092,7 +2097,7 @@ function resetAIRunState() {
 function setAIPreferredModel(model) {
   const id = safeText(model, 200);
   // 只固定具体的 :free 模型，绝不因路由返回付费模型而产生费用。
-  _aiPreferredModel = /^[\w.-]+\/[\w.:-]+:free$/.test(id) ? id : '';
+  _aiPreferredModel = /^[\w.-]+\/[\w.:-]+:free$/.test(id) && !_aiOverthinkingModels.has(id) ? id : '';
 }
 
 function stopAICalls(reason, code = '') {
@@ -2184,6 +2189,15 @@ async function callModelsAPI(messages, {
         ? `；输出 ${response.completionTokens} tokens，其中思考 ${response.reasoningTokens}`
         : response.completionTokens > 0 ? `；输出 ${response.completionTokens} tokens` : '';
       console.warn(`  [AI] ${response.model}: 输出被截断，从中抢救 ${salvaged} 条有效评分${usage}`);
+      if (canPin && response.reasoningLimited && !rows.length && response.completionTokens > 0 &&
+          response.reasoningTokens >= response.completionTokens * AI_OVERTHINKING_RATIO) {
+        const thinkers = [pinned, response.model].filter(id => id && id !== OPENROUTER_FREE_MODEL);
+        for (const id of thinkers) _aiOverthinkingModels.add(id);
+        if (thinkers.includes(_aiPreferredModel)) {
+          _aiPreferredModel = '';
+          console.warn(`  [AI] ${response.model}: 已要求少思考仍把输出全用在思考上，本轮不再固定它，改走免费路由`);
+        }
+      }
       // 调用方返回 true 表示会把缺的节目拆成更小的批次再请求，这里就不再原样重发同一批。
       callerRetries = onTruncation?.(salvaged) === true;
     }
@@ -2264,7 +2278,8 @@ async function _callEndpoint(url, model, token, messages, temperature, timeout, 
       for (const id of [model, routedModel]) if (id && id !== OPENROUTER_FREE_MODEL) _aiReasoningModels.add(id);
     }
     if (truncated || (typeof content === 'string' && content.trim())) {
-      return { content: typeof content === 'string' ? content : '', model: routedModel, truncated, completionTokens, reasoningTokens };
+      return { content: typeof content === 'string' ? content : '', model: routedModel, truncated, completionTokens, reasoningTokens,
+        reasoningLimited: limitReasoning };
     }
     // OpenRouter 可能以 HTTP 200 返回上游错误对象或空内容；记录分类以便定位，下一次尝试可能路由到其他模型。
     const reason = data?.error

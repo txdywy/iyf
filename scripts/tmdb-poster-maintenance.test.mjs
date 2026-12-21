@@ -78,3 +78,33 @@ test('public cover metrics separate origin, measured native quality, missing dim
     show('hd'), show('low'), show('unknown'), show(), { coverImg: 'https://static.kubb.tv/a.jpg', coverQuality: 'hd' },
   ]), { total: 5, tmdb: 4, hd: 1, low: 1, unknown: 2, fallback: 1 });
 });
+
+test('an HD poster in a foreign script gives way to a readable HD poster, and older HD records are rechecked once', () => {
+  const entry = series();
+  const target = getPosterAuditTarget(entry, { mediaType: '电视剧' });
+  const pt = { file_path: '/current.jpg', width: 2000, height: 3000, iso_639_1: 'pt' };
+  const en = { file_path: '/readable.jpg', width: 1024, height: 1536, iso_639_1: 'en' };
+  // A record written before lettering was compared: HD, no lang, not yet due by date.
+  entry.posterInspection = { version: 1, url: current, width: 2000, height: 3000, nextAt: now + 90 * 86_400_000 };
+  assert.equal(posterCoverQuality(entry), 'hd');
+  assert.ok(isPosterAuditDue(entry, now), 'one language check for legacy HD records');
+  notePosterAuditFailure(entry, now);
+  assert.equal(isPosterAuditDue(entry, now), false, 'a failed check keeps its backoff');
+  assert.ok(applyPosterGallery(entry, target, { id: 123, posters: [pt, en] }, { now }));
+  assert.match(entry.url, /readable/);
+  assert.equal(entry.posterInspection.lang, 'en');
+  assert.equal(isPosterAuditDue(entry, now), false);
+
+  const kept = series();
+  const zhLow = { file_path: '/zh-low.jpg', width: 800, height: 1200, iso_639_1: 'zh' };
+  assert.ok(applyPosterGallery(kept, target, { id: 123, posters: [pt, zhLow] }, { now }));
+  assert.equal(kept.url, current, 'never trade HD for a low readable poster');
+  assert.equal(kept.posterInspection.lang, 'pt');
+  assert.equal(isPosterAuditDue(kept, now + 86_400_000), false, 'checked records wait for their normal date');
+
+  const unlisted = series();
+  unlisted.posterInspection = { version: 1, url: current, width: 2000, height: 3000, nextAt: now + 90 * 86_400_000 };
+  assert.ok(applyPosterGallery(unlisted, target, { id: 123, posters: [zhLow] }, { now }));
+  assert.equal(unlisted.posterInspection.lang, '', 'a gallery without the current file still counts as checked');
+  assert.equal(isPosterAuditDue(unlisted, now + 86_400_000), false);
+});

@@ -23,7 +23,7 @@ function fixture(handler) {
   const requests = [];
   const timeouts = [];
   const logs = [];
-  const api = runInNewContext(ai + '\n({ planAIScoreBatches, aiScoreShows, aiEvaluateDiscovery, aiRunStatus, resetAIRunState, callModelsAPI, isUsableAIScore, aiScoreInputHash, AI_SCORE_CACHE_VERSION })', {
+  const api = runInNewContext(ai + '\n({ planAIScoreBatches, aiScoreShows, aiEvaluateDiscovery, aiRunStatus, resetAIRunState, callModelsAPI, isUsableAIScore, aiScoreInputHash, AI_SCORE_CACHE_VERSION, setAIPreferredModel, preferredModel: () => _aiPreferredModel })', {
     Date: class extends Date { static now() { return now; } },
     DAY_MS: DAY,
     AI_BATCH_DELAY: 1000,
@@ -206,4 +206,44 @@ test('salvaging a cut-off reply is not fooled by braces, brackets or quotes insi
   assert.equal(scores.size, 4);
   assert.equal(requests[1].ids.length, 1, 'only the title cut off mid-reason is requested again');
   assert.deepEqual(Array.from(scores.values()).slice(0, 3).map(row => row.reason), Array(3).fill(tricky.trim()));
+});
+
+test('a pinned model that still spends the whole output on thinking after being asked to think less is unpinned', async () => {
+  const thinker = 'example/overthinker:free';
+  const { api, requests } = fixture(({ ids, requests }) => {
+    if (requests.at(-1).model === thinker) return { ok: true, json: async () => ({ model: thinker,
+      usage: { completion_tokens: 4096, completion_tokens_details: { reasoning_tokens: 4096 } },
+      choices: [{ finish_reason: 'length', message: { content: '' } }] }) };
+    const reply = ok(ids);
+    return { ok: true, json: async () => ({ ...(await reply.json()), model: 'example/writer:free' }) };
+  });
+  api.setAIPreferredModel(thinker); // persisted by the previous run
+  assert.equal((await api.aiScoreShows(items(12))).size, 12);
+  const named = requests.filter(request => request.model === thinker);
+  assert.equal(named.length, 2, 'one unlimited try, one try with the reasoning limit, then no more');
+  assert.equal(named[0].reasoning, undefined);
+  assert.deepEqual(named[1].reasoning, { effort: 'low', exclude: true });
+  assert.equal(api.preferredModel(), 'example/writer:free', 'the model that actually wrote results is pinned instead');
+  api.setAIPreferredModel(thinker);
+  assert.equal(api.preferredModel(), '', 'the overthinking model cannot be pinned again this run');
+  api.resetAIRunState();
+  api.setAIPreferredModel(thinker);
+  assert.equal(api.preferredModel(), thinker, 'a later run gives it a fresh chance');
+});
+
+test('a model that writes most of its answer before a cutoff keeps its pin', async () => {
+  const model = 'example/talker:free';
+  const { api, requests } = fixture(({ ids, requests }) => {
+    if (requests.length === 1) {
+      const text = JSON.stringify({ results: ids.map(scoreRow) });
+      return { ok: true, json: async () => ({ model, usage: { completion_tokens: 4096, completion_tokens_details: { reasoning_tokens: 1200 } },
+        choices: [{ finish_reason: 'length', message: { content: text.slice(0, text.lastIndexOf('{"id"')) } }] }) };
+    }
+    const reply = ok(ids);
+    return { ok: true, json: async () => ({ ...(await reply.json()), model }) };
+  });
+  api.setAIPreferredModel(model);
+  assert.equal((await api.aiScoreShows(items(6))).size, 6);
+  assert.ok(requests.every(request => request.model === model));
+  assert.equal(api.preferredModel(), model);
 });
