@@ -244,10 +244,71 @@ function mergeAirings(previous, fresh, today) {
   return [...merged.values()].sort((a, b) => b.airedOn.localeCompare(a.airedOn) || a.id - b.id || a.season - b.season).slice(0, MAX_AIRINGS);
 }
 
+// 一条榜单可能对上几部同英文名的韩剧，由目录里的 TMDB ID 再筛到唯一一部。
+const MAX_NETFLIX_TMDB_IDS = 5;
+const validTmdbIds = value => value === undefined || (Array.isArray(value) && value.length <= MAX_NETFLIX_TMDB_IDS &&
+  value.every(positiveInt) && new Set(value).size === value.length);
+
 function validNetflix(value) {
   return record(value) && validDay(value.weekEnd) && Array.isArray(value.rows) && value.rows.length === 10 &&
     new Set(value.rows.map(row => row?.rank)).size === 10 && value.rows.every(row => record(row) && rankNumber(row.rank) &&
-      text(row.title) && (row.season === null || episodeNumber(row.season)));
+      text(row.title) && (row.season === null || episodeNumber(row.season)) && validTmdbIds(row.tmdbIds));
+}
+
+const netflixRowKey = row => JSON.stringify([row.title, row.season]);
+
+// 第一季或未标季号的行只认两年内开播的剧集，免得老韩剧借同名外国剧上榜。
+const NETFLIX_FIRST_SEASON_MAX_AGE_DAYS = 730;
+
+// TMDB 英文搜索结果里，只有同名（英文名或原名完全一致）、韩国出品、榜单周前已开播的剧集算候选。
+// 同名剧里只要有一部别国剧集在榜单周前开播（比如日本翻拍版），这一行就无法判断是哪部，整行不收。
+export function netflixTmdbCandidates(row, data, weekEnd) {
+  if (data === null) return [];
+  if (!record(data) || !Array.isArray(data.results)) throw new Error('TMDB search returned invalid data');
+  const want = keyOf(row.title);
+  const earliest = row.season === 1 || row.season === null
+    ? dateKey(Date.parse(weekEnd) - NETFLIX_FIRST_SEASON_MAX_AGE_DAYS * DAY) : '';
+  const ids = [];
+  for (const result of data.results) {
+    if (!record(result) || !positiveInt(result.id) || (result.media_type !== undefined && result.media_type !== 'tv')) continue;
+    if (![result.name, result.original_name].some(name => keyOf(name) === want)) continue;
+    if (!validDay(result.first_air_date) || result.first_air_date > weekEnd) continue;
+    const korean = result.original_language === 'ko' ||
+      (Array.isArray(result.origin_country) && result.origin_country.includes('KR'));
+    if (!korean) return [];
+    if (result.first_air_date >= earliest && !ids.includes(result.id)) ids.push(result.id);
+  }
+  return ids.slice(0, MAX_NETFLIX_TMDB_IDS);
+}
+
+// 给最新一期 Netflix 周榜的每一行查 TMDB 候选 ID。同一周已查过的行沿用结果，查询失败的行留到下一轮再查。
+export async function resolveNetflixTmdbIds(netflix, previous, searchTmdb, { limit = 10, log = console.log } = {}) {
+  if (!validNetflix(netflix)) return netflix;
+  const known = new Map(validNetflix(previous) && previous.weekEnd === netflix.weekEnd
+    ? previous.rows.filter(row => row.tmdbIds).map(row => [netflixRowKey(row), row.tmdbIds]) : []);
+  let searched = 0;
+  let failed = 0;
+  const rows = [];
+  for (const row of netflix.rows) {
+    const reused = row.tmdbIds || known.get(netflixRowKey(row));
+    if (reused || searched >= limit) {
+      rows.push(reused ? { ...row, tmdbIds: reused } : row);
+      continue;
+    }
+    searched++;
+    try {
+      rows.push({ ...row, tmdbIds: netflixTmdbCandidates(row, await searchTmdb(row.title), netflix.weekEnd) });
+    } catch {
+      failed++;
+      rows.push(row);
+    }
+  }
+  const result = { ...netflix, rows };
+  if (searched) {
+    const matched = rows.filter(row => row.tmdbIds?.length).length;
+    log(`  [韩剧独立来源] Netflix ${netflix.weekEnd} 周榜对照 TMDB：新查 ${searched} 条，失败 ${failed} 条，有韩剧候选 ${matched} 条`);
+  }
+  return result;
 }
 
 export function parseNetflixWeeklyTsv(body, today) {
@@ -381,26 +442,54 @@ function recentPlaysFor(show, observations, generatedAt) {
   return { count: end.count - start.count, from: start.at, to: end.at, perDay: (end.count - start.count) * 24 / hours };
 }
 
+function tmdbSeriesIdOf(show) {
+  const fromUrl = /\/tv\/(\d+)(?:[/?#-]|$)/u.exec(show?.tmdbUrl || '')?.[1];
+  return [show?.tmdbSeriesId, fromUrl, show?.tmdbId].map(Number).find(positiveInt);
+}
+
+// 季号已知时只认同一季；Netflix 没写季号时，只认唯一一部、且是第一季的目录剧。
+function netflixCatalogMatch(row, catalog) {
+  if (!row.tmdbIds?.length) return null;
+  const candidates = catalog.filter(show => show?.regional === '韩国' && show.mediaType === '电视剧' &&
+    row.tmdbIds.includes(tmdbSeriesIdOf(show)) && (row.season === null || showSeason(show) === row.season));
+  if (candidates.length !== 1 || (row.season === null && showSeason(candidates[0]) !== 1)) return null;
+  return candidates[0];
+}
+
 export function buildKoreanHotList(catalog, evidence, signals, generatedAt) {
   const titleEntries = Object.entries(evidence.titles);
   const chartKey = chart => `${chart.source}:${chart.weekEnd}`;
   const charts = new Map(evidence.charts.map(chart => [chartKey(chart), chart]));
+  // 没有人工核实条目的目录剧，凭 TMDB ID 对上 Netflix 周榜。
+  const catalogRanks = new Map();
+  let catalogChart = null;
   if (validNetflix(signals?.netflix)) {
     const { weekEnd, rows } = signals.netflix;
     const ranks = {};
     for (const row of rows) {
-      if (row.season !== 1) continue;
-      const matches = titleEntries.filter(([, item]) => namesOf(item).includes(keyOf(row.title)));
+      const matches = row.season === 1 ? titleEntries.filter(([, item]) => namesOf(item).includes(keyOf(row.title))) : [];
       if (matches.length === 1) {
         const [id, item] = matches[0];
         if (item.broadcast?.premiereDate && item.broadcast.premiereDate > weekEnd) continue;
         ranks[id] = Math.min(ranks[id] ?? 10, row.rank);
+        continue;
+      }
+      if (matches.length) continue;
+      const show = netflixCatalogMatch(row, catalog);
+      if (!show) continue;
+      const verified = titleEntries.filter(([, item]) => matchesReference(show, item));
+      if (verified.some(([, item]) => item.excluded)) continue;
+      if (verified.length === 1) {
+        ranks[verified[0][0]] = Math.min(ranks[verified[0][0]] ?? 10, row.rank);
+      } else if (!verified.length) {
+        catalogRanks.set(show, Math.min(catalogRanks.get(show) ?? 10, row.rank));
       }
     }
     // 接受完整的最新一期，即使该周没有可核实韩剧。
     const chart = { source: 'netflix-global', weekEnd, ranks,
       url: `https://www.netflix.com/tudum/top10/tv-non-english?week=${weekEnd}` };
     charts.set(chartKey(chart), chart);
+    catalogChart = chart;
   }
   const rows = [];
   for (const [id, item] of titleEntries) {
@@ -416,6 +505,13 @@ export function buildKoreanHotList(catalog, evidence, signals, generatedAt) {
       source: CHARTS[chart.source].label, group: CHARTS[chart.source].group, weekEnd: chart.weekEnd, url: chart.url, rank: chart.ranks[id],
     }));
     if (evidenceRows.length) rows.push({ show, evidence: evidenceRows });
+  }
+  for (const [show, rank] of catalogRanks) {
+    const entry = { source: CHARTS[catalogChart.source].label, group: CHARTS[catalogChart.source].group,
+      weekEnd: catalogChart.weekEnd, url: catalogChart.url, rank };
+    const existing = rows.find(row => row.show.id === show.id);
+    if (existing) existing.evidence.push(entry);
+    else rows.push({ show, evidence: [entry] });
   }
   const weekEnd = [...charts.values()].map(chart => chart.weekEnd).sort().at(-1);
   if (!weekEnd) return null;

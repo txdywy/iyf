@@ -77,6 +77,7 @@ function loadScrapeHelpers({ env = {}, fetchImpl = async () => { throw new Error
     YFSP_SITE_DOMAINS, yfspDomainOfHost, yfspPlayKey, findVerifiedKoreanSeason, applyVerifiedKoreanDrama, koreanDiscoveryQueue, koreanPlayIdentity, updateKoreanPlayObservations,
     loadKoreanDramaEvidence: () => ({ titles: {}, charts: [] }),
     refreshKoreanDramaSignals: async () => ({ airings: [] }),
+    resolveNetflixTmdbIds: async netflix => netflix,
     URL,
     AbortController,
     setTimeout: setTimeoutImpl,
