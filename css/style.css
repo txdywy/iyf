@@ -1366,13 +1366,16 @@ html:has(.detail[open]) { overflow: hidden; }
 .detail-body {
   display: grid;
   grid-template-columns: 200px minmax(0, 1fr);
+  /* 内容比弹窗高时，auto 行会按裁切容器的最小高度 0 收缩，海报就会压住下面的简介。 */
+  grid-template-rows: max-content minmax(max-content, 1fr);
+  grid-auto-rows: max-content;
   gap: 16px 20px;
   padding: 22px 22px 14px;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 
-.detail-poster { height: auto; min-height: 0; aspect-ratio: 2/3; border-radius: 10px; align-self: start; }
+.detail-poster { grid-row: 1 / span 2; height: auto; min-height: 0; aspect-ratio: 2/3; border-radius: 10px; align-self: start; }
 .detail-poster > img, .detail-poster > .placeholder { position: absolute; inset: 0; }
 .detail-title { padding-right: 44px; font-size: 1.4rem; line-height: 1.3; overflow-wrap: anywhere; }
 .detail-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0; }
@@ -1380,7 +1383,7 @@ html:has(.detail[open]) { overflow: hidden; }
 .detail-actors { margin-top: 8px; font-size: 0.9rem; color: var(--text-muted); }
 .detail-status .card-status { font-size: inherit; }
 .detail-label { margin-right: 8px; color: var(--text-dim); font-size: 0.82rem; }
-.detail-text { grid-column: 1 / -1; }
+.detail-text { grid-column: 2; }
 .detail-desc { font-size: 1rem; line-height: 1.7; overflow-wrap: anywhere; }
 .detail-text .card-ai-reason { margin-top: 12px; }
 .detail-text .card-links { margin-top: 12px; }
@@ -1438,7 +1441,9 @@ html:has(.detail[open]) { overflow: hidden; }
     border-radius: 18px 18px 0 0;
   }
   .detail-sheet { max-height: 90vh; }
-  .detail-body { grid-template-columns: 96px minmax(0, 1fr); gap: 12px 14px; padding: 16px 16px 12px; }
+  .detail-body { grid-template-columns: 96px minmax(0, 1fr); grid-template-rows: none; gap: 12px 14px; padding: 16px 16px 12px; }
+  .detail-poster { grid-row: auto; }
+  .detail-text { grid-column: 1 / -1; }
   .detail-title { font-size: 1.15rem; }
   /* 关闭按钮占右上角，标签行让开它。 */
   .detail-badges { margin-right: 40px; }
@@ -1446,6 +1451,45 @@ html:has(.detail[open]) { overflow: hidden; }
   .detail-bar .card-action.primary { flex: 1 1 100%; }
   .detail-bar .card-marks { flex: 1 1 0; }
 }
+
+/* 详情里的演员、类型可点；相似推荐是一排可横向滑动的小海报。 */
+.detail-explore { color: var(--text); text-decoration: underline; text-decoration-color: rgba(178,164,255,0.55); text-underline-offset: 4px; }
+.detail-explore:visited { color: var(--text); }
+.detail-explore:hover { color: var(--accent-light); }
+.detail-actors { line-height: 1.9; }
+a.meta-tag { display: inline-flex; align-items: center; min-height: 24px; }
+a.meta-tag:visited { color: var(--accent-light); }
+a.meta-tag:hover { background: rgba(108,92,231,0.35); color: #fff; }
+
+.detail-similar { grid-column: 1 / -1; min-width: 0; margin-top: 4px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.08); }
+.detail-similar h3 { margin-bottom: 10px; font-size: 0.95rem; }
+.detail-similar ul {
+  display: flex;
+  gap: 12px;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,0.2) transparent;
+  padding: 4px 4px 8px;
+  margin-inline: -4px;
+}
+.detail-similar li { flex: 0 0 96px; }
+.similar-card, .similar-card:visited { display: block; color: var(--text); }
+.similar-card .card-poster { height: auto; min-height: 0; aspect-ratio: 2/3; border-radius: 8px; }
+.similar-card .card-poster .placeholder { font-size: 1.8rem; }
+.similar-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-top: 6px;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.similar-card:hover .similar-title { color: var(--accent-light); }
+.similar-card .card-score { font-size: 0.78rem; }
 
 @media (prefers-reduced-motion: no-preference) {
   .detail[open] { animation: fadeInUp 0.22s ease-out both; }

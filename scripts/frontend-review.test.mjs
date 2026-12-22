@@ -157,7 +157,9 @@ function createApp(fetchImpl = async () => { throw new Error('unexpected fetch')
     window: view,
     history: {
       pushes: 0,
+      state: null,
       replaceState(state, unused, path) {
+        this.state = state;
         const url = new URL(path, location.href);
         Object.assign(location, { href: url.href, search: url.search, hash: url.hash });
       },
@@ -2672,4 +2674,167 @@ test('a stalled show says how far it got instead of implying it is still airing'
   const variety = { id: 'v', title: '停更综艺', mediaType: '综艺', currentEpisode: 1, updateStatus: '更新到20261024(陪看第1期)', isStalled: true };
   assert.match(helpers.renderCard(variety, 0, 2026), /更新至10月24日（陪看第1期）/u, 'a dated status already says when it stopped');
   assert.match(helpers.renderCard({ id: 's', title: '未知综艺', mediaType: '综艺' }, 0, 2026), /更新情况未知/u);
+});
+
+function catalog() {
+  const drama = (id, title, contentType, actor, recommendScore, extra = {}) =>
+    ({ id, title, mediaType: '电视剧', contentType, actor, recommendScore, yfspUrl: `https://www.kubb.tv/play/${id}`, ...extra });
+  return {
+    lastUpdated: new Date().toISOString(),
+    koreanDramas: [
+      drama('a', '海边恋人', '剧情·奇幻·爱情', '金甲,李乙', 100),
+      drama('b', '奇幻同伴', '剧情·奇幻', '朴丙', 60),
+      drama('c', '同一主演', '剧情', '金甲', 60),
+      drama('d', '普通剧情', '剧情', '崔丁', 90),
+      drama('e', '毫无关系', '悬疑', '郑戊', 200),
+      drama('f', '海', '爱情', '', 50),
+    ],
+    chineseVariety: [{ id: 'v', title: '海边综艺', mediaType: '综艺', contentType: '奇幻', actor: '金甲', recommendScore: 300 }],
+  };
+}
+const similarIds = html => [...html.matchAll(/data-detail-similar="([^"]+)"/gu)].map(match => match[1]);
+
+test('similar shows favour rare shared genres and shared cast, and leave out watched, unrelated and other-category shows', () => {
+  const { helpers } = createApp();
+  const data = catalog();
+  helpers.setAllData(data);
+  const ids = similarIds(helpers.renderDetail(data.koreanDramas[0]));
+  assert.deepEqual(new Set(ids.slice(0, 2)), new Set(['b', 'c']));
+  for (const id of ['a', 'e', 'v']) assert.equal(ids.includes(id), false, `${id} is not similar`);
+  helpers.setMark('id:b', 'seen');
+  assert.equal(similarIds(helpers.renderDetail(data.koreanDramas[0])).includes('b'), false);
+  assert.doesNotMatch(helpers.renderDetail(data.koreanDramas[4]), /相似推荐/u, 'no filler when nothing is similar');
+});
+
+test('actors and genres link to their list only when it holds another show', () => {
+  const { helpers } = createApp();
+  const data = catalog();
+  helpers.setAllData(data);
+  const html = helpers.renderDetail(data.koreanDramas[0]);
+  assert.match(html, /<a class="detail-explore" data-detail-explore href="\?q=%E9%87%91%E7%94%B2#korean">金甲/u);
+  assert.doesNotMatch(html, /<a[^>]*>李乙/u);
+  assert.match(html, /href="\?genre=%E5%A5%87%E5%B9%BB#korean">奇幻/u);
+  assert.match(helpers.renderDetail(data.chineseVariety[0]), /<span class="meta-tag">奇幻<\/span>/u, 'counts are per category');
+});
+
+test('search puts title matches before cast matches and accepts several words', () => {
+  const client = createApp();
+  const { helpers, elements } = client;
+  const data = catalog();
+  data.koreanDramas[4].actor = '海';
+  helpers.setAllData(data);
+  const titles = query => {
+    elements.searchInput.value = query;
+    helpers.switchTab('korean', { animate: false });
+    return [...elements.showGrid.innerHTML.matchAll(/class="card-open"[^>]*>([^<]+)</gu)].map(match => match[1]);
+  };
+  assert.deepEqual(titles('海'), ['海', '海边恋人', '毫无关系', '海边综艺'], 'exact title, title prefix, cast, then other categories');
+  assert.deepEqual(titles('金甲 爱情'), ['海边恋人']);
+  assert.deepEqual(titles('金甲 悬疑'), []);
+  elements.searchInput.value = '海';
+  helpers.setMark('id:e', 'want');
+  helpers.applyFilters();
+  assert.match(elements.showGrid.innerHTML, /^\s*<article[^>]*data-mark-key="id:e"/u, 'want shows stay on top in search results too');
+});
+
+test('following similar shows adds history steps, and picking another show replaces the current one', () => {
+  const client = createApp();
+  const { helpers, elements } = client;
+  const { dialog, content } = detailDialog(client);
+  const data = catalog();
+  helpers.setAllData(data);
+  helpers.bindDetail();
+  helpers.bindTabs();
+  helpers.switchTab('korean', { animate: false });
+  const click = (name, dataset = {}) => {
+    const target = { dataset, closest: selector => selector === `[${name}]` ? target : null };
+    dialog.dispatch('click', { target, preventDefault() {} });
+  };
+  helpers.openDetail(data.koreanDramas[0]);
+  const opened = client.history.pushes;
+  click('data-detail-similar', { detailSimilar: 'b' });
+  assert.match(content.innerHTML, /id="detailTitle">奇幻同伴</u);
+  assert.equal(client.history.pushes, opened + 1);
+  assert.doesNotMatch(content.innerHTML, /data-detail-repick/u);
+
+  dialog.close();
+  elements.pickShow.dispatch('click');
+  const picked = content.innerHTML.match(/id="detailTitle">([^<]+)</u)[1];
+  const pushes = client.history.pushes;
+  click('data-detail-repick');
+  assert.notEqual(content.innerHTML.match(/id="detailTitle">([^<]+)</u)[1], picked);
+  assert.equal(client.history.pushes, pushes, 'one Back leaves the picker however often it was used');
+});
+
+test('the picker starts with the only playable show, then moves on instead of repeating it', () => {
+  const client = createApp();
+  const { helpers, elements } = client;
+  const { dialog, content } = detailDialog(client);
+  const data = catalog();
+  for (const show of data.koreanDramas) if (show.id !== 'f') delete show.yfspUrl;
+  helpers.setAllData(data);
+  helpers.bindDetail();
+  helpers.bindTabs();
+  helpers.switchTab('korean', { animate: false });
+  elements.pickShow.dispatch('click');
+  assert.match(content.innerHTML, /id="detailTitle">海</u);
+  const target = { dataset: {}, closest: selector => selector === '[data-detail-repick]' ? target : null };
+  dialog.dispatch('click', { target, preventDefault() {} });
+  assert.doesNotMatch(content.innerHTML, /id="detailTitle">海</u);
+});
+
+test('a genre link keeps the order chosen on screen, and Back to a picked show still offers another pick', () => {
+  const client = createApp();
+  const { helpers, elements, location } = client;
+  const { dialog, content } = detailDialog(client);
+  helpers.setAllData(catalog());
+  helpers.bindDetail();
+  helpers.bindTabs();
+  helpers.switchTab('korean', { animate: false });
+  elements.pickShow.dispatch('click');
+  const saved = { state: client.history.state, url: `/${location.search}#korean` };
+  assert.equal(saved.state.picked, true);
+  helpers.openDetail(helpers.findShowById('a'));
+  assert.doesNotMatch(content.innerHTML, /data-detail-repick/u);
+  client.history.replaceState(saved.state, '', saved.url);
+  helpers.syncDetailFromUrl();
+  assert.match(content.innerHTML, /data-detail-repick/u);
+
+  elements.sortBy.value = 'popular';
+  const link = { dataset: {}, getAttribute: () => '?genre=%E5%89%A7%E6%83%85#korean', closest: selector => selector === '[data-detail-explore]' ? link : null };
+  dialog.dispatch('click', { target: link, preventDefault() {} });
+  assert.match(location.search, /sort=popular/u);
+});
+
+test('a close request the browser will not let the page stop does not add a second Back', () => {
+  const client = createApp();
+  const { helpers } = client;
+  const { dialog } = detailDialog(client);
+  const steps = [];
+  client.history.back = () => steps.push(-1);
+  client.history.go = count => steps.push(count);
+  helpers.setAllData(catalog());
+  helpers.bindDetail();
+  helpers.switchTab('korean', { animate: false });
+  helpers.openDetail(helpers.findShowById('a'));
+  helpers.openDetail(helpers.findShowById('b'));
+  dialog.dispatch('cancel', { target: dialog, cancelable: false, preventDefault() {} });
+  dialog.close();
+  assert.deepEqual(steps, [-2]);
+});
+
+test('a list entry that kept an old sheet marker does not make closing skip past the list', () => {
+  const client = createApp();
+  const { helpers } = client;
+  const { dialog } = detailDialog(client);
+  const steps = [];
+  client.history.back = () => steps.push(-1);
+  client.history.go = count => steps.push(count);
+  helpers.setAllData(catalog());
+  helpers.bindDetail();
+  helpers.switchTab('korean', { animate: false });
+  client.history.replaceState({ iyfDetail: true, depth: 1 }, '', '/#korean');
+  helpers.openDetail(helpers.findShowById('a'));
+  dialog.close();
+  assert.deepEqual(steps, [-1]);
 });
