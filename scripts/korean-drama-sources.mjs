@@ -281,6 +281,7 @@ const NETFLIX_FIRST_SEASON_MAX_AGE_DAYS = 730;
 const NETFLIX_NEW_SERIES_MAX_AGE_DAYS = 120;
 const MAX_ALTERNATIVE_TITLE_LOOKUPS = 3;
 const MAX_CHART_DISCOVERIES = 4;
+const UNSCRIPTED_TMDB_GENRES = new Set([10763, 10764, 10767]); // 新闻、真人秀、脱口秀
 // 译名对照规则的版本；规则变了，同一周查过的行也要重查一次。
 const NETFLIX_MATCHER = 2;
 
@@ -341,19 +342,23 @@ export async function findNetflixTmdbIds(row, data, weekEnd, fetchAlternativeTit
   const loose = sameNameSeries(row, data, weekEnd, looseKeyOf);
   if (loose.ambiguous || loose.ids.length || !fetchAlternativeTitles) return loose.ids;
   const { earliest, newest } = netflixPremiereWindow(row, weekEnd);
-  const from = loose.hasOldForeign ? newest : earliest;
-  const korean = data.results.filter(result => isTmdbSeries(result) && isKoreanSeries(result) &&
-    validDay(result.first_air_date) && result.first_air_date <= weekEnd && result.first_air_date >= from)
-    .slice(0, MAX_ALTERNATIVE_TITLE_LOOKUPS);
   const want = looseKeyOf(row.title);
-  const ids = [];
-  for (const { id } of want ? korean : []) {
-    const names = await fetchAlternativeTitles(id);
-    if (names === null) continue;
-    checkTmdbResults(names);
-    if (names.results.some(item => looseKeyOf(item?.title) === want)) ids.push(id);
-  }
-  return [...new Set(ids)];
+  if (!want) return [];
+  const idsKnownAs = async (korean, from) => {
+    const ids = [...new Set(data.results.filter(result => isTmdbSeries(result) && isKoreanSeries(result) === korean &&
+      validDay(result.first_air_date) && result.first_air_date <= weekEnd && result.first_air_date >= from).map(result => result.id))];
+    const matched = [];
+    for (const id of ids.slice(0, MAX_ALTERNATIVE_TITLE_LOOKUPS)) {
+      const names = await fetchAlternativeTitles(id);
+      if (names === null) continue;
+      checkTmdbResults(names);
+      if (names.results.some(item => looseKeyOf(item?.title) === want)) matched.push(id);
+    }
+    return matched;
+  };
+  const ids = await idsKnownAs(true, loose.hasOldForeign ? newest : earliest);
+  // 近期的外国剧也登记了同一个译名时，无法判断上榜的是哪部。
+  return ids.length && (await idsKnownAs(false, earliest)).length ? [] : ids;
 }
 
 // 给一期 Netflix 周榜的每一行查 TMDB 候选 ID。同一周已查过的行沿用结果，查询失败的行留到下一轮再查。
@@ -361,14 +366,16 @@ export async function findNetflixTmdbIds(row, data, weekEnd, fetchAlternativeTit
 export async function resolveNetflixTmdbIds(netflix, previous, searchTmdb,
   { limit = 10, log = console.log, label = '全球', known = new Map(), fetchAlternativeTitles } = {}) {
   if (!validNetflix(netflix)) return netflix;
+  // 候选取决于榜单周（未开播的剧不算），不同周的榜单不共用结果。
+  const knownKey = row => `${netflix.weekEnd}:${netflixRowKey(row)}`;
   if (validNetflix(previous) && previous.weekEnd === netflix.weekEnd && previous.matcher === NETFLIX_MATCHER) {
-    for (const row of previous.rows) if (row.tmdbIds) known.set(netflixRowKey(row), row.tmdbIds);
+    for (const row of previous.rows) if (row.tmdbIds) known.set(knownKey(row), row.tmdbIds);
   }
   let searched = 0;
   let failed = 0;
   const rows = [];
   for (const { tmdbIds, ...row } of netflix.rows) {
-    const reused = (netflix.matcher === NETFLIX_MATCHER && tmdbIds) || known.get(netflixRowKey(row));
+    const reused = (netflix.matcher === NETFLIX_MATCHER && tmdbIds) || known.get(knownKey(row));
     if (reused || searched >= limit) {
       rows.push(reused ? { ...row, tmdbIds: reused } : row);
       continue;
@@ -376,7 +383,7 @@ export async function resolveNetflixTmdbIds(netflix, previous, searchTmdb,
     searched++;
     try {
       const found = await findNetflixTmdbIds(row, await searchTmdb(row.title), netflix.weekEnd, fetchAlternativeTitles);
-      known.set(netflixRowKey(row), found);
+      known.set(knownKey(row), found);
       rows.push({ ...row, tmdbIds: found });
     } catch {
       failed++;
@@ -424,21 +431,30 @@ function netflixCharts(signals) {
 // fetchSeries(id) 返回 TMDB 中文剧集详情。只看第一季，3 天内搜过的不重复查。
 export async function netflixDiscoveryQueue(signals, evidence, catalog, attempts, fetchSeries, now = Date.now()) {
   const catalogIds = new Set(catalog.map(tmdbSeriesIdOf).filter(Boolean));
-  const excluded = new Set(Object.values(evidence.titles).filter(item => item.excluded && item.tmdbId).map(item => item.tmdbId));
+  const excludedItems = Object.values(evidence.titles).filter(item => item.excluded);
+  const isExcluded = (id, ...names) => excludedItems.some(item => item.tmdbId === id ||
+    names.some(name => keyOf(name) && namesOf(item).includes(keyOf(name))));
   const best = new Map();
-  for (const { rank, season, tmdbIds } of netflixCharts(signals).flatMap(chart => chart.rows)) {
+  for (const { title, rank, season, tmdbIds } of netflixCharts(signals).flatMap(chart => chart.rows)) {
     if (tmdbIds?.length !== 1 || (season !== 1 && season !== null)) continue;
     const [id] = tmdbIds;
-    if (catalogIds.has(id) || excluded.has(id) || now - (attempts[`tmdb:${id}:1`] || 0) < 3 * DAY) continue;
+    if (catalogIds.has(id) || isExcluded(id, title) || now - (attempts[`tmdb:${id}:1`] || 0) < 3 * DAY) continue;
     best.set(id, Math.min(best.get(id) ?? 10, rank));
   }
   const queue = [];
-  for (const [id] of [...best].sort((a, b) => a[1] - b[1] || a[0] - b[0]).slice(0, MAX_CHART_DISCOVERIES)) {
+  for (const [id] of [...best].sort((a, b) => a[1] - b[1] || a[0] - b[0]).slice(0, MAX_CHART_DISCOVERIES * 2)) {
+    if (queue.length >= MAX_CHART_DISCOVERIES) break;
     const series = await fetchSeries(id).catch(() => null);
-    if (series?.id !== id || !text(series.name) || !validDay(series.first_air_date)) continue;
+    if (series?.id !== id) continue;
+    const names = [series.name, series.original_name].filter(name => text(name));
+    // 综艺、手工排除的剧和没有中文/韩文名的剧搜了也收不进来；记下时间，把名额让给后面的剧。
+    if (!text(series.name) || !validDay(series.first_air_date) || !names.some(name => /[\p{Script=Han}\p{Script=Hangul}]/u.test(name)) ||
+      isExcluded(id, ...names) || (Array.isArray(series.genres) && series.genres.some(genre => UNSCRIPTED_TMDB_GENRES.has(genre?.id)))) {
+      attempts[`tmdb:${id}:1`] = now;
+      continue;
+    }
     queue.push({
-      id: `tmdb:${id}:1`, title: series.name,
-      titleAliases: [...new Set([series.name, series.original_name].filter(name => text(name)))],
+      id: `tmdb:${id}:1`, title: series.name, titleAliases: [...new Set(names)],
       year: Number(series.first_air_date.slice(0, 4)), season: 1, premiereDate: series.first_air_date,
       sourceUrl: `https://www.themoviedb.org/tv/${id}`, state: 'pending',
     });
@@ -555,22 +571,28 @@ export async function refreshKoreanDramaSignals(previous = {}, { fetchImpl = fet
   let latestNetflix = netflix && (!oldNetflix || netflix.weekEnd >= oldNetflix.weekEnd) ? netflix : oldNetflix;
   let countries = oldCountries;
   let countriesError = '';
-  if (latestNetflix && (!oldCountries || oldCountries.KR.weekEnd < latestNetflix.weekEnd)) {
+  const newWeek = !oldCountries || oldCountries.KR.weekEnd < latestNetflix?.weekEnd;
+  // 同一周缺了某个地区时，每天最多再下载一次补上。
+  const missingRegion = !newWeek && oldCountries.KR.weekEnd === latestNetflix?.weekEnd &&
+    Object.keys(NETFLIX_COUNTRIES).some(code => !oldCountries[code]) && previous?.netflixCountriesCheckedOn !== today;
+  if (latestNetflix && (newWeek || missingRegion)) {
     try {
-      countries = await fetchNetflixCountryCharts(latestNetflix.weekEnd, fetchImpl);
+      const fresh = await fetchNetflixCountryCharts(latestNetflix.weekEnd, fetchImpl);
+      countries = missingRegion ? { ...oldCountries, ...fresh } : fresh;
     } catch (error) {
       countriesError = error instanceof Error ? error.message : String(error);
     }
   }
   // 几张榜单一起换周：地区榜没取到时，全球榜最多跟着多留一周，免得周榜突然只剩一两部。
-  const heldBack = countriesError && oldCountries && oldNetflix?.weekEnd === oldCountries.KR.weekEnd &&
+  const heldBack = countriesError && newWeek && oldCountries && oldNetflix?.weekEnd === oldCountries.KR.weekEnd &&
     Date.parse(latestNetflix.weekEnd) - Date.parse(oldNetflix.weekEnd) <= 7 * DAY;
   if (heldBack) latestNetflix = oldNetflix;
   log(`  [韩剧独立来源] TVmaze ${good.length}/${requests.length} 个排期响应，已验证播出 ${airings.length} 季；Netflix ${latestNetflix?.weekEnd || '暂无周榜'}${netflix ? '' : '（本轮未取到）'}；地区榜 ${countries ? `${Object.keys(countries).join('/')} ${countries.KR.weekEnd}` : '暂无'}${countriesError ? `（本轮未取到：${countriesError.slice(0, 120)}）` : ''}`);
   return {
     airings,
     ...(latestNetflix ? { netflix: latestNetflix } : {}),
-    ...(countries ? { netflixCountries: countries } : {}),
+    ...(countries ? { netflixCountries: countries,
+      netflixCountriesCheckedOn: newWeek && countriesError ? previous?.netflixCountriesCheckedOn : newWeek || missingRegion ? today : previous?.netflixCountriesCheckedOn } : {}),
     ...(netflix && !heldBack ? { netflixCheckedOn: today } : validDay(previous?.netflixCheckedOn) ? { netflixCheckedOn: previous.netflixCheckedOn } : {}),
   };
 }
@@ -666,7 +688,10 @@ export function buildKoreanHotList(catalog, evidence, signals, generatedAt) {
     const ranks = {};
     const showRanks = new Map();
     for (const row of rows) {
-      const matches = row.season === 1 ? titleEntries.filter(([, item]) => namesOf(item).includes(keyOf(row.title))) : [];
+      // 地区榜混有英语剧，片名相同还要 TMDB 查到韩剧才算；查到的 ID 与核实条目不符时一律不凭片名认。
+      const nameCounts = item => namesOf(item).includes(keyOf(row.title)) &&
+        (row.tmdbIds?.length ? !item.tmdbId || row.tmdbIds.includes(item.tmdbId) : source === 'netflix-global');
+      const matches = row.season === 1 ? titleEntries.filter(([, item]) => nameCounts(item)) : [];
       if (matches.length === 1) {
         const [id, item] = matches[0];
         if (item.broadcast?.premiereDate && item.broadcast.premiereDate > weekEnd) continue;

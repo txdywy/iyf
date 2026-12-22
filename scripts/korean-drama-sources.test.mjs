@@ -280,6 +280,15 @@ test('country charts are downloaded only when the global chart moves to a new we
   const givenUp = await run(failed.signals, '2026-12-30T04:00:00Z', { week: '2026-12-27' });
   assert.equal(givenUp.signals.netflix.weekEnd, '2026-12-27');
   assert.equal(givenUp.signals.netflixCountries.KR.weekEnd, netflixWeek);
+  // 缺香港榜时当天不再重复下载，第二天补上。
+  const partial = await run({}, '2026-12-16T04:00:00Z', { week: netflixWeek, countries: countryTsv({ short: 'HK' }) });
+  assert.deepEqual(Object.keys(partial.signals.netflixCountries), ['KR', 'TW']);
+  assert.equal((await run(partial.signals, '2026-12-16T08:00:00Z', { week: netflixWeek, countries: countryTsv() })).country, 0);
+  const filled = await run(partial.signals, '2026-12-17T04:00:00Z', { week: netflixWeek, countries: countryTsv() });
+  assert.deepEqual(Object.keys(filled.signals.netflixCountries).sort(), ['HK', 'KR', 'TW']);
+  const stillMissing = await run(partial.signals, '2026-12-17T04:00:00Z', { week: netflixWeek });
+  assert.deepEqual(Object.keys(stillMissing.signals.netflixCountries), ['KR', 'TW']);
+  assert.equal(stillMissing.signals.netflixCheckedOn, '2026-12-17');
   // 从没取到过地区榜时，全球榜不受影响。
   const none = await run({}, '2026-12-16T04:00:00Z', { week: netflixWeek });
   assert.equal(none.signals.netflix.weekEnd, netflixWeek);
@@ -298,7 +307,10 @@ test('a Netflix title that differs from the TMDB name matches by loose spelling 
   assert.deepEqual(await find('The Judge & Me', [korean(1, 'Judge and Me')]), [1]);
   assert.deepEqual(looked, []);
   assert.deepEqual(await find('Sacred Jewel', [korean(1, 'Beads'), korean(2, "God's Beads"), foreign(3, 'Jewels', '2026-01-01')]), [2]);
-  assert.deepEqual(looked, [1, 2]);
+  assert.deepEqual(looked, [1, 2, 3]);
+  // 近期外国剧也用同一译名时不认。
+  assert.deepEqual(await findNetflixTmdbIds({ title: 'Love You', season: 1 }, { results: [korean(2, 'My Dear'), foreign(3, '愛你', '2026-12-01')] },
+    netflixWeek, async () => ({ results: [{ title: 'Love You' }] })), []);
   // 近年的外国同名剧、已过期的老韩剧和未开播的韩剧都不靠译名放行。
   assert.deepEqual(await find('Sacred Jewel', [korean(2, "God's Beads"), foreign(3, 'Sacred Jewel', '2026-01-01')]), []);
   assert.deepEqual(await find('Sacred Jewel', [korean(2, "God's Beads"), foreign(3, 'The Sacred Jewel', '2026-01-01')]), []);
@@ -355,7 +367,8 @@ test('regional Netflix charts join the weekly list with their own rank links', (
 test('the weekly list never publishes more chart links than the page accepts', () => {
   const evidence = loadKoreanDramaEvidence();
   const weekEnd = '2026-11-01';
-  const rows = Array.from({ length: 10 }, (_, index) => ({ rank: index + 1, season: 1, title: index ? `Fixture ${index}` : '100 Days of Deception' }));
+  const rows = Array.from({ length: 10 }, (_, index) => ({ rank: index + 1, season: 1, title: index ? `Fixture ${index}` : '100 Days of Deception',
+    ...(index ? {} : { tmdbIds: [293607] }) }));
   const signals = { netflix: { weekEnd, rows }, netflixCountries: { KR: { weekEnd, rows }, TW: { weekEnd, rows }, HK: { weekEnd, rows } } };
   const show = { id: 'series', title: '百日谎言', year: 2026, tmdbUrl: 'https://www.themoviedb.org/tv/293607' };
   assert.equal(buildKoreanHotList([show], evidence, signals, '2026-11-02T00:00:00Z').shows[0].hotEvidence.length, 4);
@@ -364,17 +377,48 @@ test('the weekly list never publishes more chart links than the page accepts', (
 test('charting Korean dramas missing from the catalogue become source-search candidates under their Chinese names', async () => {
   const chart = overrides => ({ weekEnd: netflixWeek, rows: netflixRows(overrides) });
   const signals = { netflix: chart({ 1: { tmdbIds: [1] }, 2: { tmdbIds: [2] }, 3: { tmdbIds: [3] }, 4: { tmdbIds: [4], season: 2 },
-    5: { tmdbIds: [5, 6] }, 6: { tmdbIds: [7] }, 7: { tmdbIds: [8] }, 8: { tmdbIds: [9] } }) };
-  const evidence = { titles: { x: { excluded: 'horror', tmdbId: 7, title: 'x', aliases: [], year: 2026 } }, charts: [] };
+    5: { tmdbIds: [5, 6] }, 6: { tmdbIds: [7] }, 7: { tmdbIds: [8] }, 8: { tmdbIds: [9] }, 9: { tmdbIds: [10] }, 10: { title: 'Scary', tmdbIds: [11] } }) };
+  const evidence = { titles: { x: { excluded: 'horror', tmdbId: 7, title: 'x', aliases: [], year: 2026 },
+    y: { excluded: 'horror', title: '惊悚', aliases: ['Scary'], year: 2026 } }, charts: [] };
   const now = Date.parse('2026-12-22T00:00:00Z');
   const asked = [];
-  const queue = await netflixDiscoveryQueue(signals, evidence, [koreanCard('one', 1)], { 'tmdb:3:1': now - 3_600_000 }, async id => {
+  const attempts = { 'tmdb:3:1': now - 3_600_000 };
+  const queue = await netflixDiscoveryQueue(signals, evidence, [koreanCard('one', 1)], attempts, async id => {
     asked.push(id);
     if (id === 8) throw new Error('timeout');
+    if (id === 10) return { id, name: 'Reality', original_name: '예능', first_air_date: '2026-12-01', genres: [{ id: 10764 }] };
     return { id, name: `中文剧${id}`, original_name: '드라마', first_air_date: '2026-12-01' };
   }, now);
-  assert.deepEqual(asked, [2, 8, 9]);
+  assert.deepEqual(asked, [2, 8, 9, 10]);
+  // 收不进来的综艺记下时间，不再占名额；临时失败的下一轮还会再查。
+  assert.equal(attempts['tmdb:10:1'], now);
+  assert.equal(attempts['tmdb:8:1'], undefined);
   assert.deepEqual(queue.map(item => item.id), ['tmdb:2:1', 'tmdb:9:1']);
   assert.deepEqual(queue[0], { id: 'tmdb:2:1', title: '中文剧2', titleAliases: ['中文剧2', '드라마'], year: 2026, season: 1,
     premiereDate: '2026-12-01', sourceUrl: 'https://www.themoviedb.org/tv/2', state: 'pending' });
+});
+
+test('a same-name foreign show on a regional chart is never credited to a verified Korean drama', () => {
+  const evidence = { titles: { liar: { title: '谎言', aliases: ['Liar'], year: 2026, tmdbId: 700,
+    broadcast: { status: 'airing', checkedOn: '2026-12-01', sourceUrl: 'https://example.com/a' } } }, charts: [] };
+  const catalog = [koreanCard('liar', 700)];
+  const list = (kind, tmdbIds) => {
+    const chart = { weekEnd: netflixWeek, rows: netflixRows({ 3: { title: 'Liar', ...(tmdbIds ? { tmdbIds } : {}) } }) };
+    const signals = kind === 'global' ? { netflix: chart } : { netflixCountries: { KR: chart } };
+    return buildKoreanHotList(catalog, evidence, signals, '2026-12-14T00:00:00Z').shows.map(show => show.id);
+  };
+  assert.deepEqual(list('KR', []), []);
+  assert.deepEqual(list('KR'), []);
+  assert.deepEqual(list('KR', [701]), []);
+  assert.deepEqual(list('KR', [700]), ['liar']);
+  assert.deepEqual(list('global', []), ['liar']);
+  assert.deepEqual(list('global', [701]), []);
+});
+
+test('charts of different weeks do not share TMDB answers', async () => {
+  const chart = weekEnd => ({ weekEnd, rows: netflixRows({ 1: { title: 'Gift' } }) });
+  const searchTmdb = async title => ({ results: title === 'Gift' ? [{ id: 5, name: 'Gift', original_language: 'ko', first_air_date: '2026-12-18' }] : [] });
+  const resolved = await resolveNetflixCharts({ netflix: chart('2026-12-27'), netflixCountries: { KR: chart(netflixWeek) } }, {}, { searchTmdb, log() {} });
+  assert.deepEqual(resolved.netflixCountries.KR.rows[0].tmdbIds, []);
+  assert.deepEqual(resolved.netflix.rows[0].tmdbIds, [5]);
 });
