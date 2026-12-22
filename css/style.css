@@ -1366,6 +1366,8 @@ html:has(.detail[open]) { overflow: hidden; }
 .detail-body {
   display: grid;
   grid-template-columns: 200px minmax(0, 1fr);
+  /* 内容比弹窗高时，auto 行会按裁切容器的最小高度 0 收缩，海报就会压住下面的简介。 */
+  grid-auto-rows: max-content;
   gap: 16px 20px;
   padding: 22px 22px 14px;
   overflow-y: auto;

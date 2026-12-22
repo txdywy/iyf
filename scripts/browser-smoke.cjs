@@ -112,6 +112,7 @@ async function exerciseDiscovery(page, homepage) {
   await page.waitForFunction(expected => document.querySelector('#detailTitle')?.textContent === expected, second);
   assert.equal(await page.evaluate(() => document.activeElement?.hasAttribute('data-detail-close')), true, 'focus moves to the new sheet');
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+  assert.ok(await page.evaluate(() => document.querySelector('.detail-poster').getBoundingClientRect().bottom <= document.querySelector('.detail-text').getBoundingClientRect().top), 'the poster never covers the synopsis');
   assert.ok(await page.evaluate(() => { const body = document.querySelector('.detail-body'); return body.scrollWidth <= body.clientWidth; }), 'only the poster row scrolls sideways');
   await page.goBack();
   await page.waitForFunction(expected => document.querySelector('#detailTitle')?.textContent === expected, first);
@@ -133,6 +134,12 @@ async function exerciseDiscovery(page, homepage) {
   assert.ok(await page.locator('#showGrid .show-card').count() > 1);
   await page.goBack();
   await page.waitForFunction(expected => document.querySelector('dialog[open] #detailTitle')?.textContent === expected, star.title);
+  // 分享链接打开的详情：点相似推荐后返回，仍在这部，不离开网站。
+  await page.locator('dialog[open] [data-detail-similar]').first().click();
+  await page.waitForFunction(expected => document.querySelector('#detailTitle')?.textContent !== expected, star.title);
+  await page.goBack();
+  await page.waitForFunction(expected => document.querySelector('dialog[open] #detailTitle')?.textContent === expected, star.title);
+  assert.equal(await page.evaluate(() => document.querySelector('dialog').contains(document.activeElement)), true, 'focus stays in the sheet after Back');
   await page.locator('dialog[open] [data-detail-close]').click();
 
   await page.goto(homepage + '#korean');
