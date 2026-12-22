@@ -1336,7 +1336,7 @@
     const posterBadges = [];
     // 周榜标签里标出榜单名次（同一周多个榜单取最好名次）。
     const rank = activeTabName === 'hot' ? getHotRank(show) : 0;
-    if (rank) posterBadges.push(`<span class="badge badge-rank">原榜第${rank}名<span class="sr-only">（本期周榜）</span></span>`);
+    if (rank) posterBadges.push(`<span class="badge badge-rank">${getHotChartName(show, rank)}第${rank}名<span class="sr-only">（本期周榜）</span></span>`);
     const newBadge = getNewBadgeLabel(show, dataYear);
     if (newBadge) posterBadges.push(`<span class="badge badge-new">${newBadge}</span>`);
     else if (show.isClassic) posterBadges.push('<span class="badge badge-classic">经典</span>');
@@ -1378,6 +1378,13 @@
   function getHotRank(show) {
     const ranks = Array.isArray(show?.hotEvidence) ? show.hotEvidence.map(item => item?.rank).filter(Number.isInteger) : [];
     return ranks.length ? Math.min(...ranks) : 0;
+  }
+
+  // 角标写明是哪张榜的名次；几张榜名次相同时取第一张。
+  function getHotChartName(show, rank) {
+    const source = String(show.hotEvidence.find(item => item?.rank === rank)?.source || '');
+    const region = /^Netflix (韩国|台湾|香港|全球)/u.exec(source)?.[1];
+    return region ? `${region}榜` : '原榜';
   }
 
   // 详情层内容：完整简介、演员、进度、AI 推荐理由和全部资料链接，底部固定操作栏。

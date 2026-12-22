@@ -2206,13 +2206,23 @@ test('the weekly hot tab shows chart ranks, the chart period and accessible comp
   const data = hotSnapshot();
   helpers.setAllData(data);
   helpers.switchTab('hot', { animate: false });
-  assert.match(elements.showGrid.innerHTML, /<span class="badge badge-rank">原榜第3名<span class="sr-only">/u);
+  assert.match(elements.showGrid.innerHTML, /<span class="badge badge-rank">全球榜第3名<span class="sr-only">/u);
   assert.match(elements.resultSummary.textContent, /榜期 2026-11-09 至 2026-11-15/u);
   const detail = helpers.renderDetail(data.koreanHot.shows[0]);
   assert.doesNotMatch(detail, /class="card-action"[^>]*>Netflix/u, 'evidence is not a heavy full-width button');
   assert.match(detail, /<a class="card-link"[^>]*>Netflix 全球非英语榜 第 3<span class="sr-only">：榜单新剧（新窗口）<\/span><\/a>/u);
   helpers.switchTab('korean', { animate: false });
   assert.doesNotMatch(elements.showGrid.innerHTML, /badge-rank/u, 'ranks only appear in the weekly chart');
+  // 角标取最好名次所在的那张榜；不是 Netflix 的榜单仍写“原榜”。
+  const [show] = data.koreanHot.shows;
+  const badge = hotEvidence => {
+    helpers.setAllData({ ...data, koreanHot: { ...data.koreanHot, shows: [{ ...show, hotEvidence }] } });
+    helpers.switchTab('hot', { animate: false });
+    return /badge-rank">([^<]+)</u.exec(elements.showGrid.innerHTML)?.[1];
+  };
+  const url = show.hotEvidence[0].url;
+  assert.equal(badge([{ source: 'Netflix 台湾榜', rank: 2, url }, { source: 'Netflix 全球非英语榜', rank: 6, url }]), '台湾榜第2名');
+  assert.equal(badge([{ source: 'FUNdex 话题榜', rank: 1, url }]), '原榜第1名');
 });
 
 test('an offline cache miss preserves the weekly tab and show link until the network resolves them', async () => {
