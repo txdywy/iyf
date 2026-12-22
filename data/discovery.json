@@ -7092,13 +7092,13 @@
     ]
   },
   "2026-12-22": {
-    "timestamp": "2026-12-22T03:05:30.830Z",
-    "totalFound": 44,
+    "timestamp": "2026-12-22T12:10:42.063Z",
+    "totalFound": 59,
     "shows": [
       {
         "title": "医到孤岛爱上你",
         "score": 7.1,
-        "playCount": 456480,
+        "playCount": 456528,
         "year": 2026,
         "actor": "李宰旭,辛睿恩,洪民基,李秀敬",
         "source": "api_index",
@@ -7110,7 +7110,7 @@
       {
         "title": "神之珠",
         "score": 6.9,
-        "playCount": 144236,
+        "playCount": 145838,
         "year": 2026,
         "actor": "安普贤,李星民,尹筠相,金秀贤,河允庆",
         "source": "api_index",
@@ -7121,8 +7121,8 @@
       },
       {
         "title": "方糖之声",
-        "score": 7.8,
-        "playCount": 60323,
+        "score": 7.9,
+        "playCount": 60488,
         "year": 2026,
         "actor": "",
         "source": "api_index",
@@ -7622,6 +7622,186 @@
         "contentType": "真人秀",
         "mediaType": "综艺",
         "regional": "韩国"
+      },
+      {
+        "title": "快乐老友记第3季",
+        "score": 9.3,
+        "playCount": 745313,
+        "year": 2026,
+        "actor": "陈楚生,苏醒,王栎鑫,张远,王铮亮,陆虎",
+        "source": "api_index",
+        "updateStatus": "全集",
+        "contentType": "真人秀",
+        "mediaType": "综艺",
+        "regional": "大陆"
+      },
+      {
+        "title": "怦然心动20岁：冬季",
+        "score": 9,
+        "playCount": 1526722,
+        "year": 2026,
+        "actor": "戚于悦,刘志鑫,潘纬轩,张笑颜,孙浩宸,张照愉,姚佳媛,胡祎阳,朱荷霖,张张,夏英歌,倪江慧",
+        "source": "api_index",
+        "updateStatus": "全集",
+        "contentType": "真人秀",
+        "mediaType": "综艺",
+        "regional": "大陆"
+      },
+      {
+        "title": "名侦探俱乐部第11季",
+        "score": 9.6,
+        "playCount": 232386,
+        "year": 2026,
+        "actor": "",
+        "source": "api_index",
+        "updateStatus": "更新到20260508(第12期)",
+        "contentType": "真人秀",
+        "mediaType": "综艺",
+        "regional": "大陆"
+      },
+      {
+        "title": "南极的厨师",
+        "score": 9.5,
+        "playCount": 161417,
+        "year": 2025,
+        "actor": "白种元,林秀香,金俊勉,蔡钟协",
+        "source": "api_index",
+        "updateStatus": "全集",
+        "contentType": "真人秀",
+        "mediaType": "综艺",
+        "regional": "韩国"
+      },
+      {
+        "title": "纽约合伙人",
+        "score": 8.6,
+        "playCount": 422742,
+        "year": 2026,
+        "actor": "尚雯婕,张予曦,李佳琦,毕雯珺,赵昭仪,颜安",
+        "source": "api_index",
+        "updateStatus": "全集",
+        "contentType": "真人秀",
+        "mediaType": "综艺",
+        "regional": "大陆"
+      },
+      {
+        "title": "好友好有爱第3季",
+        "score": 7.9,
+        "playCount": 405239,
+        "year": 2026,
+        "actor": "",
+        "source": "api_index",
+        "updateStatus": "全集",
+        "contentType": "真人秀",
+        "mediaType": "综艺",
+        "regional": "大陆"
+      },
+      {
+        "title": "Boys Planet第2季",
+        "score": 8.9,
+        "playCount": 544705,
+        "year": 2025,
+        "actor": "李硕薰,kinky,kany,diabaté,ahn,金在中,沈小婷,jllick,林韩星,孝琳,白久英,justhis,章昊,成韩彬,柳冈旻,李协,金东玧",
+        "source": "api_index",
+        "updateStatus": "全集",
+        "contentType": "选秀",
+        "mediaType": "综艺",
+        "regional": "韩国"
+      },
+      {
+        "title": "初入职场·金融季",
+        "score": 7.6,
+        "playCount": 143965,
+        "year": 2026,
+        "actor": "文韬,高卿尘,李晋晔,刘彰,孟羽童,齐思钧,唐九洲,张泉灵",
+        "source": "api_index",
+        "updateStatus": "全集",
+        "contentType": "真人秀",
+        "mediaType": "综艺",
+        "regional": "大陆"
+      },
+      {
+        "title": "拳王争霸",
+        "score": 7.7,
+        "playCount": 130909,
+        "year": 2026,
+        "actor": "马东锡,金钟国,金珍荣",
+        "source": "api_index",
+        "updateStatus": "全集",
+        "contentType": "真人秀",
+        "mediaType": "综艺",
+        "regional": "韩国"
+      },
+      {
+        "title": "犯罪现场",
+        "score": 7.9,
+        "playCount": 212897,
+        "year": 2025,
+        "actor": "张镇,朴智允,张东民,金志勋,安宥真",
+        "source": "api_index",
+        "updateStatus": "全集",
+        "contentType": "真人秀",
+        "mediaType": "综艺",
+        "regional": "韩国"
+      },
+      {
+        "title": "花儿与少年·同心季",
+        "score": 8.7,
+        "playCount": 5603316,
+        "year": 2025,
+        "actor": "那英,陈数,马思纯,李沁,张雅琪,龚俊,张晚意",
+        "source": "api_index",
+        "updateStatus": "全集",
+        "contentType": "真人秀",
+        "mediaType": "综艺",
+        "regional": "大陆"
+      },
+      {
+        "title": "世界街头女斗士第3季",
+        "score": 9.4,
+        "playCount": 419181,
+        "year": 2025,
+        "actor": "honey,j,莫妮卡·申,ri.hey,崔孝真,愼嘉庀",
+        "source": "api_index",
+        "updateStatus": "全集",
+        "contentType": "真人秀",
+        "mediaType": "综艺",
+        "regional": "韩国"
+      },
+      {
+        "title": "开播吧！短剧季",
+        "score": 7.8,
+        "playCount": 113059,
+        "year": 2025,
+        "actor": "李语家",
+        "source": "api_index",
+        "updateStatus": "全集",
+        "contentType": "真人秀",
+        "mediaType": "综艺",
+        "regional": "大陆"
+      },
+      {
+        "title": "体能之巅3:百人大挑战",
+        "score": 8.4,
+        "playCount": 423585,
+        "year": 2025,
+        "actor": "金东炫,yushin,okami,superbon,orkhonbayar,bayarsaikhan,recep,kara",
+        "source": "api_index",
+        "updateStatus": "全集",
+        "contentType": "真人秀",
+        "mediaType": "综艺",
+        "regional": "韩国"
+      },
+      {
+        "title": "泰甜啦",
+        "score": 7.7,
+        "playCount": 164450,
+        "year": 2025,
+        "actor": "虞书欣,何与,费启鸣,吴翊歌,李澳",
+        "source": "api_index",
+        "updateStatus": "全集",
+        "contentType": "真人秀",
+        "mediaType": "综艺",
+        "regional": "大陆"
       }
     ]
   }

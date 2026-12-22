@@ -990,60 +990,6 @@
     "externalMetadataState": "complete",
     "externalMetadataCheckedAt": "2026-10-19T02:58:40.275Z"
   },
-  "nB1mgySVvK3": {
-    "title": "金星脱口秀",
-    "year": 2015,
-    "mediaType": "综艺",
-    "url": "https://image.tmdb.org/t/p/original/pySUjjY6a716eflE92OBaQKyZ3I.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "金星秀",
-    "matchedTitle": "金星秀",
-    "tmdbId": 121866,
-    "tmdbUrl": "https://www.themoviedb.org/tv/121866",
-    "doubanUrl": "https://movie.douban.com/subject/26314504/",
-    "wikipediaUrl": "",
-    "imdbUrl": "",
-    "wikidataId": "",
-    "cachedAt": "2026-08-23T16:34:16.115Z",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-21T07:26:41.069Z",
-    "posterInspection": {
-      "version": 1,
-      "url": "https://image.tmdb.org/t/p/original/pySUjjY6a716eflE92OBaQKyZ3I.jpg",
-      "width": 500,
-      "height": 750,
-      "nextAt": 1798146653799,
-      "lang": ""
-    }
-  },
-  "2P1Uv59abn6": {
-    "title": "脱口秀小会",
-    "year": 2020,
-    "mediaType": "综艺",
-    "url": "https://image.tmdb.org/t/p/original/ndmTt3EPKd5urihAbFDxbtLApbv.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "脱口秀小会",
-    "matchedTitle": "脱口秀小会",
-    "tmdbId": 110546,
-    "tmdbUrl": "https://www.themoviedb.org/tv/110546",
-    "doubanUrl": "https://movie.douban.com/subject/35158190/",
-    "wikipediaUrl": "",
-    "imdbUrl": "",
-    "wikidataId": "",
-    "cachedAt": "2026-08-23T16:34:16.202Z",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-21T07:26:41.071Z",
-    "posterInspection": {
-      "version": 1,
-      "url": "https://image.tmdb.org/t/p/original/ndmTt3EPKd5urihAbFDxbtLApbv.jpg",
-      "width": 500,
-      "height": 750,
-      "nextAt": 1798146653888,
-      "lang": ""
-    }
-  },
   "seed_var_2026_01": {
     "title": "奔跑吧第10季",
     "year": 2026,
@@ -1269,32 +1215,6 @@
     "externalMetadataState": "complete",
     "externalMetadataCheckedAt": "2026-10-20T16:15:19.836Z"
   },
-  "iEv4v1zMWRN": {
-    "title": "怎么办！脱口秀专场",
-    "year": 2022,
-    "mediaType": "综艺",
-    "url": "https://image.tmdb.org/t/p/original/ykcqWLNjvMDKXrNaIcMZBAX1MYc.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "怎么办！脱口秀专场",
-    "matchedTitle": "怎么办！脱口秀专场",
-    "tmdbId": 203600,
-    "tmdbUrl": "https://www.themoviedb.org/tv/203600",
-    "doubanUrl": "https://movie.douban.com/subject/35890470/",
-    "wikipediaUrl": "",
-    "imdbUrl": "",
-    "wikidataId": "",
-    "cachedAt": "2026-08-23T16:34:14.244Z",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-20T13:39:42.568Z",
-    "posterInspection": {
-      "version": 1,
-      "url": "https://image.tmdb.org/t/p/original/ykcqWLNjvMDKXrNaIcMZBAX1MYc.jpg",
-      "width": 1200,
-      "height": 1800,
-      "nextAt": 1804233891195
-    }
-  },
   "vKaoujpjxB0": {
     "title": "综艺大热门",
     "year": 2014,
@@ -1321,85 +1241,6 @@
       "nextAt": 1804882416332
     }
   },
-  "isyLQyASOyy0": {
-    "title": "喜剧总动员",
-    "year": 2016,
-    "mediaType": "综艺",
-    "url": "https://image.tmdb.org/t/p/original/dXrUTn0TD8Dh6TnjSNneKYICRJ9.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "喜剧总动员",
-    "matchedTitle": "喜剧总动员",
-    "tmdbId": 215059,
-    "tmdbUrl": "https://www.themoviedb.org/tv/215059",
-    "doubanUrl": "https://movie.douban.com/subject/26864143/",
-    "wikipediaUrl": "",
-    "imdbUrl": "",
-    "wikidataId": "",
-    "cachedAt": "2026-08-23T16:34:14.161Z",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-20T13:39:42.570Z",
-    "posterInspection": {
-      "version": 1,
-      "url": "https://image.tmdb.org/t/p/original/dXrUTn0TD8Dh6TnjSNneKYICRJ9.jpg",
-      "width": 500,
-      "height": 750,
-      "nextAt": 1797917375135
-    }
-  },
-  "Cj4bMbQNsF3": {
-    "title": "跨界喜剧王",
-    "year": 2016,
-    "mediaType": "综艺",
-    "url": "https://image.tmdb.org/t/p/original/aYSV4d5CmOG8fFb8qXFGfBky2d9.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "跨界喜剧王",
-    "matchedTitle": "跨界喜剧王",
-    "tmdbId": 130870,
-    "tmdbUrl": "https://www.themoviedb.org/tv/130870",
-    "doubanUrl": "https://movie.douban.com/subject/26864144/",
-    "wikipediaUrl": "",
-    "imdbUrl": "",
-    "wikidataId": "",
-    "cachedAt": "2026-08-23T16:34:14.328Z",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-20T13:39:42.655Z",
-    "posterInspection": {
-      "version": 1,
-      "url": "https://image.tmdb.org/t/p/original/aYSV4d5CmOG8fFb8qXFGfBky2d9.jpg",
-      "width": 500,
-      "height": 750,
-      "nextAt": 1797917375202
-    }
-  },
-  "0gzV9zdAg5e": {
-    "title": "脱口秀反跨年",
-    "year": 2020,
-    "mediaType": "综艺",
-    "url": "https://image.tmdb.org/t/p/original/lO1kFUW4lF8gzi391r1vqaLCPEo.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "脱口秀反跨年",
-    "matchedTitle": "脱口秀反跨年",
-    "tmdbId": 300309,
-    "tmdbUrl": "https://www.themoviedb.org/tv/300309",
-    "doubanUrl": "https://movie.douban.com/subject/35165372/",
-    "wikipediaUrl": "",
-    "imdbUrl": "",
-    "wikidataId": "",
-    "cachedAt": "2026-08-23T16:34:20.088Z",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-22T07:08:00.500Z",
-    "posterInspection": {
-      "version": 1,
-      "url": "https://image.tmdb.org/t/p/original/lO1kFUW4lF8gzi391r1vqaLCPEo.jpg",
-      "width": 500,
-      "height": 750,
-      "nextAt": 1798091771653,
-      "lang": ""
-    }
-  },
   "1oyEv3SQ2I5": {
     "title": "搞笑艺家人",
     "year": 2025,
@@ -1424,58 +1265,6 @@
       "width": 500,
       "height": 750,
       "nextAt": 1798046720323
-    }
-  },
-  "V58UNe249y7": {
-    "title": "李栋旭想做脱口秀",
-    "year": 2019,
-    "mediaType": "综艺",
-    "url": "https://image.tmdb.org/t/p/original/5wd4cP6JilzzwALnZPsFsTUgINr.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "李栋旭想做脱口秀",
-    "matchedTitle": "李栋旭想做脱口秀",
-    "tmdbId": 95510,
-    "tmdbUrl": "https://www.themoviedb.org/tv/95510",
-    "doubanUrl": "https://movie.douban.com/subject/34902504/",
-    "wikipediaUrl": "",
-    "imdbUrl": "",
-    "wikidataId": "",
-    "cachedAt": "2026-08-23T16:34:17.715Z",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-22T07:08:00.413Z",
-    "posterInspection": {
-      "version": 1,
-      "url": "https://image.tmdb.org/t/p/original/5wd4cP6JilzzwALnZPsFsTUgINr.jpg",
-      "width": 1978,
-      "height": 2835,
-      "nextAt": 1804912988106
-    }
-  },
-  "G15iDgiJy3J": {
-    "title": "百川综艺季",
-    "year": 2022,
-    "mediaType": "综艺",
-    "url": "https://image.tmdb.org/t/p/original/bSIG3BCWEyTmvR28iQyeSzFSYKM.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "百川综艺季",
-    "matchedTitle": "百川综艺季",
-    "tmdbId": 224486,
-    "tmdbUrl": "https://www.themoviedb.org/tv/224486",
-    "doubanUrl": "https://movie.douban.com/subject/36014759/",
-    "wikipediaUrl": "",
-    "imdbUrl": "",
-    "wikidataId": "",
-    "cachedAt": "2026-08-23T16:34:16.211Z",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-21T07:26:41.096Z",
-    "posterInspection": {
-      "version": 1,
-      "url": "https://image.tmdb.org/t/p/original/bSIG3BCWEyTmvR28iQyeSzFSYKM.jpg",
-      "width": 1080,
-      "height": 1440,
-      "nextAt": 1804233891612
     }
   },
   "seed_var_2026_30": {
@@ -1560,164 +1349,6 @@
       "height": 1220,
       "nextAt": 1798146653881,
       "lang": "en"
-    }
-  },
-  "n9bKfrF0nqE": {
-    "title": "一起露营吧",
-    "year": 2022,
-    "mediaType": "综艺",
-    "url": "https://image.tmdb.org/t/p/original/xFukte1Sh2W7q7b7m0HoxUkFog8.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "一起露营吧",
-    "matchedTitle": "一起露营吧",
-    "tmdbId": 200914,
-    "tmdbUrl": "https://www.themoviedb.org/tv/200914",
-    "doubanUrl": "https://movie.douban.com/subject/35633734/",
-    "wikipediaUrl": "",
-    "imdbUrl": "",
-    "wikidataId": "",
-    "cachedAt": "2026-08-23T16:34:14.409Z",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-20T22:50:52.349Z",
-    "posterInspection": {
-      "version": 1,
-      "url": "https://image.tmdb.org/t/p/original/xFukte1Sh2W7q7b7m0HoxUkFog8.jpg",
-      "width": 1042,
-      "height": 1563,
-      "nextAt": 1804233891196
-    }
-  },
-  "WWxULgJcilB": {
-    "title": "机智的露营生活",
-    "year": 2021,
-    "mediaType": "综艺",
-    "url": "https://image.tmdb.org/t/p/original/4awCOYnKRVS5iq3sTld0WGGqvkD.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "机智的露营生活",
-    "matchedTitle": "机智的露营生活",
-    "tmdbId": 120749,
-    "tmdbUrl": "https://www.themoviedb.org/tv/120749",
-    "doubanUrl": "https://movie.douban.com/subject/35382366/",
-    "wikipediaUrl": "",
-    "imdbUrl": "https://www.imdb.com/title/tt14252232/",
-    "wikidataId": "",
-    "cachedAt": "2026-08-23T16:34:16.313Z",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-21T19:30:27.258Z",
-    "posterInspection": {
-      "version": 1,
-      "url": "https://image.tmdb.org/t/p/original/4awCOYnKRVS5iq3sTld0WGGqvkD.jpg",
-      "width": 680,
-      "height": 1000,
-      "nextAt": 1798146653796,
-      "lang": "ko"
-    }
-  },
-  "mLBFI69K9T2": {
-    "title": "EXO的爬梯子世界旅行",
-    "year": 2018,
-    "mediaType": "综艺",
-    "url": "https://image.tmdb.org/t/p/original/xuS1maDKsPz1TPlRLAnCbBYgRv2.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "EXO的爬梯子世界旅行",
-    "matchedTitle": "EXO的爬着梯子世界旅行",
-    "tmdbId": 86908,
-    "tmdbUrl": "https://www.themoviedb.org/tv/86908",
-    "doubanUrl": "https://movie.douban.com/subject/37835654/",
-    "wikipediaUrl": "",
-    "imdbUrl": "https://www.imdb.com/title/tt28613356/",
-    "wikidataId": "",
-    "cachedAt": "2026-08-23T16:34:17.597Z",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-21T19:30:27.438Z",
-    "posterInspection": {
-      "version": 1,
-      "url": "https://image.tmdb.org/t/p/original/xuS1maDKsPz1TPlRLAnCbBYgRv2.jpg",
-      "width": 1000,
-      "height": 1405,
-      "nextAt": 1804882416241
-    }
-  },
-  "zbSYqIao0pB": {
-    "title": "露营俱乐部",
-    "year": 2019,
-    "mediaType": "综艺",
-    "url": "https://image.tmdb.org/t/p/original/qAO9OhXiAqvWt6O6rOqvk5dMaQq.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "露营俱乐部",
-    "matchedTitle": "露营俱乐部",
-    "tmdbId": 90476,
-    "tmdbUrl": "https://www.themoviedb.org/tv/90476",
-    "doubanUrl": "https://movie.douban.com/subject/33435949/",
-    "wikipediaUrl": "",
-    "imdbUrl": "",
-    "wikidataId": "",
-    "cachedAt": "2026-08-23T16:34:15.175Z",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-20T22:50:52.419Z",
-    "posterInspection": {
-      "version": 1,
-      "url": "https://image.tmdb.org/t/p/original/qAO9OhXiAqvWt6O6rOqvk5dMaQq.jpg",
-      "width": 1500,
-      "height": 2250,
-      "nextAt": 1804882416305
-    }
-  },
-  "9oo4bay48uO": {
-    "title": "美食告白记",
-    "year": 2017,
-    "mediaType": "综艺",
-    "url": "https://image.tmdb.org/t/p/original/naFWSWYETogs3Lx4DQJBfQMn0TL.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "美食告白记",
-    "matchedTitle": "美食告白记",
-    "tmdbId": 273092,
-    "tmdbUrl": "https://www.themoviedb.org/tv/273092",
-    "doubanUrl": "https://movie.douban.com/subject/27168175/",
-    "wikipediaUrl": "",
-    "imdbUrl": "",
-    "wikidataId": "",
-    "cachedAt": "2026-08-23T16:34:18.565Z",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-22T07:08:00.419Z",
-    "posterInspection": {
-      "version": 1,
-      "url": "https://image.tmdb.org/t/p/original/naFWSWYETogs3Lx4DQJBfQMn0TL.jpg",
-      "width": 500,
-      "height": 750,
-      "nextAt": 1797917375203
-    }
-  },
-  "jYWMjbpslLB": {
-    "title": "感性露营",
-    "year": 2020,
-    "mediaType": "综艺",
-    "url": "https://image.tmdb.org/t/p/original/r8ygARVKD3P3gHT68hfVaJdCCc2.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "感性露营",
-    "matchedTitle": "感性露营",
-    "tmdbId": 111587,
-    "tmdbUrl": "https://www.themoviedb.org/tv/111587",
-    "doubanUrl": "",
-    "wikipediaUrl": "",
-    "imdbUrl": "",
-    "wikidataId": "",
-    "cachedAt": "2026-08-23T16:34:18.998Z",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-22T07:08:00.492Z",
-    "posterInspection": {
-      "version": 1,
-      "url": "https://image.tmdb.org/t/p/original/r8ygARVKD3P3gHT68hfVaJdCCc2.jpg",
-      "width": 2000,
-      "height": 3000,
-      "nextAt": 1805608571764,
-      "lang": "ko"
     }
   },
   "LErmLemeAf0": {
@@ -2174,7 +1805,8 @@
       "url": "https://image.tmdb.org/t/p/original/ruUAT8HVWFhZpFfOK5C1Y8vYzRF.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804233891527
+      "nextAt": 1805717443178,
+      "lang": "zh"
     }
   },
   "NjvfTz4MVG6": {
@@ -2245,61 +1877,6 @@
       "width": 1440,
       "height": 2161,
       "nextAt": 1804744798664
-    }
-  },
-  "tjCN3OyJCq7": {
-    "title": "脱口秀和Ta的朋友们",
-    "year": 2024,
-    "mediaType": "综艺",
-    "url": "https://image.tmdb.org/t/p/original/j0HNHpQzWZPVUjjmBULIvG6oCWq.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "脱口秀和Ta的朋友们",
-    "matchedTitle": "脱口秀和Ta的朋友们",
-    "tmdbId": 261471,
-    "tmdbUrl": "https://www.themoviedb.org/tv/261471",
-    "doubanUrl": "https://movie.douban.com/subject/36742889/",
-    "wikipediaUrl": "",
-    "imdbUrl": "https://www.imdb.com/title/tt33242190/",
-    "wikidataId": "",
-    "cachedAt": "2026-08-23T16:34:19.725Z",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-22T07:08:00.491Z",
-    "doubanId": "36742889",
-    "doubanMatchedTitle": "脱口秀和Ta的朋友们",
-    "doubanMatchedSeasonNumber": 0,
-    "posterInspection": {
-      "version": 1,
-      "url": "https://image.tmdb.org/t/p/original/j0HNHpQzWZPVUjjmBULIvG6oCWq.jpg",
-      "width": 1000,
-      "height": 1500,
-      "nextAt": 1804319491929
-    }
-  },
-  "x93IvAFw7l8": {
-    "title": "妻子的浪漫旅行",
-    "year": 2018,
-    "mediaType": "综艺",
-    "url": "https://image.tmdb.org/t/p/original/cCaNANI5RaGzZeybKAfbwHln7de.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "妻子的浪漫旅行",
-    "matchedTitle": "妻子的浪漫旅行",
-    "tmdbId": 97199,
-    "tmdbUrl": "https://www.themoviedb.org/tv/97199",
-    "doubanUrl": "https://movie.douban.com/subject/37114095/",
-    "wikipediaUrl": "",
-    "imdbUrl": "https://www.imdb.com/title/tt13685510/",
-    "wikidataId": "Q61743417",
-    "cachedAt": "2026-08-23T16:34:15.913Z",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-21T07:26:41.178Z",
-    "posterInspection": {
-      "version": 1,
-      "url": "https://image.tmdb.org/t/p/original/cCaNANI5RaGzZeybKAfbwHln7de.jpg",
-      "width": 2000,
-      "height": 3000,
-      "nextAt": 1804912988112
     }
   },
   "OKPtdhLPVB5": {
@@ -3314,7 +2891,8 @@
       "url": "https://image.tmdb.org/t/p/original/z9mYdBBSWzq85Oe6zeLHakRYUuZ.jpg",
       "width": 848,
       "height": 1200,
-      "nextAt": 1797917375266
+      "nextAt": 1798200643092,
+      "lang": "zh"
     }
   },
   "BJM8WxBHDeB": {
@@ -6568,8 +6146,8 @@
     "wikipediaUrl": "https://zh.wikipedia.org/wiki/%E5%81%BD%E8%A3%9D%E6%88%80%E6%84%9B",
     "imdbUrl": "https://www.imdb.com/title/tt45246384/",
     "wikidataId": "Q136664062",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-19T20:50:00.090Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-22T12:10:44.255Z",
     "cachedAt": "2026-10-19T18:15:01.759Z",
     "doubanId": "37806882",
     "doubanMatchedTitle": "我的有罪之人",
@@ -6904,7 +6482,8 @@
       "url": "https://image.tmdb.org/t/p/original/rlPmAOfTbNIEynbN2EhIrDPLA4.jpg",
       "width": 500,
       "height": 750,
-      "nextAt": 1797917375142
+      "nextAt": 1798200643094,
+      "lang": ""
     }
   },
   "7ZGzzuqLU6l": {
@@ -7719,7 +7298,8 @@
       "url": "https://image.tmdb.org/t/p/original/e0Hbm6HpAxdKkLD2FIWNumNlZ6r.jpg",
       "width": 1196,
       "height": 1794,
-      "nextAt": 1804233891586
+      "nextAt": 1805717443187,
+      "lang": "zh"
     }
   },
   "SQc0nB4Gcw7": {
@@ -10351,7 +9931,7 @@
     "wikidataId": "",
     "cachedAt": "2026-08-23T16:34:12.284Z",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-20T02:23:18.554Z",
+    "externalMetadataCheckedAt": "2026-12-22T12:10:44.236Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/naolaCD3ctL503aGeJy2D1VwBrg.jpg",
@@ -10377,7 +9957,7 @@
     "wikidataId": "",
     "cachedAt": "2026-08-23T16:34:12.384Z",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-20T02:23:18.552Z",
+    "externalMetadataCheckedAt": "2026-12-22T12:10:44.216Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/noZO3kfCQo6rzwhx1h7HfVxPg0K.jpg",
@@ -10459,7 +10039,7 @@
     "wikidataId": "",
     "cachedAt": "2026-08-23T16:34:13.084Z",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-20T02:23:18.553Z",
+    "externalMetadataCheckedAt": "2026-12-22T12:10:44.213Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/77QFDqbgiLVkdp9lDDlsp6Lmuen.jpg",
@@ -10485,7 +10065,7 @@
     "wikidataId": "",
     "cachedAt": "2026-08-23T16:34:13.201Z",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-20T02:23:18.596Z",
+    "externalMetadataCheckedAt": "2026-12-22T12:10:44.232Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/qDk16792qGMh0Z2msAfEMpQh4Nx.jpg",
@@ -10597,7 +10177,8 @@
       "url": "https://image.tmdb.org/t/p/original/ie998cr7GOgDiI5h0HKUoVY3QkR.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804279381828
+      "nextAt": 1805717443538,
+      "lang": "zh"
     }
   },
   "KylvETa3s39": {
@@ -10623,7 +10204,8 @@
       "url": "https://image.tmdb.org/t/p/original/f1rJgXqokxqaQ5WwflGpeR6Ffiz.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804233891604
+      "nextAt": 1805717443182,
+      "lang": "zh"
     }
   },
   "QZUlhy4z5JU": {
@@ -10834,8 +10416,8 @@
     "imdbUrl": "https://www.imdb.com/title/tt5830218/",
     "wikidataId": "Q5652568",
     "cachedAt": "2026-08-23T16:34:13.360Z",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-20T02:23:18.715Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-22T12:10:44.274Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/rRDhglqQUVskIhQSFzndDNi3rHx.jpg",
@@ -11409,7 +10991,8 @@
       "url": "https://image.tmdb.org/t/p/original/mEKdjL9ELTq9Ee8hMzcOBFgbycU.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804233891512
+      "nextAt": 1805717443168,
+      "lang": "zh"
     }
   },
   "cdMZvXu2yKL": {
@@ -11991,7 +11574,8 @@
       "url": "https://image.tmdb.org/t/p/original/oPIBR97FWoPGDiDpxGAdCNNAPo6.jpg",
       "width": 1425,
       "height": 2137,
-      "nextAt": 1804279381829
+      "nextAt": 1805717443903,
+      "lang": "ko"
     }
   },
   "myB7Ct8oEpU": {
@@ -13625,7 +13209,8 @@
       "url": "https://image.tmdb.org/t/p/original/bVWO739QVxxG6jyeJAqwCwIEUc4.jpg",
       "width": 500,
       "height": 750,
-      "nextAt": 1797917375263
+      "nextAt": 1798200643091,
+      "lang": ""
     },
     "externalMetadataState": "unknown",
     "externalMetadataCheckedAt": "2026-12-16T00:48:29.892Z",
@@ -14331,7 +13916,15 @@
     "wikidataId": "",
     "externalMetadataState": "complete",
     "externalMetadataCheckedAt": "2026-12-22T03:05:41.377Z",
-    "cachedAt": "2026-12-22T03:05:41.381Z"
+    "cachedAt": "2026-12-22T03:05:41.381Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/6MAJdjwv4mxAEw1UIL9JFgpV4OZ.jpg",
+      "width": 1000,
+      "height": 1500,
+      "nextAt": 1805717443115,
+      "lang": "zh"
+    }
   },
   "LuiVyzAvGYb": {
     "title": "嗨放派·生存对战季",
@@ -14362,7 +13955,15 @@
     "wikidataId": "",
     "externalMetadataState": "complete",
     "externalMetadataCheckedAt": "2026-12-22T03:05:41.744Z",
-    "cachedAt": "2026-12-22T03:05:41.748Z"
+    "cachedAt": "2026-12-22T03:05:41.748Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/5GVSXPtpdbCVlLSjHQKLYTKGpnN.jpg",
+      "width": 1000,
+      "height": 1500,
+      "nextAt": 1805717443156,
+      "lang": "zh"
+    }
   },
   "kmBYftD4zWF": {
     "title": "BiongBiong地球游戏厅第3季",
@@ -14386,14 +13987,22 @@
     "wikidataId": "Q113543575",
     "externalMetadataState": "unknown",
     "externalMetadataCheckedAt": "2026-12-22T03:05:42.078Z",
-    "cachedAt": "2026-12-22T03:05:42.081Z"
+    "cachedAt": "2026-12-22T03:05:42.081Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/rh9Pj6yTz58RPPeJ6x7HIdtrWAg.jpg",
+      "width": 847,
+      "height": 1200,
+      "nextAt": 1798200643112,
+      "lang": "ko"
+    }
   },
   "gOK8Ld9DixF": {
     "title": "豆豆笑笑",
     "year": 2025,
     "mediaType": "综艺",
     "regional": "韩国",
-    "url": "https://image.tmdb.org/t/p/original/k4oenZF14FK4YW59Wsracnk9DXU.jpg",
+    "url": "https://image.tmdb.org/t/p/original/lEB6RaUNn1pA92mmNLby1p9GRga.jpg",
     "source": "tmdb",
     "version": 16,
     "query": "豆豆笑笑",
@@ -14406,7 +14015,15 @@
     "wikidataId": "",
     "externalMetadataState": "complete",
     "externalMetadataCheckedAt": "2026-12-22T03:05:42.247Z",
-    "cachedAt": "2026-12-22T03:05:42.250Z"
+    "cachedAt": "2026-12-22T03:05:42.250Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/lEB6RaUNn1pA92mmNLby1p9GRga.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1805717443145,
+      "lang": ""
+    }
   },
   "0ncQsZ4YeJB": {
     "title": "血之游戏第3季",
@@ -14452,7 +14069,15 @@
     "wikidataId": "",
     "externalMetadataState": "complete",
     "externalMetadataCheckedAt": "2026-12-22T03:05:42.702Z",
-    "cachedAt": "2026-12-22T03:05:42.706Z"
+    "cachedAt": "2026-12-22T03:05:42.706Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/3yn3H0BhZL1AcJ92oy12KHDml6G.jpg",
+      "width": 1000,
+      "height": 1500,
+      "nextAt": 1805717443138,
+      "lang": "zh"
+    }
   },
   "o4fF4eqSycO": {
     "title": "我们的宿舍·归心季",
@@ -14472,7 +14097,15 @@
     "wikidataId": "",
     "externalMetadataState": "complete",
     "externalMetadataCheckedAt": "2026-12-22T03:05:42.937Z",
-    "cachedAt": "2026-12-22T03:05:42.943Z"
+    "cachedAt": "2026-12-22T03:05:42.943Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/fujnoKdxgHa4mjpqvRAt9Yv9Dkq.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1805717443130,
+      "lang": "zh"
+    }
   },
   "mrPNSOnauLF": {
     "title": "认识的哥哥",
@@ -14514,7 +14147,15 @@
     "wikidataId": "",
     "externalMetadataState": "complete",
     "externalMetadataCheckedAt": "2026-12-22T03:05:43.152Z",
-    "cachedAt": "2026-12-22T03:05:43.156Z"
+    "cachedAt": "2026-12-22T03:05:43.156Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/cCpfJSQw43gCr01JgtZi3sGWOKX.jpg",
+      "width": 1000,
+      "height": 1500,
+      "nextAt": 1805717443161,
+      "lang": "zh"
+    }
   },
   "CWtTkpUHA57": {
     "title": "有歌",
@@ -14549,7 +14190,15 @@
     "wikidataId": "",
     "externalMetadataState": "complete",
     "externalMetadataCheckedAt": "2026-12-22T03:05:44.002Z",
-    "cachedAt": "2026-12-22T03:05:44.006Z"
+    "cachedAt": "2026-12-22T03:05:44.006Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/aUDt7i3hwipRBl29Sb0qc1Ihvw2.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1805717443148,
+      "lang": ""
+    }
   },
   "UEg73az4EqG": {
     "title": "换乘恋爱第4季",
@@ -14573,6 +14222,282 @@
     "wikidataId": "Q110109454",
     "externalMetadataState": "unknown",
     "externalMetadataCheckedAt": "2026-12-22T03:05:44.342Z",
-    "cachedAt": "2026-12-22T03:05:44.347Z"
+    "cachedAt": "2026-12-22T03:05:44.347Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/nSfXHslMUcP7I6yeyw1xIXdoYhe.jpg",
+      "width": 1000,
+      "height": 1414,
+      "nextAt": 1805717443111,
+      "lang": "ko"
+    }
+  },
+  "q1KMofTiuK3": {
+    "title": "怦然心动20岁：冬季",
+    "year": 2026,
+    "mediaType": "综艺",
+    "source": "tmdb",
+    "version": 16,
+    "negativeLookupVersion": 2,
+    "regional": "大陆",
+    "notFound": true,
+    "cachedAt": "2026-12-22T12:10:45.127Z"
+  },
+  "jyZIPa7HW1L": {
+    "title": "南极的厨师",
+    "year": 2025,
+    "mediaType": "综艺",
+    "source": "tmdb",
+    "version": 16,
+    "negativeLookupVersion": 2,
+    "regional": "韩国",
+    "notFound": true,
+    "cachedAt": "2026-12-22T12:10:45.132Z"
+  },
+  "5z94Ibyv2Fd": {
+    "title": "快乐老友记第3季",
+    "year": 2026,
+    "mediaType": "综艺",
+    "regional": "大陆",
+    "url": "https://image.tmdb.org/t/p/original/aOIThl1vJlqpqvDTxMqn5BFt19x.jpg",
+    "source": "tmdb",
+    "version": 16,
+    "query": "season-direct:239028:3",
+    "matchedTitle": "快乐老友记第3季",
+    "matchedSeriesTitle": "快乐老友记",
+    "tmdbId": 239028,
+    "tmdbUrl": "https://www.themoviedb.org/tv/239028/season/3",
+    "tmdbSeriesId": 239028,
+    "tmdbSeasonId": 489633,
+    "tmdbSeasonNumber": 3,
+    "doubanUrl": "",
+    "wikipediaUrl": "",
+    "imdbUrl": "https://www.imdb.com/title/tt30985762/",
+    "wikidataId": "",
+    "externalMetadataState": "complete",
+    "externalMetadataCheckedAt": "2026-12-22T12:10:45.466Z",
+    "cachedAt": "2026-12-22T12:10:45.471Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/aOIThl1vJlqpqvDTxMqn5BFt19x.jpg",
+      "width": 1000,
+      "height": 1500,
+      "nextAt": 1805717445485,
+      "lang": "zh"
+    }
+  },
+  "S34oAzCyvFr": {
+    "title": "纽约合伙人",
+    "year": 2026,
+    "mediaType": "综艺",
+    "source": "tmdb",
+    "version": 16,
+    "negativeLookupVersion": 2,
+    "regional": "大陆",
+    "notFound": true,
+    "cachedAt": "2026-12-22T12:10:45.681Z"
+  },
+  "uOW00eMu4vD": {
+    "title": "名侦探俱乐部第11季",
+    "year": 2026,
+    "mediaType": "综艺",
+    "source": "tmdb",
+    "version": 16,
+    "negativeLookupVersion": 2,
+    "regional": "大陆",
+    "notFound": true,
+    "cachedAt": "2026-12-22T12:10:45.702Z"
+  },
+  "6VBPgtr2aCB": {
+    "title": "拳王争霸",
+    "year": 2026,
+    "mediaType": "综艺",
+    "regional": "韩国",
+    "url": "https://image.tmdb.org/t/p/original/y1Sd91OsajskEOA5Msf72UvdRGi.jpg",
+    "source": "tmdb",
+    "version": 16,
+    "query": "拳王争霸",
+    "matchedTitle": "拳王争霸",
+    "tmdbId": 306252,
+    "tmdbUrl": "https://www.themoviedb.org/tv/306252",
+    "doubanUrl": "",
+    "wikipediaUrl": "",
+    "imdbUrl": "https://www.imdb.com/title/tt38942109/",
+    "wikidataId": "",
+    "externalMetadataState": "complete",
+    "externalMetadataCheckedAt": "2026-12-22T12:10:46.024Z",
+    "cachedAt": "2026-12-22T12:10:46.029Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/y1Sd91OsajskEOA5Msf72UvdRGi.jpg",
+      "width": 1365,
+      "height": 2048,
+      "nextAt": 1805717446043,
+      "lang": "en"
+    }
+  },
+  "UkO3VjUbxSA": {
+    "title": "初入职场·金融季",
+    "year": 2026,
+    "mediaType": "综艺",
+    "source": "tmdb",
+    "version": 16,
+    "negativeLookupVersion": 2,
+    "regional": "大陆",
+    "notFound": true,
+    "cachedAt": "2026-12-22T12:10:46.244Z"
+  },
+  "zfUdpxDAAHH": {
+    "title": "好友好有爱第3季",
+    "year": 2026,
+    "mediaType": "综艺",
+    "source": "tmdb",
+    "version": 16,
+    "negativeLookupVersion": 2,
+    "regional": "大陆",
+    "notFound": true,
+    "cachedAt": "2026-12-22T12:10:46.271Z"
+  },
+  "ue2ofxzNBmO": {
+    "title": "花儿与少年·同心季",
+    "year": 2025,
+    "mediaType": "综艺",
+    "regional": "大陆",
+    "url": "https://image.tmdb.org/t/p/original/gTNUve6jlFlcfhHt1yny6npeist.jpg",
+    "source": "tmdb",
+    "version": 16,
+    "query": "花儿与少年·同心季",
+    "matchedTitle": "花儿与少年·同心季",
+    "tmdbId": 336626,
+    "tmdbUrl": "https://www.themoviedb.org/tv/336626",
+    "doubanUrl": "https://movie.douban.com/subject/37116462/",
+    "wikipediaUrl": "",
+    "imdbUrl": "",
+    "wikidataId": "",
+    "externalMetadataState": "complete",
+    "externalMetadataCheckedAt": "2026-12-22T12:10:46.286Z",
+    "cachedAt": "2026-12-22T12:10:46.292Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/gTNUve6jlFlcfhHt1yny6npeist.jpg",
+      "width": 1280,
+      "height": 1920,
+      "nextAt": 1805717446308,
+      "lang": ""
+    },
+    "doubanId": "37116462",
+    "doubanMatchedTitle": "花儿与少年·同心季",
+    "doubanMatchedSeasonNumber": 0
+  },
+  "CGXAyXDR7b5": {
+    "title": "犯罪现场",
+    "year": 2025,
+    "mediaType": "综艺",
+    "source": "tmdb",
+    "version": 16,
+    "negativeLookupVersion": 2,
+    "regional": "韩国",
+    "notFound": true,
+    "cachedAt": "2026-12-22T12:10:46.581Z",
+    "doubanUrl": "https://movie.douban.com/subject/25889622/",
+    "doubanId": "25889622",
+    "doubanMatchedTitle": "犯罪现场",
+    "doubanMatchedSeasonNumber": 0
+  },
+  "u4sIxRwpnb6": {
+    "title": "Boys Planet第2季",
+    "year": 2025,
+    "mediaType": "综艺",
+    "source": "tmdb",
+    "version": 16,
+    "negativeLookupVersion": 2,
+    "regional": "韩国",
+    "notFound": true,
+    "cachedAt": "2026-12-22T12:10:46.586Z"
+  },
+  "jXT9J5ydrTA": {
+    "title": "开播吧！短剧季",
+    "year": 2025,
+    "mediaType": "综艺",
+    "regional": "大陆",
+    "url": "https://image.tmdb.org/t/p/original/mE4NeJcNCLmkUyRMHyJ7De6hOUQ.jpg",
+    "source": "tmdb",
+    "version": 16,
+    "query": "开播吧！短剧季",
+    "matchedTitle": "开播吧！短剧季",
+    "tmdbId": 258532,
+    "tmdbUrl": "https://www.themoviedb.org/tv/258532",
+    "doubanUrl": "https://movie.douban.com/subject/37469591/",
+    "wikipediaUrl": "",
+    "imdbUrl": "",
+    "wikidataId": "",
+    "externalMetadataState": "complete",
+    "externalMetadataCheckedAt": "2026-12-22T12:10:46.632Z",
+    "cachedAt": "2026-12-22T12:10:46.637Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/mE4NeJcNCLmkUyRMHyJ7De6hOUQ.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1805717446657,
+      "lang": "zh"
+    },
+    "doubanId": "37469591",
+    "doubanMatchedTitle": "开播吧！短剧季",
+    "doubanMatchedSeasonNumber": 0
+  },
+  "DzFyw7KFKHl": {
+    "title": "泰甜啦",
+    "year": 2025,
+    "mediaType": "综艺",
+    "regional": "大陆",
+    "url": "https://image.tmdb.org/t/p/original/lWuqowiE9mhUSi917qRF6MUdsxT.jpg",
+    "source": "tmdb",
+    "version": 16,
+    "query": "泰甜啦",
+    "matchedTitle": "泰甜啦",
+    "tmdbId": 308580,
+    "tmdbUrl": "https://www.themoviedb.org/tv/308580",
+    "doubanUrl": "",
+    "wikipediaUrl": "",
+    "imdbUrl": "",
+    "wikidataId": "",
+    "externalMetadataState": "complete",
+    "externalMetadataCheckedAt": "2026-12-22T12:10:46.637Z",
+    "cachedAt": "2026-12-22T12:10:46.641Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/lWuqowiE9mhUSi917qRF6MUdsxT.jpg",
+      "width": 1080,
+      "height": 1619,
+      "nextAt": 1805717447022,
+      "lang": "zh"
+    }
+  },
+  "yNtIlyKRBMj": {
+    "title": "体能之巅3:百人大挑战",
+    "year": 2025,
+    "mediaType": "综艺",
+    "source": "tmdb",
+    "version": 16,
+    "negativeLookupVersion": 2,
+    "regional": "韩国",
+    "notFound": true,
+    "cachedAt": "2026-12-22T12:10:47.910Z"
+  },
+  "zHteKgI3xZO": {
+    "title": "世界街头女斗士第3季",
+    "year": 2025,
+    "mediaType": "综艺",
+    "source": "tmdb",
+    "version": 16,
+    "negativeLookupVersion": 2,
+    "regional": "韩国",
+    "notFound": true,
+    "cachedAt": "2026-12-22T12:10:47.997Z",
+    "doubanUrl": "https://movie.douban.com/subject/36576832/",
+    "doubanId": "36576832",
+    "doubanMatchedTitle": "世界街头女斗士3",
+    "doubanMatchedSeasonNumber": 3
   }
 }
