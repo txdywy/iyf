@@ -151,7 +151,7 @@ test('Netflix rows reuse same-week TMDB results, retry failed searches and stop 
     if (title === 'Fixture 2') throw new Error('timeout');
     return { results: title === 'Fixture 3' ? [{ id: 33, name: title, original_language: 'ko', first_air_date: '2026-01-01' }] : [] };
   };
-  const previous = { weekEnd: netflixWeek, matcher: 2, rows: netflixRows({ 1: { tmdbIds: [11] } }) };
+  const previous = { weekEnd: netflixWeek, matcher: 3, rows: netflixRows({ 1: { tmdbIds: [11] } }) };
   const fresh = { weekEnd: netflixWeek, rows: netflixRows() };
   const first = await resolveNetflixTmdbIds(fresh, previous, search, { limit: 3, log() {} });
   assert.deepEqual(searched, ['Fixture 2', 'Fixture 3', 'Fixture 4']);
@@ -434,4 +434,42 @@ test('charts of different weeks do not share TMDB answers', async () => {
   const resolved = await resolveNetflixCharts({ netflix: chart('2026-12-27'), netflixCountries: { KR: chart(netflixWeek) } }, {}, { searchTmdb, log() {} });
   assert.deepEqual(resolved.netflixCountries.KR.rows[0].tmdbIds, []);
   assert.deepEqual(resolved.netflix.rows[0].tmdbIds, [5]);
+});
+
+test('a Korean drama on the South Korea chart wins over its foreign namesakes on every chart of that week', async () => {
+  const series = (id, name, lang, first_air_date) => ({ id, name, original_language: lang, first_air_date });
+  const results = {
+    Gift: [series(314647, 'GIFT', 'ja', '2026-04-12'), series(302987, 'Gift', 'ko', '2026-12-05')],
+    'Good Partner': [series(243761, 'Good Partner', 'ko', '2024-07-12'), series(84257, 'Good Partner', 'ja', '2016-04-21')],
+    Remake: [series(1, 'Remake', 'ko', '2026-01-05'), series(2, 'Remake', 'ja', '2026-11-20')],
+    'Only TW': [series(3, 'Only TW', 'ko', '2026-12-01'), series(4, 'Only TW', 'ja', '2026-11-20')],
+  };
+  const searchTmdb = async title => ({ results: results[title] || [] });
+  const chart = overrides => ({ weekEnd: netflixWeek, rows: netflixRows(overrides) });
+  const signals = {
+    netflix: chart({ 4: { title: 'Gift' } }),
+    netflixCountries: {
+      KR: chart({ 2: { title: 'Good Partner', season: 2 }, 3: { title: 'Gift' }, 5: { title: 'Remake' }, 10: { title: 'Good Partner' } }),
+      TW: chart({ 1: { title: 'Only TW' }, 2: { title: 'Gift' } }),
+    },
+  };
+  const resolved = await resolveNetflixCharts(signals, undefined, { searchTmdb, log() {} });
+  const ids = (rows, rank) => rows[rank - 1].tmdbIds;
+  const { KR, TW } = resolved.netflixCountries;
+  assert.deepEqual([ids(KR.rows, 2), ids(KR.rows, 3), ids(TW.rows, 2), ids(resolved.netflix.rows, 4)], [[243761], [302987], [302987], [302987]]);
+  // 开播快一年的韩剧和刚开播的外国剧同名、没上韩国榜的同名剧、两年前的第一季都仍然不认。
+  assert.deepEqual([ids(KR.rows, 5), ids(TW.rows, 1), ids(KR.rows, 10)], [[], [], []]);
+
+  const catalog = [koreanCard('gift', 302987), koreanCard('partner2', 243761, { title: '好搭档2', tmdbSeriesId: 243761, tmdbSeasonNumber: 2,
+    tmdbUrl: 'https://www.themoviedb.org/tv/243761/season/2' })];
+  const hot = buildKoreanHotList(catalog, noEvidence(), resolved, '2026-12-22T12:00:00Z');
+  assert.deepEqual(hot.shows.map(show => [show.id, show.hotEvidence.map(item => item.rank)]), [['gift', [2, 3, 4]], ['partner2', [2]]]);
+  // 目录里只有第一季时，第二季的名次不会算给它。
+  assert.deepEqual(buildKoreanHotList([koreanCard('partner1', 243761)], noEvidence(), resolved, '2026-12-22T12:00:00Z').shows, []);
+
+  // 韩国榜晚到时，其他榜单先前留下的空结果会被更新。
+  const early = await resolveNetflixCharts({ netflix: signals.netflix }, undefined, { searchTmdb, log() {} });
+  assert.deepEqual(ids(early.netflix.rows, 4), []);
+  const later = await resolveNetflixCharts({ ...early, netflixCountries: signals.netflixCountries }, early, { searchTmdb, log() {} });
+  assert.deepEqual(ids(later.netflix.rows, 4), [302987]);
 });

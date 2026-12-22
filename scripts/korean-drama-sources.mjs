@@ -283,7 +283,7 @@ const MAX_ALTERNATIVE_TITLE_LOOKUPS = 3;
 const MAX_CHART_DISCOVERIES = 4;
 const UNSCRIPTED_TMDB_GENRES = new Set([10763, 10764, 10767]); // 新闻、真人秀、脱口秀
 // 译名对照规则的版本；规则变了，同一周查过的行也要重查一次。
-const NETFLIX_MATCHER = 2;
+const NETFLIX_MATCHER = 3;
 
 // 译名写法只差冠词、& 或标点时视为同名。
 const looseKeyOf = value => typeof value === 'string'
@@ -301,21 +301,28 @@ const isTmdbSeries = result => record(result) && positiveInt(result.id) && (resu
 const isKoreanSeries = result => result.original_language === 'ko' ||
   (Array.isArray(result.origin_country) && result.origin_country.includes('KR'));
 
-function sameNameSeries(row, data, weekEnd, normalize) {
+// onKoreanChart：同一行本周也在韩国榜上。这时同名外国剧不再让整行作废：续季认韩剧（构建时还要目录里有这一季），
+// 第一季或没标季号的只认榜单周前 120 天内开播的新韩剧。
+function sameNameSeries(row, data, weekEnd, normalize, onKoreanChart = false) {
   const want = normalize(row.title);
   const { earliest, newest } = netflixPremiereWindow(row, weekEnd);
   const candidates = [];
   let hasOldForeign = false;
+  let ambiguous = false;
   for (const result of want ? data.results : []) {
     if (!isTmdbSeries(result) || ![result.name, result.original_name].some(name => normalize(name) === want)) continue;
     if (!validDay(result.first_air_date) || result.first_air_date > weekEnd) continue;
     if (!isKoreanSeries(result)) {
       // “Part 4”之类没标季号的行可能是老剧的新一部分，不能排除。
-      if (row.season !== 1 || result.first_air_date >= earliest) return { ids: [], ambiguous: true };
-      hasOldForeign = true;
+      if (row.season !== 1 || result.first_air_date >= earliest) ambiguous = true;
+      else hasOldForeign = true;
     } else if (result.first_air_date >= earliest) candidates.push(result);
   }
-  const ids = candidates.filter(result => !hasOldForeign || result.first_air_date >= newest).map(result => result.id);
+  const isNew = result => result.first_air_date >= newest;
+  const trusted = ambiguous && onKoreanChart ? candidates.filter(result => row.season > 1 || isNew(result))
+    : ambiguous ? [] : candidates.filter(result => !hasOldForeign || isNew(result));
+  if (ambiguous && !trusted.length) return { ids: [], ambiguous: true };
+  const ids = trusted.map(result => result.id);
   return { ids: [...new Set(ids)].slice(0, MAX_NETFLIX_TMDB_IDS), hasOldForeign };
 }
 
@@ -334,12 +341,12 @@ export function netflixTmdbCandidates(row, data, weekEnd) {
 
 // Netflix 与 TMDB 的英文译名不同时，依次放宽到只差冠词/标点的写法，再核对搜索结果里韩剧登记的其他译名。
 // fetchAlternativeTitles(id) 返回 TMDB 的 alternative_titles 响应；查询失败时抛错，留到下一轮重查。
-export async function findNetflixTmdbIds(row, data, weekEnd, fetchAlternativeTitles) {
+export async function findNetflixTmdbIds(row, data, weekEnd, fetchAlternativeTitles, onKoreanChart = false) {
   if (data === null) return [];
   checkTmdbResults(data);
-  const exact = sameNameSeries(row, data, weekEnd, keyOf);
+  const exact = sameNameSeries(row, data, weekEnd, keyOf, onKoreanChart);
   if (exact.ambiguous || exact.ids.length) return exact.ids;
-  const loose = sameNameSeries(row, data, weekEnd, looseKeyOf);
+  const loose = sameNameSeries(row, data, weekEnd, looseKeyOf, onKoreanChart);
   if (loose.ambiguous || loose.ids.length || !fetchAlternativeTitles) return loose.ids;
   const { earliest, newest } = netflixPremiereWindow(row, weekEnd);
   const want = looseKeyOf(row.title);
@@ -364,25 +371,30 @@ export async function findNetflixTmdbIds(row, data, weekEnd, fetchAlternativeTit
 // 给一期 Netflix 周榜的每一行查 TMDB 候选 ID。同一周已查过的行沿用结果，查询失败的行留到下一轮再查。
 // known 在几张榜单之间共用，同一部剧只查一次。
 export async function resolveNetflixTmdbIds(netflix, previous, searchTmdb,
-  { limit = 10, log = console.log, label = '全球', known = new Map(), fetchAlternativeTitles } = {}) {
+  { limit = 10, log = console.log, label = '全球', known = new Map(), koreanChartRows = new Set(), fetchAlternativeTitles } = {}) {
   if (!validNetflix(netflix)) return netflix;
   // 候选取决于榜单周（未开播的剧不算），不同周的榜单不共用结果。
   const knownKey = row => `${netflix.weekEnd}:${netflixRowKey(row)}`;
   if (validNetflix(previous) && previous.weekEnd === netflix.weekEnd && previous.matcher === NETFLIX_MATCHER) {
-    for (const row of previous.rows) if (row.tmdbIds) known.set(knownKey(row), row.tmdbIds);
+    for (const row of previous.rows) {
+      if (row.tmdbIds && !known.get(knownKey(row))?.length) known.set(knownKey(row), row.tmdbIds);
+    }
   }
   let searched = 0;
   let failed = 0;
   const rows = [];
   for (const { tmdbIds, ...row } of netflix.rows) {
-    const reused = (netflix.matcher === NETFLIX_MATCHER && tmdbIds) || known.get(knownKey(row));
+    // 韩国榜查到的韩剧优先于这张榜之前留下的空结果。
+    const own = netflix.matcher === NETFLIX_MATCHER ? tmdbIds : undefined;
+    const reused = own?.length ? own : known.get(knownKey(row)) ?? own;
     if (reused || searched >= limit) {
       rows.push(reused ? { ...row, tmdbIds: reused } : row);
       continue;
     }
     searched++;
     try {
-      const found = await findNetflixTmdbIds(row, await searchTmdb(row.title), netflix.weekEnd, fetchAlternativeTitles);
+      const found = await findNetflixTmdbIds(row, await searchTmdb(row.title), netflix.weekEnd, fetchAlternativeTitles,
+        koreanChartRows.has(knownKey(row)));
       known.set(knownKey(row), found);
       rows.push({ ...row, tmdbIds: found });
     } catch {
@@ -402,8 +414,10 @@ export async function resolveNetflixTmdbIds(netflix, previous, searchTmdb,
 // 依次对照韩国、全球、台湾、香港榜；几张榜单共用查询结果。
 export async function resolveNetflixCharts(signals, previous, { searchTmdb, fetchAlternativeTitles, log = console.log }) {
   const known = new Map();
-  const resolve = (chart, before, label) => resolveNetflixTmdbIds(chart, before, searchTmdb, { log, label, known, fetchAlternativeTitles });
   const countries = validNetflixCountries(signals?.netflixCountries) ? { ...signals.netflixCountries } : null;
+  const koreanChartRows = new Set(countries?.KR.rows.map(row => `${countries.KR.weekEnd}:${netflixRowKey(row)}`));
+  const resolve = (chart, before, label) => resolveNetflixTmdbIds(chart, before, searchTmdb,
+    { log, label, known, koreanChartRows, fetchAlternativeTitles });
   const labels = { KR: '韩国', TW: '台湾', HK: '香港' };
   if (countries) countries.KR = await resolve(countries.KR, previous?.netflixCountries?.KR, labels.KR);
   const netflix = await resolve(signals?.netflix, previous?.netflix, '全球');
