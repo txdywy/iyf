@@ -4,7 +4,8 @@
 import * as scrapeTitles from './scrape-titles.mjs';
 import * as scrapeCatalogData from './scrape-catalog-data.mjs';
 import * as seasonEvidence from './tmdb-season-evidence.mjs';
+import * as showFacts from './show-facts.mjs';
 
 export function scrapeModuleGlobals() {
-  return { ...scrapeTitles, ...seasonEvidence, ...structuredClone({ ...scrapeCatalogData }) };
+  return { ...scrapeTitles, ...seasonEvidence, ...showFacts, ...structuredClone({ ...scrapeCatalogData }) };
 }

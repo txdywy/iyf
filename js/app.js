@@ -1268,10 +1268,14 @@
 
   function getStatusText(show) {
     if (getBroadcastStatus(show)) return broadcastProgress(show);
+    // 来源仍写着“更新到 N”，但已经 30 天没有新一集：只说到哪了，不再暗示还在更新。
+    if (show.isStalled === true && show.currentEpisode && !/\d{8}/u.test(toText(show.updateStatus))) {
+      return `已更${show.currentEpisode}${show.mediaType === '综艺' ? '期' : '集'} · 近期无更新`;
+    }
     return show.isComplete
       ? (show.totalEpisodes ? `已完结 · ${show.totalEpisodes}集` : '已完结')
       : show.mediaType === '综艺'
-        ? (formatVarietyStatus(show.updateStatus || show.updateMsg) || '更新中')
+        ? (formatVarietyStatus(show.updateStatus || show.updateMsg) || (show.isSerial ? '更新中' : '更新情况未知'))
         : show.currentEpisode
           ? `更新至第${show.currentEpisode}集${show.totalEpisodes ? ' / 共' + show.totalEpisodes + '集' : ''}`
           : show.updateStatus || '未知';
@@ -2768,7 +2772,7 @@
       date(item.checkedOn) && (item.premiereDate == null || date(item.premiereDate)) && verifiedUrl(item.sourceUrl) &&
       episode(item.airedEpisodes) && episode(item.totalEpisodes) && !(item.airedEpisodes > item.totalEpisodes));
     const numericFields = ['year', 'score', 'tmdbRating', 'playCount', 'recommendScore', 'aiScore', 'currentEpisode', 'totalEpisodes'];
-    const booleanFields = ['isComplete', 'isSerial', 'isClassic', 'isNew', 'tmdbCoverPending'];
+    const booleanFields = ['isComplete', 'isSerial', 'isStalled', 'isClassic', 'isNew', 'tmdbCoverPending'];
     const textFields = [
       'mediaType', 'regional', 'lang', 'aiReason', 'contentType', 'actor', 'description', 'descriptionSource',
       'coverImg', 'publishTime', 'firstPublishTime', 'airDate', 'firstSeenAt', 'scrapedAt', 'lastLiveAt', 'updateMsg', 'updateStatus', 'primaryUrl',

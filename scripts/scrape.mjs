@@ -39,6 +39,7 @@ import { applyVerifiedKoreanDrama, findVerifiedKoreanSeason, koreanDiscoveryQueu
 import { SEASON_NUMERAL_MAP, TITLE_ALIAS_MAP, areExplicitTitleAliases, editDistance, haveCompatibleTitleSeasons, normalizeSeasonNumber, normalizeTitle, normalizedTitleMatches, safeText, seasonKey, seasonNumberFromTitle, sequelSeasonOf, simplifyTitleForSearch, stripSeasonSuffix, titleCandidates, titleMatches } from './scrape-titles.mjs';
 import { CHINESE_RUNNING_MAN_FALLBACK_COVER, DOUBAN_SUBJECT_URLS, SEED_KDRAMAS, SEED_VARIETY, TITLE_EN_MAP, TMDB_ID_MAP } from './scrape-catalog-data.mjs';
 import { applyVerifiedVarietyPremiere, extractTMDBSeasonNumber, extractTMDBSeriesId, findVerifiedMainlandSeason, hasValidTMDBSeasonLink } from './tmdb-season-evidence.mjs';
+import { decodeYfspGenres, isStalledSerial, isUnverifiedSeed, isYearPlaceholderPublishTime, keepExactPublishTime, rememberStatusChange, showGenres } from './show-facts.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = join(__dirname, '..', 'data');
@@ -463,6 +464,8 @@ function normalizeItem(it, observedDomain) {
   const rawTitle = safeText(it.title, 200);
   const title = it.mediaType === '综艺' ? cleanShowTitle(rawTitle) : rawTitle;
   const description = safeText(it.description, 2000) || safeText(it.introduce, 2000);
+  // 搜索接口给的是类型编码；认不出时当作来源没有返回，不能盖掉已知的类型名。
+  const genreNames = decodeYfspGenres(it.cidMapper);
   const publishTime = sourcePublishTime(it.publishTime) || sourcePublishTime(it.date);
   const year = boundedYear(extractYear(publishTime));
   const fallbackPrefix = it.mediaType === '综艺' ? 'disc_var' : it.mediaType === '电视剧' ? 'disc_kd' : 'disc_live';
@@ -489,7 +492,8 @@ function normalizeItem(it, observedDomain) {
     sourceFields.add('publishTime');
     if (year) sourceFields.add('year');
   }
-  for (const field of ['actor', 'contentType', 'cidMapper', 'updateMsg', 'lang', 'regional', 'description']) {
+  if (genreNames) sourceFields.add('cidMapper');
+  for (const field of ['actor', 'contentType', 'updateMsg', 'lang', 'regional', 'description']) {
     if (hasValidText(field) || (field === 'description' && hasValidText('introduce'))) sourceFields.add(field);
   }
 
@@ -503,7 +507,7 @@ function normalizeItem(it, observedDomain) {
     score: boundedScore(it.score),
     playCount: boundedPlayCount(sourcePlayCount),
     contentType: safeText(it.contentType, 300),
-    cidMapper: safeText(it.cidMapper, 300),
+    cidMapper: genreNames,
     actor: safeText(it.actor, 500),
     description,
     ...(description ? { descriptionSource: 'yfsp' } : {}),
@@ -932,6 +936,12 @@ function sameSeedShowIdentity(a, b) {
     seasonKey(alias) === seasonalKey && normalizedTitleMatches(alias, seasonalTitle));
 }
 
+// 旧快照里已经存成编码的类型换回名称。
+function repairGenreCodes(show) {
+  if (show?.cidMapper) show.cidMapper = decodeYfspGenres(show.cidMapper);
+  return show;
+}
+
 function loadPreviousShows() {
   const empty = { lastUpdated: '', stats: {}, koreanDramas: [], chineseVariety: [], otherDramas: [] };
   if (!existsSync(SHOWS_FILE)) return empty;
@@ -950,9 +960,9 @@ function loadPreviousShows() {
       discoveryRejections: prev.discoveryRejections,
       koreanSignals: prev.koreanSignals,
       stats: prev.stats && typeof prev.stats === 'object' ? prev.stats : {},
-      koreanDramas: prev.koreanDramas.map(repairKnownSeedMetadata),
-      chineseVariety: prev.chineseVariety,
-      otherDramas: prev.otherDramas,
+      koreanDramas: prev.koreanDramas.map(repairKnownSeedMetadata).map(repairGenreCodes),
+      chineseVariety: prev.chineseVariety.map(repairGenreCodes),
+      otherDramas: prev.otherDramas.map(repairGenreCodes),
     };
   } catch (error) {
     throw new Error(`[DATA_GUARD] 无法解析上一版 shows.json，拒绝用空数据继续: ${error.message}`);
@@ -1056,6 +1066,7 @@ function mergePreviousShowState(current, previous) {
         !current._sourceFields.has('updateStatus')) {
       merged.updateStatus = current.updateStatus || '';
     }
+    merged.publishTime = keepExactPublishTime(merged.publishTime, previous.publishTime);
     if (current.isLive === false && previous.scrapedAt) merged.scrapedAt = previous.scrapedAt;
   }
 
@@ -1347,7 +1358,7 @@ async function searchYfspTitle(show, { deadline = Infinity } = {}) {
           publishTime: sourcePublishTime(match.postTime),
           updateStatus: safeText(match.lastName, 200),
           contentType: safeText(match.tag, 300),
-          cidMapper: safeText(match.cidMapper, 300),
+          cidMapper: decodeYfspGenres(match.cidMapper),
         };
         if (best.score > 0 && best.score < 1) found.adoptedSeason = true;
         if (typeof match.isSerial === 'boolean') found.isSerial = match.isSerial;
@@ -1521,7 +1532,8 @@ function applyYfspSearchFields(show, found) {
   if (!show.lang && found.lang) show.lang = found.lang;
   if (Object.hasOwn(found, 'score')) show.score = boundedScore(found.score);
   if (Object.hasOwn(found, 'playCount')) show.playCount = boundedPlayCount(found.playCount);
-  if (found.publishTime) show.publishTime = found.publishTime;
+  if (found.publishTime) show.publishTime = keepExactPublishTime(found.publishTime, show.publishTime);
+  if (!show.cidMapper && found.cidMapper) show.cidMapper = found.cidMapper;
 }
 
 const YFSP_VERIFY_STATUS = Object.freeze({ VALID: 'valid', INVALID: 'invalid', UNKNOWN: 'unknown' });
@@ -1737,13 +1749,6 @@ const YFSP_HOTNESS = Object.freeze({
 });
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-// rankv21 搜索只知道年份时返回“当年 1 月 1 日零点”；按真实首播日期计算会把秋季新剧算成播了大半年。
-const YEAR_PLACEHOLDER_PUBLISH_TIME = /^\d{4}-01-01(?:[T ]00:00(?::00(?:\.0+)?)?(?:Z|[+-]00:?00)?)?$/u;
-
-function isYearPlaceholderPublishTime(value) {
-  return typeof value === 'string' && YEAR_PLACEHOLDER_PUBLISH_TIME.test(value.trim());
-}
-
 // 来源的 publishTime 实际是“最新一集上架时间”，连载剧每更新一集就往后挪。首播时间取以下各项中最早的：
 // 本次 publishTime、此前观测到的最早值（firstPublishTime）、播出资料的首播日（broadcast.premiereDate）；
 // 首次收录时间 firstSeenAt 只作为上限（节目不可能晚于它首播），不作为“近期首播”加分的依据。
@@ -1815,9 +1820,10 @@ function calculateYfspHotness(show, now = Date.now()) {
     YFSP_HOTNESS.velocityWeight,
     Math.log10(playsPerDay + 1) / YFSP_HOTNESS.velocityLogRange * YFSP_HOTNESS.velocityWeight,
   );
-  // 首次收录给出的节目年龄是下界，推算的日均是上界；不能当作有依据的速度加分。
+  // 首次收录给出的节目年龄是下界，推算的日均是上界，和只知道年份一样打折；
+  // 完全不计分会让知道得更多的节目反而排在只知道年份的节目后面。
   const releaseConfidence = release.source === 'publishTime' ? 1
-    : release.source === 'year' ? YFSP_HOTNESS.yearFallbackConfidence : 0;
+    : ['year', 'firstSeen'].includes(release.source) ? YFSP_HOTNESS.yearFallbackConfidence : 0;
   const hotnessScore = Math.min(
     YFSP_HOTNESS.max,
     Math.max(0, Math.round(volumeScore + velocityScore * releaseConfidence)),
@@ -1862,7 +1868,7 @@ const KDRAMA_ONGOING_BONUS = 8;
 const UNRATED_NEW_KDRAMA_PRIOR = Math.round(7.0 * 8 * 0.6);
 
 function kdramaAiringBonus(show, now = Date.now()) {
-  let bonus = show?.isSerial === true && show?.isComplete !== true ? KDRAMA_ONGOING_BONUS : 0;
+  let bonus = show?.isSerial === true && show?.isComplete !== true && !isStalledSerial(show, now) ? KDRAMA_ONGOING_BONUS : 0;
   const release = getYfspReleaseInfo(show, now);
   if (release.source === 'publishTime') {
     const ageDays = (now - release.timestamp) / DAY_MS;
@@ -1906,6 +1912,7 @@ function scoreKDrama(s, now = Date.now()) {
 
 // 相当于 7.0 分（综艺评分系数 5）的 60%。
 const UNRATED_NEW_VARIETY_PRIOR = Math.round(7.0 * 5 * 0.6);
+const VARIETY_KEYWORD_MAX = 80;
 
 function scoreVariety(s, now = Date.now()) {
   let sc = 0;
@@ -1913,12 +1920,15 @@ function scoreVariety(s, now = Date.now()) {
   // 否则没有播放源的种子仅凭文案就能压过真正在播的节目。
   const description = s.descriptionSource === 'seed' ? '' : sourceDescriptionForScoring(s);
   const t = `${s.cidMapper} ${s.contentType} ${description} ${s.title}`.toLowerCase();
-  for (const [g, b] of Object.entries(VarietyBoost)) if (t.includes(g)) sc += b;
+  let keywordScore = VarietyFunnyKeywords.filter(kw => t.includes(kw)).length * 5;
+  for (const [g, b] of Object.entries(VarietyBoost)) if (t.includes(g)) keywordScore += b;
+  // 简介写得长、提到的词多，不等于节目更好看；封顶后让评分、热度和新鲜度也说得上话。
+  sc += Math.min(VARIETY_KEYWORD_MAX, keywordScore);
   for (const kw of VarietyExclude) if (s.title.includes(kw)) return -1;
 
   // 评分加成：爱壹帆未评分时用投票数足够的 TMDB 评分；尚无评分的本年度新节目按中性先验计分。
   const rating = effectiveRating(s);
-  if (rating > 0) sc += rating * 5;
+  if (rating > 0) sc += rating * 5 - (rating < 6.5 ? 30 : rating < 7 ? 15 : 0);
   else if (boundedYear(s.year) >= CURRENT_YEAR) sc += UNRATED_NEW_VARIETY_PRIOR;
 
   // 爱壹帆累计播放量 + 上线后日均播放速度；TMDB 新发现的节目没有播放量，改用打折后的 TMDB 热度。
@@ -1928,7 +1938,7 @@ function scoreVariety(s, now = Date.now()) {
 
   // 种子里手写的年份和连载状态在来源从未观测到之前只是猜测，不能拿新鲜度和连载加成，
   // 否则没有播放源的种子会排在真正在播的节目前面。
-  const unverifiedSeed = !!s.seedId && !s.isClassic && !s.lastLiveAt && !s.scrapedAt && !s.yfspUrl;
+  const unverifiedSeed = isUnverifiedSeed(s);
 
   // 年份新鲜度加成（综艺更强调新）
   if (unverifiedSeed) sc += 0;
@@ -1940,11 +1950,7 @@ function scoreVariety(s, now = Date.now()) {
   if (s.isClassic) sc += 15;
 
   // 连载中加成（正在更新的综艺更有追看价值）
-  if (s.isSerial && !s.isComplete && !unverifiedSeed) sc += 10;
-
-  // 轻松搞笑类型额外加权
-  const funnyScore = VarietyFunnyKeywords.filter(kw => t.includes(kw)).length;
-  sc += funnyScore * 5;
+  if (s.isSerial && !s.isComplete && !unverifiedSeed && !isStalledSerial(s, now)) sc += 10;
 
   // 明星卡司加权
   const hostBoost = VarietyHighWeightHosts.filter(h => (s.actor || '').includes(h)).length;
@@ -1981,6 +1987,7 @@ async function recalculateExistingData() {
     .map(show => {
       repairKnownSeedMetadata(show);
       repairKnownIdentityCorruption(show);
+      repairGenreCodes(show);
       relabelSeedCopy(show);
       reconcileShowStatus(show);
       if (scoreFn === scoreKDrama) Object.assign(show, applyVerifiedKoreanDrama(show, KOREAN_EVIDENCE, data.koreanSignals));
@@ -3230,6 +3237,11 @@ async function main() {
   const removedBeforeAI = removeHardExcludedKDrama(kdramaMap);
   if (removedBeforeAI) console.log(`  按最终内容规则移除 ${removedBeforeAI} 部不符合偏好的韩剧`);
   allShowsList = [...kdramaMap.values(), ...varietyMap.values(), ...otherDramas];
+  const previousPublished = [...prevShows.koreanDramas, ...prevShows.chineseVariety];
+  const previousById = new Map(previousPublished.map(show => [show.id, show]));
+  for (const show of [...kdramaMap.values(), ...varietyMap.values()]) {
+    if (show.isSerial) rememberStatusChange(show, previousById.get(show.id) || previousPublished.find(previous => sameShowIdentity(show, previous)));
+  }
   for (const show of kdramaMap.values()) {
     Object.assign(show, applyVerifiedKoreanDrama(show, KOREAN_EVIDENCE, koreanSignals));
     show.recommendScore = scoreKDrama(show);
@@ -4241,13 +4253,21 @@ function hasSameTitleCard(candidate, collection) {
     !(candidate.year >= CURRENT_YEAR && candidate.year > (boundedYear(existing.year) || 0)));
 }
 
-function renewDiscoveredSourceId(candidate, collection) {
+function renewDiscoveredSourceId(candidate, collection, row = {}) {
   // 关键词搜索再次返回同一身份的来源 ID，才算它仍在来源中的直接证据。
   // 来源 ID 被复用到另一季时，不能因此延长旧季的保留期。
+  // 续期会让后面的刷新跳过这张卡，所以同一行里的播放量、评分和状态要一起更新，否则数字永远停在收录那天。
   if (!candidate?.id || !candidate.title) return;
   for (const existing of collection.values()) {
     if (existing?.id === candidate.id && sameShowIdentity(existing, candidate)) {
-      existing.lastLiveAt = new Date().toISOString();
+      applyYfspSearchFields(existing, {
+        updateStatus: safeText(row.lastName, 200),
+        publishTime: sourcePublishTime(row.postTime),
+        cidMapper: decodeYfspGenres(row.cidMapper),
+        ...(typeof row.isSerial === 'boolean' ? { isSerial: row.isSerial } : {}),
+        ...(isNumericScalar(row.score) ? { score: row.score } : {}),
+        ...(isNumericScalar(row.hot) ? { playCount: row.hot } : {}),
+      });
     }
   }
 }
@@ -4348,7 +4368,7 @@ async function discoverNewKDramas(liveShows, kdramaMap, knownBeforeRun = kdramaM
           id: contentKey || stableDiscoveredId('disc_kd', r.title, yr),
           title: safeText(r.title, 200), year: yr, mediaType: '电视剧', regional: '韩国',
         };
-        renewDiscoveredSourceId(candidate, kdramaMap);
+        renewDiscoveredSourceId(candidate, kdramaMap, r);
         if (candidate.title && !hasKnownDiscoveryIdentity(candidate, kdramaMap, discovered) && !hasSameTitleCard(candidate, kdramaMap)) {
           const sc = isNumericScalar(r.score) ? boundedScore(r.score) : 0;
           const plays = isNumericScalar(r.hot) ? boundedPlayCount(r.hot) : 0;
@@ -4360,7 +4380,7 @@ async function discoverNewKDramas(liveShows, kdramaMap, knownBeforeRun = kdramaM
             score: sc, playCount: plays,
             year: yr,
             actor: safeText(r.starring, 500), regional: '韩国', lang: '韩语',
-            contentType: safeText(r.tag, 300), cidMapper: '', description: '',
+            contentType: safeText(r.tag, 300), cidMapper: decodeYfspGenres(r.cidMapper), description: '',
             coverImg: safeText(r.imgPath, 1000), updateStatus,
             updateMsg: '', isSerial: !parsedStatus.isComplete && isOngoingStatus(updateStatus), ...parsedStatus,
             publishTime,
@@ -4799,7 +4819,7 @@ async function discoverNewVariety(liveShows, varietyMap, knownBeforeRun = variet
           id: contentKey || stableDiscoveredId('disc_var', cleanTitle, yr),
           title: cleanTitle, year: yr, mediaType: '综艺', regional: r.regional,
         };
-        renewDiscoveredSourceId(candidate, varietyMap);
+        renewDiscoveredSourceId(candidate, varietyMap, r);
         if (candidate.title && !hasKnownDiscoveryIdentity(candidate, varietyMap, discovered) && !hasSameTitleCard(candidate, varietyMap)) {
           const sc = isNumericScalar(r.score) ? boundedScore(r.score) : 0;
           const plays = isNumericScalar(r.hot) ? boundedPlayCount(r.hot) : 0;
@@ -4810,7 +4830,7 @@ async function discoverNewVariety(liveShows, varietyMap, knownBeforeRun = variet
             score: sc, playCount: plays,
             year: yr,
             actor: safeText(r.starring, 500), regional: safeText(r.regional, 40) || '大陆', lang: safeText(r.lang, 40) || '国语',
-            contentType: safeText(r.tag, 300), cidMapper: '', description: '',
+            contentType: safeText(r.tag, 300), cidMapper: decodeYfspGenres(r.cidMapper), description: '',
             coverImg: safeText(r.imgPath, 1000), updateStatus,
             updateMsg: '', isSerial: !parsedStatus.isComplete && isOngoingStatus(updateStatus), ...parsedStatus,
             publishTime,

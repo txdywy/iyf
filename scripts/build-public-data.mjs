@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { assertBuildOutputPath, resolveBuildOutput } from './build-output-path.mjs';
 import { applyVerifiedKoreanDrama, buildKoreanHotList, loadKoreanDramaEvidence, projectKoreanBroadcast } from './korean-drama-sources.mjs';
 import { applyVerifiedVarietyPremiere } from './tmdb-season-evidence.mjs';
+import { publicShowFacts } from './show-facts.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const { isShowDataset, isDetailDataset } = createRequire(import.meta.url)('../js/app.js');
@@ -23,7 +24,7 @@ const PUBLIC_SHOW_FIELDS = [
   'contentType', 'actor', 'description', 'descriptionSource', 'coverImg', 'publishTime', 'firstPublishTime',
   'firstSeenAt', 'scrapedAt', 'lastLiveAt', 'updateMsg',
   'updateStatus', 'totalEpisodes', 'currentEpisode', 'isComplete', 'isSerial',
-  'isClassic', 'isNew', 'primaryUrl', 'primaryUrlSource',
+  'isStalled', 'isClassic', 'isNew', 'primaryUrl', 'primaryUrlSource',
   'yfspUrl', 'tmdbUrl', 'doubanUrl', 'wikipediaUrl', 'imdbUrl',
   'tmdbCoverPending', 'coverQuality',
 ];
@@ -32,7 +33,7 @@ const PUBLIC_SHOW_FIELDS = [
 const VERBATIM_FIELDS = new Set(['id', 'title', 'firstSeenAt', 'scrapedAt', 'updateMsg', 'descriptionSource']);
 const DETAIL_FIELDS = new Set(['description', 'descriptionSource', 'aiReason']);
 const detailRows = [];
-const FLAG_FIELDS = new Set(['isComplete', 'isSerial', 'isClassic', 'isNew', 'tmdbCoverPending']);
+const FLAG_FIELDS = new Set(['isComplete', 'isSerial', 'isStalled', 'isClassic', 'isNew', 'tmdbCoverPending']);
 
 function isEmptyOptional(field, value) {
   if (VERBATIM_FIELDS.has(field)) return false;
@@ -41,7 +42,11 @@ function isEmptyOptional(field, value) {
   return FLAG_FIELDS.has(field) && value === false;
 }
 
-function projectShow(show) {
+// 判断停更以快照生成时间为准，两处构建得到同样的字节。
+const snapshotTime = Date.parse(source.generatedAt || source.lastUpdated);
+
+function projectShow(rawShow) {
+  const show = publicShowFacts(rawShow, snapshotTime);
   const projected = {};
   const detail = {};
   for (const field of PUBLIC_SHOW_FIELDS) {
