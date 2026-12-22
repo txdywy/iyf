@@ -1,8 +1,7 @@
 import fs from 'node:fs';
-const src = fs.readFileSync('scripts/scrape.mjs', 'utf8');
-const bases = [...src.match(/const API_BASES = \[([\s\S]*?)\]/)[1].matchAll(/'(https:[^']+)'/g)].map(m => m[1]);
+import { YFSP_SITE_DOMAINS } from './korean-drama-sources.mjs';
+const bases = YFSP_SITE_DOMAINS.map(d => `https://api.${d}`);
 const known = new Set(JSON.parse(fs.readFileSync('data/shows.json')).chineseVariety.map(s => s.title.replace(/\s/g, '')));
-const base0 = bases[0];
 async function get(path) {
   for (const base of bases) {
     try {
