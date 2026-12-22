@@ -2794,7 +2794,8 @@ test('a genre link keeps the order chosen on screen, and Back to a picked show s
   elements.pickShow.dispatch('click');
   const saved = { state: client.history.state, url: `/${location.search}#korean` };
   assert.equal(saved.state.picked, true);
-  helpers.openDetail(helpers.findShowById('a'));
+  // 选到哪部是随机的：换看另一部，不能恰好是同一部。
+  helpers.openDetail(helpers.findShowById(location.search.includes('show=a') ? 'b' : 'a'));
   assert.doesNotMatch(content.innerHTML, /data-detail-repick/u);
   client.history.replaceState(saved.state, '', saved.url);
   helpers.syncDetailFromUrl();

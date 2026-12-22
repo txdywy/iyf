@@ -39,7 +39,7 @@ import { applyVerifiedKoreanDrama, findVerifiedKoreanSeason, koreanDiscoveryQueu
 import { SEASON_NUMERAL_MAP, TITLE_ALIAS_MAP, areExplicitTitleAliases, editDistance, haveCompatibleTitleSeasons, normalizeSeasonNumber, normalizeTitle, normalizedTitleMatches, safeText, seasonKey, seasonNumberFromTitle, sequelSeasonOf, simplifyTitleForSearch, stripSeasonSuffix, titleCandidates, titleMatches } from './scrape-titles.mjs';
 import { CHINESE_RUNNING_MAN_FALLBACK_COVER, DOUBAN_SUBJECT_URLS, SEED_KDRAMAS, SEED_VARIETY, TITLE_EN_MAP, TMDB_ID_MAP } from './scrape-catalog-data.mjs';
 import { applyVerifiedVarietyPremiere, extractTMDBSeasonNumber, extractTMDBSeriesId, findVerifiedMainlandSeason, hasValidTMDBSeasonLink } from './tmdb-season-evidence.mjs';
-import { decodeYfspGenres, isStalledSerial, isUnverifiedSeed, isYearPlaceholderPublishTime, keepExactPublishTime, rememberStatusChange, showGenres } from './show-facts.mjs';
+import { decodeYfspGenres, isOutdatedVariety, isStalledSerial, isUnverifiedSeed, isYearPlaceholderPublishTime, keepExactPublishTime, latestEpisodeMs, rememberStatusChange, showGenres } from './show-facts.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = join(__dirname, '..', 'data');
@@ -307,14 +307,19 @@ async function fetchPage(page, isn = 0) {
 // ═══════════════════════════════════════════════════════════════
 // 首页 /api/list/index 自 2026 年 10 月起忽略分页参数（每页返回同样约 5 条/类）且不含韩剧，
 // 30 页只得到约 40 个节目。分类筛选接口真正分页，并能按地区和“最新上传”排序直接取推荐分类。
-// ids 依次为 排序,类型,地区,语言,年份,…；排序 0=最新上传，地区 1=大陆 2=香港 3=台湾 5=韩国。
+// ids 依次为 排序,类型,地区,语言,年份,…；排序 0=最新上传 1=最近更新 2=播放最多 3=评分最高，地区 1=大陆 2=香港 3=台湾 5=韩国。
 const YFSP_CATALOG_PATH = '/api/list/getconditionfilterdata';
 const YFSP_CATALOG_PAGE_SIZE = 36;
-const YFSP_CATALOG_BUDGET_MS = 45000;
+const YFSP_CATALOG_BUDGET_MS = 75000;
 const YFSP_CATALOG_QUERIES = Object.freeze([
   { titleid: 'drama', mediaType: '电视剧', regional: '韩国', regionId: 5, pages: 2 },
   { titleid: 'variety', mediaType: '综艺', regional: '大陆', regionId: 1, pages: 1 },
   { titleid: 'variety', mediaType: '综艺', regional: '韩国', regionId: 5, pages: 1 },
+  // “最新上传”第 2 页起是近一年播完的节目；常青节目（如 Running Man）上传得早，只有“播放最多”里才有。
+  { titleid: 'variety', mediaType: '综艺', regional: '大陆', regionId: 1, startPage: 2, pages: 4 },
+  { titleid: 'variety', mediaType: '综艺', regional: '韩国', regionId: 5, startPage: 2, pages: 3 },
+  { titleid: 'variety', mediaType: '综艺', regional: '大陆', regionId: 1, sort: 2, pages: 2 },
+  { titleid: 'variety', mediaType: '综艺', regional: '韩国', regionId: 5, sort: 2, pages: 1 },
   // 不取港台列表：其“最新上传”多为 2014 年前后的演唱会和旧访谈节目重新上架，
   // 已收录的港台综艺仍由首页/搜索回退续期。
 ].map(Object.freeze));
@@ -323,7 +328,7 @@ const YFSP_CATALOG_MIN_ITEMS = 30;
 const YFSP_CATALOG_MIN_PER_CATEGORY = 10;
 
 function yfspCatalogUrl(base, query, page) {
-  return `${base}${YFSP_CATALOG_PATH}?titleid=${query.titleid}&ids=0,,${query.regionId},,,` +
+  return `${base}${YFSP_CATALOG_PATH}?titleid=${query.titleid}&ids=${query.sort || 0},,${query.regionId},,,` +
     `&page=${page}&size=${YFSP_CATALOG_PAGE_SIZE}&cinema=1&isfree=-1`;
 }
 
@@ -374,7 +379,7 @@ async function fetchCatalogSnapshot({ deadline = Date.now() + YFSP_CATALOG_BUDGE
   let pagesRequested = 0;
   let pagesSucceeded = 0;
   for (const query of YFSP_CATALOG_QUERIES) {
-    for (let page = 1; page <= query.pages; page++) {
+    for (let page = query.startPage || 1; page <= query.pages; page++) {
       if (Date.now() >= deadline || yfspCircuitOpen()) break;
       pagesRequested++;
       const rows = await fetchCatalogPage(query, page, deadline);
@@ -1730,8 +1735,6 @@ const VarietyBoost = {
 
 // 综艺收录地区：首页观测、关键词发现和刷新共用，避免已收录节目在下一轮被忽略。
 const VARIETY_REGIONS = Object.freeze(['大陆', '韩国', '台湾', '香港']);
-// 首页直接收录的核心地区；其余地区的新节目只能经发现门槛收录。
-const CORE_VARIETY_REGIONS = Object.freeze(['大陆', '韩国']);
 
 const VarietyExclude = ['浪姐', '乘风', '姐姐们', '女儿们的恋爱', '怦然再心动', '我们离婚了'];
 
@@ -1999,7 +2002,7 @@ async function recalculateExistingData() {
       else clearStaleAIScore(show);
       return show;
     })
-    .filter(show => show && (scoreFn !== scoreKDrama || isEligibleKDrama(show)))
+    .filter(show => show && (scoreFn === scoreKDrama ? isEligibleKDrama(show) : !isOutdatedVariety(show, now)))
     .sort((a, b) => b.recommendScore - a.recommendScore);
 
   data.koreanDramas = recalculate(data.koreanDramas || [], scoreKDrama);
@@ -3103,11 +3106,11 @@ async function main() {
   // ── 3. 构建综艺列表 ──
   const varietyMap = new Map();
   for (const s of liveShows.values()) {
-    // 与发现阶段使用同一地区范围，否则已收录的港台综艺之后只能从旧快照恢复，播放量和状态不再更新。
-    // 港台综艺首次出现时仍须经过发现阶段的评分/播放量门槛，这里只接收已收录节目的实时观测。
+    // 这里只接收已收录节目的实时观测（含港台），新节目一律经过发现阶段的收录门槛。
     if (s.mediaType !== '综艺' || !VARIETY_REGIONS.includes(s.regional)) continue;
-    if (!CORE_VARIETY_REGIONS.includes(s.regional) &&
-        !prevShows.chineseVariety.some(previous => sameShowIdentity(s, previous))) continue;
+    const previous = prevShows.chineseVariety.find(show => show.id === s.id) || prevShows.chineseVariety.find(show => sameShowIdentity(s, show));
+    // 同名旧版本也会匹配上已收录的卡片；卡片自己的来源 ID 本轮还在时，以它为准。
+    if (!previous || (previous.id !== s.id && liveShows.has(previous.id))) continue;
     const vsc = scoreVariety(s);
     if (vsc >= 0) {
       s.recommendScore = vsc;
@@ -3154,6 +3157,9 @@ async function main() {
   }
 
   restorePreviousRecommendations(kdramaMap, varietyMap, prevShows);
+  // 先退役再发现：老节目不占用封面、简介和 AI 评分的额度。分类列表抓不到时没有新节目可替换，先不退役。
+  const retireOutdated = catalogSnapshot.healthy;
+  if (retireOutdated) retireOutdatedVariety(varietyMap);
 
   // ── 5. 新韩剧监控扫描 (发现并自动收录高质量新剧) ──
   // 本轮首页已先进入推荐 Map；监控必须以历史/种子身份判断“首次出现”。
@@ -3170,7 +3176,7 @@ async function main() {
   // ── 5.2. 新综艺监控扫描 (发现并自动收录轻松搞笑综艺) ──
   const knownVarietyBeforeRun = new Map([...varietyMap].filter(([, show]) =>
     show.seedId || prevShows.chineseVariety.some(previous => sameShowIdentity(show, previous))));
-  const discoveredVariety = await discoverNewVariety(liveShows, varietyMap, knownVarietyBeforeRun);
+  const discoveredVariety = discoverNewVariety(liveShows, varietyMap);
   addDiscoveredShows(varietyMap, discoveredVariety);
   addDiscoveredShows(varietyMap, await discoverVarietyFromTMDB(varietyMap, knownVarietyBeforeRun, { isRejected }));
   await refreshTMDBStats(varietyMap, { label: '综艺' });
@@ -3303,7 +3309,7 @@ async function main() {
     Object.assign(show, applyVerifiedVarietyPremiere(show, KOREAN_EVIDENCE));
     show.recommendScore = scoreVariety(show);
     // 与离线重算一致：最终规则排除的综艺不能再靠 AI 分或钳制回到 0 分而发布。
-    if (show.recommendScore < 0) {
+    if (show.recommendScore < 0 || (retireOutdated && isOutdatedVariety(show))) {
       varietyMap.delete(id);
       excludedVariety++;
     }
@@ -4823,120 +4829,77 @@ function discoverVarietyFromTMDB(varietyMap, knownBeforeRun = varietyMap, option
 // 新综艺监控扫描 (自动发现大陆/韩国搞笑综艺)
 // ════════════════════════════════════════════════════════════════
 
-const VARIETY_DISCOVERY_KEYWORDS = ['综艺', '搞笑综艺', '真人秀', `${CURRENT_YEAR}综艺`, '脱口秀', '喜剧', '旅行综艺', '慢综艺', '美食综艺', '户外综艺', '露营综艺', '音乐综艺'];
-const VARIETY_DISCOVERY_MIN_SCORE = 5.0;
-const VARIETY_DISCOVERY_MIN_PLAYS = 30000;
-const VARIETY_DISCOVERY_CURRENT_MIN_SCORE = 3.0;
-const VARIETY_DISCOVERY_CURRENT_MIN_PLAYS = 5000;
+// 新节目只从分类列表和首页取。关键词搜索按片名匹配，结果固定是同一批老节目，已不用于综艺。
+const VARIETY_NEW_MAX = 40;
+const VARIETY_FRESH_DAYS = 45;
+const VARIETY_MIN_RATING = 7;
+const VARIETY_MIN_PLAYS = 50000;
+const VARIETY_FINISHED_MIN_RATING = 7.5;
+const VARIETY_FINISHED_MIN_PLAYS = 100000;
+// 晚会、婚恋调解等长期栏目不是轻松综艺；相亲类长寿节目评分都低于门槛，不必列名。
+const VARIETY_EXCLUDED_TYPES = /晚会|情感/u;
 
-async function discoverNewVariety(liveShows, varietyMap, knownBeforeRun = varietyMap) {
+// 刚更新的节目允许暂无评分；已播完的近一年节目要有像样的评分和播放量。
+function admitsVariety(show, now = Date.now()) {
+  if (VarietyExclude.some(keyword => show.title.includes(keyword))) return false;
+  if (TMDB_VARIETY_DERIVATIVE_TITLE.test(show.title) || VARIETY_EXCLUDED_TYPES.test(showGenres(show).join('·'))) return false;
+  if (!(boundedYear(show.year) >= CURRENT_YEAR - 1) || isOutdatedVariety(show, now)) return false;
+  const rating = effectiveRating(show);
+  const plays = boundedPlayCount(show.playCount);
+  const latest = latestEpisodeMs(show, now);
+  if (now - latest <= VARIETY_FRESH_DAYS * DAY_MS) return rating === 0 || (rating >= VARIETY_MIN_RATING && plays >= VARIETY_MIN_PLAYS) || rating >= 8;
+  return rating >= VARIETY_FINISHED_MIN_RATING && plays >= VARIETY_FINISHED_MIN_PLAYS;
+}
+
+// 同一系列只收最新一季：两边都有季号比季号，否则比年份，同年时没有季号的算第 1 季。
+function hasNewerVarietyEdition(show, others) {
+  const series = title => normalizeTitle(stripSeasonSuffix(cleanShowTitle(title)));
+  const key = series(show.title);
+  const season = seasonNumberFromTitle(show.title);
+  return others.some(other => {
+    if (other === show || other.regional !== show.regional || series(other.title) !== key) return false;
+    const otherSeason = seasonNumberFromTitle(other.title);
+    if (season && otherSeason) return otherSeason > season;
+    const newer = boundedYear(other.year) - boundedYear(show.year);
+    return newer > 0 || (newer === 0 && (otherSeason || 1) > (season || 1));
+  });
+}
+
+function discoverNewVariety(liveShows, varietyMap, now = Date.now()) {
   console.log('\n  ── 新综艺监控扫描 ──');
   const discovered = new Map();
-
-  // 1. 扫描 API 已抓取的数据中未收录的大陆/韩国综艺
   for (const s of liveShows.values()) {
-    if (s.mediaType === '综艺' && VARIETY_REGIONS.includes(s.regional)) {
-      const norm = discoveryRecordIdentityKey(s);
-      // 排除黑名单
-      if (VarietyExclude.some(kw => s.title.includes(kw))) continue;
-      if (s.title && !hasKnownDiscoveryIdentity(s, knownBeforeRun, discovered)) {
-        discovered.set(norm, { ...s, source: 'api_index' });
-      }
+    if (s.mediaType !== '综艺' || !VARIETY_REGIONS.includes(s.regional) || !admitsVariety(s, now)) continue;
+    if (hasKnownDiscoveryIdentity(s, varietyMap, discovered) || hasSameTitleCard(s, varietyMap)) continue;
+    discovered.set(s.id, { ...s, source: 'api_index', category: 'variety', recommendScore: scoreVariety(s, now) });
+  }
+  const known = [...varietyMap.values(), ...discovered.values()];
+  const candidates = [...discovered.values()].filter(s => s.recommendScore >= 0 && !hasNewerVarietyEdition(s, known))
+    .sort((a, b) => b.recommendScore - a.recommendScore);
+  // 每轮限量，封面、简介和 AI 评分才跟得上；其余下一轮再收。
+  const promoted = candidates.slice(0, VARIETY_NEW_MAX);
+  recordDiscoveryHistory(promoted);
+  for (const s of promoted) attachLinkFields(s, s.yfspUrl || s.url);
+  if (!promoted.length) console.log('  未发现新综艺');
+  else {
+    console.log(`  自动收录 ${promoted.length} 部新综艺${candidates.length > promoted.length ? `，另有 ${candidates.length - promoted.length} 部留待下轮` : ''}:`);
+    for (const s of promoted) {
+      const meta = [s.score ? `评分${s.score}` : '', s.playCount ? `${s.playCount}播放` : '', s.year ? `${s.year}年` : '', s.regional].filter(Boolean).join(' · ');
+      console.log(`    ▸ ${s.title} [${meta}]`);
     }
   }
-
-  // 2. 用关键词搜索 YFSP 发现更多新综艺
-  const searchGuard = createDiscoverySearchGuard('新综艺');
-  for (const kw of VARIETY_DISCOVERY_KEYWORDS) {
-    if (searchGuard.shouldStop()) break;
-    try {
-      const { data, domain } = await fetchYfspSearch(`/v3/list/briefsearch?cinema=0&tags=${encodeURIComponent(kw)}&star=&director=&page=1&size=20&orderby=0&desc=0`,
-        { timeout: searchGuard.timeout() });
-      searchGuard.succeeded();
-      const rawResults = data?.data?.info?.[0]?.result;
-      const results = Array.isArray(rawResults) ? rawResults.filter(r => r && typeof r === 'object') : [];
-      for (const r of results) {
-        if (r.atypeName !== '综艺') continue;
-        if (!VARIETY_REGIONS.includes(r.regional)) continue;
-        const title = safeText(r.title, 200);
-        if (!title || VarietyExclude.some(kw => title.includes(kw))) continue;
-        const cleanTitle = cleanShowTitle(title);
-        const publishTime = sourcePublishTime(r.postTime);
-        const yr = boundedYear(extractYear(publishTime));
-        const norm = discoveryRecordIdentityKey({ title: cleanTitle, year: yr, mediaType: '综艺', regional: r.regional });
-        let contentKey;
-        try { contentKey = safeSourceIdentifier(r.contxt); }
-        catch { console.warn('  [WARN] skipped malformed variety discovery identifier'); continue; }
-        const candidate = {
-          id: contentKey || stableDiscoveredId('disc_var', cleanTitle, yr),
-          title: cleanTitle, year: yr, mediaType: '综艺', regional: r.regional,
-        };
-        renewDiscoveredSourceId(candidate, varietyMap, r);
-        if (candidate.title && !hasKnownDiscoveryIdentity(candidate, varietyMap, discovered) && !hasSameTitleCard(candidate, varietyMap)) {
-          const sc = isNumericScalar(r.score) ? boundedScore(r.score) : 0;
-          const plays = isNumericScalar(r.hot) ? boundedPlayCount(r.hot) : 0;
-          const updateStatus = safeText(r.lastName, 200);
-          const parsedStatus = parseUpdateStatus(updateStatus);
-          discovered.set(norm, {
-            ...candidate, type: 5,
-            score: sc, playCount: plays,
-            year: yr,
-            actor: safeText(r.starring, 500), regional: safeText(r.regional, 40) || '大陆', lang: safeText(r.lang, 40) || '国语',
-            contentType: safeText(r.tag, 300), cidMapper: decodeYfspGenres(r.cidMapper), description: '',
-            coverImg: safeText(r.imgPath, 1000), updateStatus,
-            updateMsg: '', isSerial: !parsedStatus.isComplete && isOngoingStatus(updateStatus), ...parsedStatus,
-            publishTime,
-            yfspUrl: contentKey ? yfspPlayUrl(contentKey, domain) : '',
-            scrapedAt: new Date().toISOString(), isLive: true,
-            source: 'search', isAutoDiscovered: true,
-          });
-        }
-      }
-    } catch (e) {
-      searchGuard.failed();
-      console.warn(`  [WARN] variety discovery search failed for "${kw}": ${e.message}`);
-    }
-    await sleep(YFSP_PAGE_DELAY);
-  }
-
-  const sorted = [...discovered.values()].sort((a, b) => b.playCount - a.playCount);
-  recordDiscoveryHistory(sorted);
-
-  // 3. 筛选满足质量门槛的综艺,自动收录
-  const promoted = [];
-  const logged = [];
-  for (const s of sorted) {
-    const minSc2 = s.year >= CURRENT_YEAR ? VARIETY_DISCOVERY_CURRENT_MIN_SCORE : VARIETY_DISCOVERY_MIN_SCORE;
-    const minPl2 = s.year >= CURRENT_YEAR ? VARIETY_DISCOVERY_CURRENT_MIN_PLAYS : VARIETY_DISCOVERY_MIN_PLAYS;
-    // 轻松搞笑综艺放宽门槛
-    const t = `${s.contentType} ${s.title}`.toLowerCase();
-    const isFunny = VarietyFunnyKeywords.some(kw => t.includes(kw));
-    const hasFunnyHost = VarietyHighWeightHosts.some(h => (s.actor || '').includes(h));
-    // 轻松类型的低播放量放宽只给当年节目；旧节目仍须达到评分或播放量门槛。
-    const pass = s.score >= minSc2 || s.playCount >= minPl2 || (isFunny && s.year >= CURRENT_YEAR && s.playCount >= 5000) || hasFunnyHost;
-    if (pass) {
-      s.recommendScore = scoreVariety(s);
-      s.category = 'variety';
-      attachLinkFields(s, s.yfspUrl || s.url);
-      promoted.push(s);
-    }
-    logged.push(s);
-  }
-
-  if (logged.length === 0) {
-    console.log('  未发现新综艺');
-  } else {
-    console.log(`  发现 ${sorted.length} 部未收录综艺,自动收录 ${promoted.length} 部:`);
-    for (const s of logged.slice(0, 30)) {
-      const sc = s.score ? `评分${s.score}` : '';
-      const plays = s.playCount > 10000 ? `${(s.playCount/10000).toFixed(0)}万播放` : s.playCount > 0 ? `${s.playCount}播放` : '';
-      const meta = [sc, plays, s.year ? `${s.year}年` : '', s.regional].filter(Boolean).join(' · ');
-      const tag = promoted.some(p => p.title === s.title) ? ' ✓自动收录' : '';
-      console.log(`    ▸ ${s.title} [${meta}]${s.actor ? ` 演员:${s.actor}` : ''}${tag}`);
-    }
-  }
-
   return promoted;
+}
+
+function retireOutdatedVariety(varietyMap, now = Date.now()) {
+  const retired = [];
+  for (const [id, show] of varietyMap) {
+    if (!isOutdatedVariety(show, now)) continue;
+    varietyMap.delete(id);
+    retired.push(show.title);
+  }
+  if (retired.length) console.log(`  退役 ${retired.length} 部早已播完的老综艺: ${retired.join(', ')}`);
+  return retired;
 }
 
 // ════════════════════════════════════════════════════════════════

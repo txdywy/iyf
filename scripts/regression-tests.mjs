@@ -713,9 +713,9 @@ test('Frontend behavior regressions: discovery must not turn a trailer into a ru
   const discovered = await helpers.discoverNewKDramas(new Map(), new Map());
   assert.equal(discovered.length, 1);
   assert.equal(discovered[0].isSerial, false, 'discovery must not turn a trailer into a running drama');
-  candidate.atypeName = '综艺';
-  candidate.regional = '大陆';
-  const variety = await helpers.discoverNewVariety(new Map(), new Map());
+  const trailer = helpers.normalizeItem({ mediaKey: 'upcoming', title: '待播综艺', mediaType: '综艺', regional: '大陆',
+    score: '8', playCount: 100000, date: `${new Date().getUTCFullYear()}-01-01T00:00:00`, updateStatus: '预告' });
+  const variety = helpers.discoverNewVariety(new Map([[trailer.id, trailer]]), new Map());
   assert.equal(variety.length, 1);
   assert.equal(variety[0].isSerial, false, 'the same status rule must apply to discovered variety programmes');
 });
