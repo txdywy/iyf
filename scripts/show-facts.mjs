@@ -73,27 +73,29 @@ export function latestEpisodeMs(show, now = Date.now()) {
   return known.length ? Math.max(...known) : NaN;
 }
 
-// 来源一直把停更或早已播完的节目标成“更新到 N”。有明确日期且超过期限才算停更；
-// 人工核实正在播出的以核实为准。
+// 来源一直把停更或早已播完的节目标成“更新到 N”。有明确日期、超过期限、而且期限之后来源仍被观测到，才算停更：
+// 抓不到来源的那段时间不能证明没有更新。近期人工核实正在播出的以核实为准。
 export function isStalledSerial(show, now = Date.now()) {
-  if (show?.isSerial !== true || show.isComplete === true || show.broadcast?.status === 'airing') return false;
+  if (show?.isSerial !== true || show.isComplete === true) return false;
+  const limit = STALLED_AFTER_DAYS * DAY_MS;
+  if (show.broadcast?.status === 'airing' && now - Date.parse(show.broadcast.checkedOn) <= limit) return false;
   const latest = latestEpisodeMs(show, now);
-  return Number.isFinite(latest) && now - latest > STALLED_AFTER_DAYS * DAY_MS;
+  const observed = Math.max(0, ...[show.lastLiveAt, show.scrapedAt].map(value => Date.parse(value || '')).filter(at => at <= now));
+  return Number.isFinite(latest) && observed - latest > limit;
 }
 
-// 种子里手写的年份、连载状态和集数，在来源从未观测到之前只是猜测。
+// 种子里手写的年份和连载状态，在来源从未观测到之前只是猜测。
 export function isUnverifiedSeed(show) {
   return !!show?.seedId && !show.isClassic && !show.lastLiveAt && !show.scrapedAt && !show.yfspUrl;
 }
 
-const UNVERIFIED_STATUS = Object.freeze({ updateStatus: '', totalEpisodes: null, currentEpisode: null, isComplete: false, isSerial: false });
-
-// 发布前对原始记录的统一整理：完整类型、停更标记，以及不把综艺种子里手写的进度当作事实。
+// 发布前对原始记录的统一整理：完整类型、停更标记，以及不把综艺种子里手写的“连载中”当作事实。
+// 种子卡片上的更新状态和集数来自 TMDB 核对，照常发布。
 export function publicShowFacts(show, now) {
   return {
     ...show,
     contentType: showGenres(show).join('·'),
     ...(isStalledSerial(show, now) ? { isSerial: false, isStalled: true } : {}),
-    ...(show.mediaType === '综艺' && isUnverifiedSeed(show) ? UNVERIFIED_STATUS : {}),
+    ...(show.mediaType === '综艺' && !show.updateStatus && isUnverifiedSeed(show) ? { isSerial: false } : {}),
   };
 }

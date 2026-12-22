@@ -27,11 +27,13 @@ test('the latest episode date ignores placeholders and TMDB premiere dates', () 
 });
 
 test('a serial stalls only on dated evidence older than thirty days', () => {
-  const serial = { isSerial: true, updateStatus: '更新到12', publishTime: '2026-08-18T14:45:00Z' };
+  const serial = { isSerial: true, updateStatus: '更新到12', publishTime: '2026-08-18T14:45:00Z', lastLiveAt: '2026-12-21T00:00:00Z' };
   assert.equal(isStalledSerial(serial, NOW), true);
   assert.equal(isStalledSerial({ ...serial, publishTime: '2026-12-01T14:45:00Z' }, NOW), false);
   assert.equal(isStalledSerial({ ...serial, publishTime: '2026-01-01T00:00:00' }, NOW), false, 'no evidence is not evidence of a stop');
-  assert.equal(isStalledSerial({ ...serial, broadcast: { status: 'airing' } }, NOW), false);
+  assert.equal(isStalledSerial({ ...serial, lastLiveAt: '2026-09-10T00:00:00Z' }, NOW), false, 'an unobserved source is not a silent one');
+  assert.equal(isStalledSerial({ ...serial, broadcast: { status: 'airing', checkedOn: '2026-12-15' } }, NOW), false);
+  assert.equal(isStalledSerial({ ...serial, broadcast: { status: 'airing', checkedOn: '2026-08-01' } }, NOW), true, 'an old check expires');
   assert.equal(isStalledSerial({ ...serial, isComplete: true }, NOW), false);
 });
 
@@ -49,8 +51,10 @@ test('a placeholder date gives way only to a known date of the same or a later y
   assert.equal(keepExactPublishTime('2026-12-18T14:45:00Z', '2026-08-18T14:45:00Z'), '2026-12-18T14:45:00Z');
 });
 
-test('public facts drop the hand-written progress of a variety seed that was never observed', () => {
-  const seed = { seedId: 'seed_var', mediaType: '综艺', contentType: '真人秀', updateStatus: '更新到21', currentEpisode: 21, isSerial: true };
-  assert.deepEqual([publicShowFacts(seed, NOW).updateStatus, publicShowFacts(seed, NOW).isSerial], ['', false]);
-  assert.equal(publicShowFacts({ ...seed, scrapedAt: '2026-12-21T00:00:00Z' }, NOW).updateStatus, '更新到21');
+test('public facts drop the guessed ongoing state of an unobserved variety seed but keep progress confirmed by TMDB', () => {
+  const seed = { seedId: 'seed_var', mediaType: '综艺', contentType: '真人秀', isSerial: true };
+  assert.equal(publicShowFacts(seed, NOW).isSerial, false);
+  const confirmed = publicShowFacts({ ...seed, updateStatus: '20集全', totalEpisodes: 20, isComplete: true, isSerial: false }, NOW);
+  assert.deepEqual([confirmed.updateStatus, confirmed.totalEpisodes, confirmed.isComplete], ['20集全', 20, true]);
+  assert.equal(publicShowFacts({ ...seed, scrapedAt: '2026-12-21T00:00:00Z' }, NOW).isSerial, true);
 });

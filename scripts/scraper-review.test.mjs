@@ -4971,7 +4971,7 @@ test('variety keywords are capped and a poorly rated show cannot outrank a well 
 
 test('a serial with no new episode for a month loses the ongoing bonus', () => {
   const { helpers } = loadHelpers();
-  const base = { title: '连载', mediaType: '电视剧', regional: '韩国', year: 2026, score: 8, isSerial: true, updateStatus: '更新到12', yfspUrl: 'https://www.kubb.tv/play/a' };
+  const base = { title: '连载', mediaType: '电视剧', regional: '韩国', year: 2026, score: 8, isSerial: true, updateStatus: '更新到12', lastLiveAt: '2026-09-29T10:00:00Z' };
   assert.equal(helpers.kdramaAiringBonus({ ...base, publishTime: '2026-06-01T10:00:00Z' }), 0);
   assert.ok(helpers.kdramaAiringBonus({ ...base, publishTime: '2026-09-28T10:00:00Z', firstPublishTime: '2026-06-01T10:00:00Z' }) > 0);
 });
