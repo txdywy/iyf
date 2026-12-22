@@ -444,7 +444,9 @@ export async function netflixDiscoveryQueue(signals, evidence, catalog, attempts
   const queue = [];
   for (const [id] of [...best].sort((a, b) => a[1] - b[1] || a[0] - b[0]).slice(0, MAX_CHART_DISCOVERIES * 2)) {
     if (queue.length >= MAX_CHART_DISCOVERIES) break;
-    const series = await fetchSeries(id).catch(() => null);
+    const series = await fetchSeries(id).catch(() => undefined);
+    // null 是 TMDB 确认没有这部剧；查询出错的下一轮再查。
+    if (series === null) attempts[`tmdb:${id}:1`] = now;
     if (series?.id !== id) continue;
     const names = [series.name, series.original_name].filter(name => text(name));
     // 综艺、手工排除的剧和没有中文/韩文名的剧搜了也收不进来；记下时间，把名额让给后面的剧。
@@ -684,13 +686,21 @@ export function buildKoreanHotList(catalog, evidence, signals, generatedAt) {
   const charts = new Map(evidence.charts.map(chart => [chartKey(chart), chart]));
   // 没有人工核实条目的目录剧，凭 TMDB ID 对上 Netflix 周榜。
   const catalogRanks = [];
+  const globalRows = new Set(validNetflix(signals?.netflix)
+    ? signals.netflix.rows.map(row => `${signals.netflix.weekEnd}:${netflixRowKey(row)}`) : []);
   for (const { source, weekEnd, rows, url } of netflixCharts(signals)) {
     const ranks = {};
     const showRanks = new Map();
     for (const row of rows) {
-      // 地区榜混有英语剧，片名相同还要 TMDB 查到韩剧才算；查到的 ID 与核实条目不符时一律不凭片名认。
-      const nameCounts = item => namesOf(item).includes(keyOf(row.title)) &&
-        (row.tmdbIds?.length ? !item.tmdbId || row.tmdbIds.includes(item.tmdbId) : source === 'netflix-global');
+      // 地区榜混有英语剧，片名相同还要 TMDB 查到韩剧，或同周也在全球非英语榜上才算；
+      // 查到的 ID 与核实条目（条目没写时用目录卡片的）不符时一律不凭片名认。
+      const nameCounts = item => {
+        if (!namesOf(item).includes(keyOf(row.title))) return false;
+        if (!row.tmdbIds?.length) return globalRows.has(`${weekEnd}:${netflixRowKey(row)}`);
+        const cards = item.tmdbId ? [] : catalog.filter(show => matchesReference(show, item));
+        const tmdbId = item.tmdbId || (cards.length === 1 && tmdbSeriesIdOf(cards[0]));
+        return !tmdbId || row.tmdbIds.includes(tmdbId);
+      };
       const matches = row.season === 1 ? titleEntries.filter(([, item]) => nameCounts(item)) : [];
       if (matches.length === 1) {
         const [id, item] = matches[0];

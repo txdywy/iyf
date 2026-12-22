@@ -3082,8 +3082,9 @@ async function main() {
   koreanSignals.discoveryAttempts = discoveryAttempts;
   if (primaryHealthy || searchSnapshot.shows.size > 0) {
     // 上了 Netflix 周榜却没收录的韩剧先找片源，再轮到排期里的新剧。
+    const detailDeadline = Date.now() + 15000;
     const chartQueue = TMDB_TOKEN && koreanSignals.netflix ? await netflixDiscoveryQueue(koreanSignals, KOREAN_EVIDENCE, prevShows.koreanDramas, discoveryAttempts,
-      id => fetchTMDBJSON(`tv/${id}?language=zh-CN`, { deadline: Date.now() + 8000 })) : [];
+      id => fetchTMDBJSON(`tv/${id}?language=zh-CN`, { deadline: detailDeadline })) : [];
     await discoverIndependentYfspCandidates([...chartQueue, ...koreanDiscoveryQueue(koreanSignals, KOREAN_EVIDENCE, prevShows.koreanDramas)], liveShows, discoveryAttempts);
   }
 

@@ -376,8 +376,9 @@ test('the weekly list never publishes more chart links than the page accepts', (
 
 test('charting Korean dramas missing from the catalogue become source-search candidates under their Chinese names', async () => {
   const chart = overrides => ({ weekEnd: netflixWeek, rows: netflixRows(overrides) });
-  const signals = { netflix: chart({ 1: { tmdbIds: [1] }, 2: { tmdbIds: [2] }, 3: { tmdbIds: [3] }, 4: { tmdbIds: [4], season: 2 },
-    5: { tmdbIds: [5, 6] }, 6: { tmdbIds: [7] }, 7: { tmdbIds: [8] }, 8: { tmdbIds: [9] }, 9: { tmdbIds: [10] }, 10: { title: 'Scary', tmdbIds: [11] } }) };
+  const signals = { netflix: chart({ 1: { tmdbIds: [1] }, 2: { tmdbIds: [2] }, 3: { tmdbIds: [3] },
+    5: { tmdbIds: [5, 6] }, 6: { tmdbIds: [7] }, 7: { tmdbIds: [8] }, 8: { tmdbIds: [9] }, 9: { tmdbIds: [10] }, 4: { tmdbIds: [12] }, 10: { title: 'Scary', tmdbIds: [11] } }),
+    netflixCountries: { KR: chart({ 1: { tmdbIds: [4], season: 2 } }) } };
   const evidence = { titles: { x: { excluded: 'horror', tmdbId: 7, title: 'x', aliases: [], year: 2026 },
     y: { excluded: 'horror', title: '惊悚', aliases: ['Scary'], year: 2026 } }, charts: [] };
   const now = Date.parse('2026-12-22T00:00:00Z');
@@ -386,10 +387,12 @@ test('charting Korean dramas missing from the catalogue become source-search can
   const queue = await netflixDiscoveryQueue(signals, evidence, [koreanCard('one', 1)], attempts, async id => {
     asked.push(id);
     if (id === 8) throw new Error('timeout');
+    if (id === 12) return null;
     if (id === 10) return { id, name: 'Reality', original_name: '예능', first_air_date: '2026-12-01', genres: [{ id: 10764 }] };
     return { id, name: `中文剧${id}`, original_name: '드라마', first_air_date: '2026-12-01' };
   }, now);
-  assert.deepEqual(asked, [2, 8, 9, 10]);
+  assert.deepEqual(asked, [2, 12, 8, 9, 10]);
+  assert.equal(attempts['tmdb:12:1'], now);
   // 收不进来的综艺记下时间，不再占名额；临时失败的下一轮还会再查。
   assert.equal(attempts['tmdb:10:1'], now);
   assert.equal(attempts['tmdb:8:1'], undefined);
@@ -413,6 +416,16 @@ test('a same-name foreign show on a regional chart is never credited to a verifi
   assert.deepEqual(list('KR', [700]), ['liar']);
   assert.deepEqual(list('global', []), ['liar']);
   assert.deepEqual(list('global', [701]), []);
+  // 条目没写 TMDB ID 时，用目录卡片的 ID 核对。
+  delete evidence.titles.liar.tmdbId;
+  evidence.titles.liar.card = {};
+  catalog[0].title = '谎言';
+  assert.deepEqual(list('KR', [701]), []);
+  assert.deepEqual(list('KR', [700]), ['liar']);
+  // TMDB 查不到、但同周也在全球非英语榜上的，两张榜都算。
+  const chart = { weekEnd: netflixWeek, rows: netflixRows({ 3: { title: 'Liar', tmdbIds: [] } }) };
+  assert.equal(buildKoreanHotList(catalog, evidence, { netflix: chart, netflixCountries: { KR: chart } }, '2026-12-14T00:00:00Z')
+    .shows[0].hotEvidence.length, 2);
 });
 
 test('charts of different weeks do not share TMDB answers', async () => {
