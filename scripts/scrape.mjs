@@ -2067,6 +2067,12 @@ let _aiPinnedRateLimits = 0;
 const AI_REASONING_LIMIT = Object.freeze({ effort: 'low', exclude: true });
 let _aiReasoningModels = new Set();
 let _aiReasoningRejected = new Set();
+// 近 30 轮日志里，固定的推理模型每次都要先思考 3600–4096 tokens，4096 的上限只够再写一两部的结果。
+// 对本轮已知会思考的具体模型放宽输出上限和单次时限，让一次思考能换回整批评分。
+const AI_REASONING_MAX_TOKENS = 10240;
+const AI_REASONING_TIMEOUT_MS = 120 * 1000;
+// 最近一次返回内容的具体模型；批次大小按模型各自的表现调整。
+let _aiLastModel = '';
 // 已附带低思考量仍把整份输出耗在思考上、一条结果都没写出的模型：它对小批次也一样，
 // 继续固定只会每批白花一次请求和一分钟预算，本轮改走免费路由且不再固定它。
 const AI_OVERTHINKING_RATIO = 0.9;
@@ -2097,6 +2103,7 @@ function resetAIRunState() {
   _aiPinRestUntil = 0;
   _aiReasoningModels = new Set();
   _aiReasoningRejected = new Set();
+  _aiLastModel = '';
   _aiOverthinkingModels = new Set();
   _aiTruncations = 0;
   _aiSalvagedRows = 0;
@@ -2184,6 +2191,7 @@ async function callModelsAPI(messages, {
     if (!Array.isArray(rows)) rows = [];
     let salvaged = 0;
     let callerRetries = false;
+    _aiLastModel = pinned || response.model;
     if (response.truncated) {
       // 截断前已完整写出的条目照常校验使用，只有缺的部分需要再请求。
       if (!rows.length) {
@@ -2205,6 +2213,12 @@ async function callModelsAPI(messages, {
           _aiPreferredModel = '';
           console.warn(`  [AI] ${response.model}: 已要求少思考仍把输出全用在思考上，本轮不再固定它，改走免费路由`);
         }
+      }
+      // 固定模型在普通上限下只顾着思考：批次不是问题，先用放宽后的上限重发这一批。
+      if (pinned && !rows.length && !response.reasoningLimited && _aiReasoningModels.has(pinned) &&
+          !_aiReasoningRejected.has(pinned) && attempt + 1 < AI_CALL_ATTEMPTS) {
+        keepPin = true;
+        continue;
       }
       // 调用方返回 true 表示会把缺的节目拆成更小的批次再请求，这里就不再原样重发同一批。
       callerRetries = onTruncation?.(salvaged) === true;
@@ -2239,7 +2253,11 @@ async function _callEndpoint(url, model, token, messages, temperature, timeout, 
   const payload = { model, messages, temperature, max_tokens: AI_MAX_TOKENS };
   if (responseSchema) payload.response_format = { type: 'json_schema', json_schema: responseSchema };
   const limitReasoning = model !== OPENROUTER_FREE_MODEL && _aiReasoningModels.has(model) && !_aiReasoningRejected.has(model);
-  if (limitReasoning) payload.reasoning = { ...AI_REASONING_LIMIT };
+  if (limitReasoning) {
+    payload.reasoning = { ...AI_REASONING_LIMIT };
+    payload.max_tokens = AI_REASONING_MAX_TOKENS;
+    timeout = Math.max(timeout, AI_REASONING_TIMEOUT_MS);
+  }
   payload.provider = { require_parameters: true };
 
   const ctrl = new AbortController();
@@ -2263,7 +2281,7 @@ async function _callEndpoint(url, model, token, messages, temperature, timeout, 
       await r.body?.cancel?.().catch(() => {});
       console.warn(`  [AI] ${model}: HTTP ${r.status}`);
       if (limitReasoning && (r.status === 400 || r.status === 404)) {
-        // 该模型不接受思考量参数：本轮之后按原样请求它。
+        // 该模型不接受思考量或放宽后的上限：本轮之后按原样请求它。
         _aiReasoningRejected.add(model);
         console.warn(`  [AI] ${model}: 不接受思考量限制参数，本轮之后不再附带`);
         return { reasoningRejected: true };
@@ -2305,7 +2323,7 @@ const AI_REASON_MAX_LENGTH = 60;
 
 const AI_RECOMMENDATION_CONTRACT = `量纲边界: 输入 sourceRating10 是来源评分，满分10；null 表示暂无评分，不能解释为质量差。输出 recommendationScore100 是独立的个人推荐度，满分100，绝不能直接照抄来源评分。
 先判断 recommendationLevel，再给出对应区间的 recommendationScore100：strong=高度推荐(70–100)，moderate=部分匹配(40–小于70)，weak=弱匹配(0–小于40)。分数、档位、理由必须一致。例如高度推荐应是90/100和strong，不能输出9/100和strong；真正不适合的8/100和weak是合法低分。
-输出长度: r 是不超过40字的一句话理由；不要输出推理过程、解释或 JSON 以外的文字。`;
+输出长度: r 是不超过40字的一句话理由，用简体中文，直接写给观众看；不要提及评分标准、参考案例或“被点名”等本提示里的内容；不要输出推理过程、解释或 JSON 以外的文字。`;
 
 const AI_RECOMMENDATION_PROPERTIES = {
   recommendationScore100: { type: 'number', minimum: 0, maximum: 100, description: '独立推荐度，满分100；不是来源的十分制评分' },
@@ -2325,6 +2343,8 @@ function validateAIRecommendation(item, id) {
   if (typeof score !== 'number' || !Number.isFinite(score) || score < 0 || score > 100 || typeof item.r !== 'string') return null;
   const level = score >= 70 ? 'strong' : score >= 40 ? 'moderate' : 'weak';
   if (item.recommendationLevel !== level) return null;
+  // 理由直接展示在页面上；整句英文的理由不能用。
+  if (!/\p{Script=Han}/u.test(item.r)) return null;
   return { id, s: score, r: safeText(item.r, AI_REASON_MAX_LENGTH) };
 }
 
@@ -2548,12 +2568,24 @@ function aiScoreInputHash(show) {
   return hash.toString(36);
 }
 
+// 输入一变（评分、播放量级、简介、演员）哈希就变，会立即重评。输入没变时重评只是换一个随机模型再猜一次：
+// 历史上八成的重评属于这种，分数平均摆动 7 分，把免费额度用光、又让名次无故跳动。
+// 因此只在 30 天有效期到来前刷新一次，留出几天重试。
+function aiRefreshDays(show) {
+  return 21 + parseInt(show.aiScoreInputHash, 36) % 7;
+}
+
+// 同一输入的新旧两次评分取平均，减少换模型带来的名次跳动。
+function blendAIScore(show, ai, now = Date.now()) {
+  return isUsableAIScore(show, now) && show.aiScoreInputHash === ai.inputHash
+    ? Math.round((normalizeAIScore(show.aiScore) + ai.score) / 2) : ai.score;
+}
+
 function isFreshAIScore(show, now = Date.now()) {
   const scoredAt = Date.parse(show?.aiScoredAt || '');
   if (!Number.isFinite(scoredAt) || show?.aiScore == null) return false;
   if (show.aiScoreVersion !== AI_SCORE_CACHE_VERSION || show.aiScoreInputHash !== aiScoreInputHash(show)) return false;
-  const jitterDays = 5 + (parseInt(show.aiScoreInputHash, 36) % 5);
-  return now - scoredAt >= 0 && now - scoredAt < jitterDays * DAY_MS;
+  return now - scoredAt >= 0 && now - scoredAt < aiRefreshDays(show) * DAY_MS;
 }
 
 // “该刷新”与“仍可用”分开：输入哈希和版本都没变的旧分在 AI_SCORE_MAX_AGE_DAYS 内继续参与排序，
@@ -2578,7 +2610,7 @@ function clearStaleAIScore(show) {
 }
 
 function planAIScoreBatches(shows, now, batchSize = AI_BATCH_SIZE) {
-  const dueAt = show => Date.parse(show.aiScoredAt) + (5 + parseInt(show.aiScoreInputHash, 36) % 5) * DAY_MS;
+  const dueAt = show => Date.parse(show.aiScoredAt) + aiRefreshDays(show) * DAY_MS;
   const rank = (a, b) => safeNumber(b.recommendScore) - safeNumber(a.recommendScore)
     || String(a.id).localeCompare(String(b.id));
   const categories = ['korean_drama', 'variety'];
@@ -2623,6 +2655,8 @@ async function aiScoreShows(shows) {
   console.log(`  [AI] 评分 ${toScore.length} 个节目 (${shows.length - toScore.length} 个已有缓存)...`);
   const results = new Map();
   let batchSize = AI_BATCH_SIZE;
+  // 每个模型装不下的最小批次；换到别的模型时不受它限制。
+  const truncatedAt = new Map();
 
   // 截断后缩小批次：已抢救出 k 条说明这批大约只装得下 k 条，否则减半；最小 1 部。
   const runBatch = async ({ category, shows: batch }) => {
@@ -2632,7 +2666,8 @@ async function aiScoreShows(shows) {
       id: safeText(s.id, 200),
       title: safeText(s.title, 200),
       year: safeNumber(s.year),
-      genre: safeText(s.contentType, 300),
+      // 完整类型；哈希仍只看 contentType，补全标签不会让全部旧分一起失效。
+      genre: showGenres(s).join('·'),
       desc: sourceDescriptionForScoring(s, 500),
       sourceRating10: sourceRatingForAI(s),
       plays: Math.max(0, safeNumber(s.playCount)),
@@ -2648,6 +2683,7 @@ async function aiScoreShows(shows) {
       responseSchema: buildAIResponseSchema(`iyf_${category}_scores`, allowedIds, AI_RECOMMENDATION_PROPERTIES, AI_RECOMMENDATION_REQUIRED),
       validateRows: candidateRows => validateAIResultRows(candidateRows, allowedIds, validateAIRecommendation),
       onTruncation: salvaged => {
+        truncatedAt.set(_aiLastModel, Math.min(batch.length, truncatedAt.get(_aiLastModel) ?? Infinity));
         const next = Math.max(1, Math.min(batchSize, AI_SHORT_BATCH_SIZE, batch.length - 1,
           salvaged > 0 ? salvaged : Math.ceil(batch.length / 2)));
         // 单部仍被截断时没有更小的批次可拆，交给本次调用的第二次尝试（可能路由到别的模型）。
@@ -2666,19 +2702,25 @@ async function aiScoreShows(shows) {
         inputHash: aiScoreInputHash(show),
       });
     }
-    return shrinkTo;
+    // 整批都写完了：下一批可以放大，但不超过这个模型曾经装不下的大小的一半，免得来回试探浪费请求。
+    const growTo = !shrinkTo && rows.length === batch.length && batch.length >= batchSize
+      ? Math.min(AI_BATCH_SIZE, batchSize * 2, Math.ceil((truncatedAt.get(_aiLastModel) ?? Infinity) / 2)) : 0;
+    return { shrinkTo, growTo };
   };
   const needsScore = show => !results.has(String(show.id));
   const runPass = async queue => {
     let batches = planAIScoreBatches(queue, scoringNow, batchSize);
     while (batches.length && aiAvailable()) {
       const batch = batches.shift();
-      const shrinkTo = await runBatch(batch);
+      const { shrinkTo, growTo } = await runBatch(batch);
       if (shrinkTo) {
         batchSize = shrinkTo;
         // 已确认超过输出预算：只把这一批里还缺的节目和其余队列按更小的批次重排，已收到的有效评分保留。
         console.log(`  [AI] 输出被截断，本轮剩余评分改为每批最多 ${batchSize} 个节目`);
         batches = planAIScoreBatches([...batch.shows, ...batches.flatMap(item => item.shows)].filter(needsScore), scoringNow, batchSize);
+      } else if (growTo > batchSize) {
+        batchSize = growTo;
+        batches = planAIScoreBatches(batches.flatMap(item => item.shows), scoringNow, batchSize);
       }
       if (batches.length && aiAvailable()) await sleep(AI_BATCH_DELAY);
     }
@@ -2757,7 +2799,7 @@ async function aiEvaluateDiscovery(discovered, { onDecision } = {}) {
     const batch = discovered.slice(i, i + AI_DISCOVERY_BATCH_SIZE);
     const items = batch.map(s => ({
       id: safeText(s.id, 200), title: safeText(s.title, 200), year: safeNumber(s.year),
-      genre: safeText(s.contentType, 300), desc: sourceDescriptionForScoring(s, 500),
+      genre: showGenres(s).join('·'), desc: sourceDescriptionForScoring(s, 500),
       sourceRating10: sourceRatingForAI(s),
       plays: Math.max(0, safeNumber(s.playCount)), actor: safeText(s.actor, 100),
       trendingPopularity: safeNumber(s.tmdbPopularity) > 0 ? Math.round(safeNumber(s.tmdbPopularity)) : null,
@@ -3279,7 +3321,7 @@ async function main() {
   for (const show of allForAI) {
     const ai = aiScores.get(String(show.id)) || aiScores.get(show.id);
     if (ai) {
-      show.aiScore = ai.score;
+      show.aiScore = blendAIScore(show, ai);
       show.aiReason = ai.reason;
       show.aiScoredAt = new Date().toISOString();
       show.aiScoreVersion = ai.version;
