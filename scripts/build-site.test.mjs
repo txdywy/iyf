@@ -16,7 +16,7 @@ const assetPath = (sourceRoot, path) => path.replace(/\.(css|js)$/u, `.${createH
 function createBuildFixture(directory, sourceData = JSON.parse(read(join(root, 'data/shows.json')))) {
   for (const path of [
     'scripts/build-site.mjs', 'scripts/build-site-index.mjs', 'scripts/build-public-data.mjs', 'scripts/build-output-path.mjs', 'scripts/prepare-github-pages.mjs', 'scripts/validate-data.mjs',
-    'scripts/korean-drama-sources.mjs', 'scripts/tmdb-season-evidence.mjs', 'scripts/scrape-titles.mjs', 'data/korean-drama-evidence.json',
+    'scripts/korean-drama-sources.mjs', 'scripts/tmdb-season-evidence.mjs', 'scripts/show-facts.mjs', 'scripts/scrape-titles.mjs', 'data/korean-drama-evidence.json',
     'index.html', 'css/style.css', 'js/app.js', '404.html', '_headers', 'robots.txt',
   ]) {
     const target = join(directory, path);

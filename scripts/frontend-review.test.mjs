@@ -1,4 +1,5 @@
 import { applyVerifiedKoreanDrama, loadKoreanDramaEvidence } from './korean-drama-sources.mjs';
+import { publicShowFacts } from './show-facts.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
@@ -1661,9 +1662,9 @@ test('the public payload omits empty optional fields without changing what the f
     const withoutDelay = markup => markup.replace(/style="animation-delay:[^"]+"/u, '');
     for (const category of ['koreanDramas', 'chineseVariety']) {
       for (const [index, show] of published[category].entries()) {
-        const original = category === 'koreanDramas'
+        const original = publicShowFacts(category === 'koreanDramas'
           ? applyVerifiedKoreanDrama(source[category][index], evidence, source.koreanSignals)
-          : source[category][index];
+          : source[category][index], Date.parse(source.generatedAt));
         for (const [field, value] of Object.entries(show)) {
           if (verbatim.has(field)) continue;
           assert.ok(value !== null && value !== '' && value !== false && !(Array.isArray(value) && !value.length), `${category}[${index}].${field} is empty`);
@@ -2662,4 +2663,13 @@ test('discovery navigation expands and the picker opens different eligible shows
   assert.equal(elements.app.classList.contains('empty-list'), true);
   elements.emptyAction.onclick();
   assert.equal(elements.app.classList.contains('empty-list'), false);
+});
+
+test('a stalled show says how far it got instead of implying it is still airing', () => {
+  const { helpers } = createApp();
+  const drama = { id: 'k', title: '停更剧', mediaType: '电视剧', currentEpisode: 12, updateStatus: '更新到12', isStalled: true };
+  assert.match(helpers.renderCard(drama, 0, 2026), /class="card-status ">已更12集 · 近期无更新</u);
+  const variety = { id: 'v', title: '停更综艺', mediaType: '综艺', currentEpisode: 1, updateStatus: '更新到20261024(陪看第1期)', isStalled: true };
+  assert.match(helpers.renderCard(variety, 0, 2026), /更新至10月24日（陪看第1期）/u, 'a dated status already says when it stopped');
+  assert.match(helpers.renderCard({ id: 's', title: '未知综艺', mediaType: '综艺' }, 0, 2026), /更新情况未知/u);
 });

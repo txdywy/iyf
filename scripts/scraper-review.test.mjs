@@ -4930,3 +4930,55 @@ test('a measured same-season default can fill an incomplete gallery without acce
     }
   });
 });
+
+test('search genre codes never replace known genre names', () => {
+  const { helpers } = loadHelpers();
+  const previous = { id: 'g', title: '类型剧', mediaType: '电视剧', regional: '韩国', year: 2026, score: 8.8, cidMapper: '剧情·喜剧·爱情' };
+  const observe = cidMapper => helpers.normalizeItem({ mediaKey: 'g', title: '类型剧', mediaType: '电视剧', regional: '韩国', cidMapper }, 'kubb.tv');
+  assert.equal(helpers.mergePreviousShowState(observe('0,1,4,152|0,1,4,146'), previous).cidMapper, '剧情·爱情');
+  assert.equal(helpers.mergePreviousShowState(observe('0,1,9,999'), previous).cidMapper, '剧情·喜剧·爱情', 'an unknown code counts as missing');
+  assert.equal(helpers.scoreKDrama({ ...observe('0,1,4,133'), score: 8 }), helpers.scoreKDrama({ ...observe('喜剧'), score: 8 }));
+});
+
+test('a year placeholder does not erase the last known episode date', () => {
+  const { helpers } = loadHelpers();
+  const show = { id: 'p', title: '占位', publishTime: '2026-08-18T14:45:00Z' };
+  helpers.applyYfspSearchFields(show, { publishTime: '2026-01-01T00:00:00' });
+  assert.equal(show.publishTime, '2026-08-18T14:45:00Z');
+  helpers.applyYfspSearchFields(show, { publishTime: '2026-09-01T14:45:00Z' });
+  assert.equal(show.publishTime, '2026-09-01T14:45:00Z');
+});
+
+test('keyword renewal refreshes the numbers of the card it renews', async () => {
+  const existing = { id: 'old-variety', title: '老综艺', year: 2019, mediaType: '综艺', regional: '大陆',
+    score: 7, playCount: 100, lastLiveAt: '2026-08-16T04:00:00.000Z' };
+  const row = { title: '老综艺', regional: '大陆', atypeName: '综艺', postTime: '2019-01-01T00:00:00',
+    score: 7.6, hot: 2500, contxt: existing.id, lastName: '20190601', cidMapper: '0,1,5,39' };
+  const { helpers } = loadHelpers({ fetchImpl: async () => response({ data: { info: [{ result: [row] }] } }) });
+  await helpers.discoverNewVariety(new Map(), new Map([[existing.id, existing]]));
+  assert.equal(existing.lastLiveAt, '2026-09-30T04:00:00.000Z');
+  assert.deepEqual([existing.score, existing.playCount, existing.cidMapper], [7.6, 2500, '真人秀']);
+});
+
+test('variety keywords are capped and a poorly rated show cannot outrank a well rated one on synopsis alone', () => {
+  const { helpers } = loadHelpers();
+  const wordy = { title: '老喜剧', mediaType: '综艺', year: 2018, score: 6.1, descriptionSource: 'yfsp', contentType: '真人秀',
+    description: '搞笑喜剧幽默欢乐爆笑脱口秀相声小品游戏旅行生活美食户外露营做饭轻松下饭田园农场搭档治愈温馨' };
+  const plain = { title: '好综艺', mediaType: '综艺', year: 2026, score: 9.2, descriptionSource: 'yfsp', contentType: '真人秀', description: '几位朋友一起完成挑战。' };
+  assert.ok(helpers.scoreVariety(plain) > helpers.scoreVariety(wordy));
+  assert.equal(helpers.scoreVariety(wordy), helpers.scoreVariety({ ...wordy, description: wordy.description + '竞技音乐舞台' }));
+});
+
+test('a serial with no new episode for a month loses the ongoing bonus', () => {
+  const { helpers } = loadHelpers();
+  const base = { title: '连载', mediaType: '电视剧', regional: '韩国', year: 2026, score: 8, isSerial: true, updateStatus: '更新到12', yfspUrl: 'https://www.kubb.tv/play/a' };
+  assert.equal(helpers.kdramaAiringBonus({ ...base, publishTime: '2026-06-01T10:00:00Z' }), 0);
+  assert.ok(helpers.kdramaAiringBonus({ ...base, publishTime: '2026-09-28T10:00:00Z', firstPublishTime: '2026-06-01T10:00:00Z' }) > 0);
+});
+
+test('a show first seen before its first recorded upload is not scored below one known only by year', () => {
+  const { helpers } = loadHelpers();
+  const known = { year: 2026, playCount: 6000000, publishTime: '2026-09-20T10:00:00Z', firstSeenAt: '2026-08-20T10:00:00Z' };
+  const yearOnly = { year: 2026, playCount: 6000000, publishTime: '2026-01-01T00:00:00' };
+  assert.ok(helpers.calculateYfspHotness(known).hotnessScore >= helpers.calculateYfspHotness(yearOnly).hotnessScore);
+});
