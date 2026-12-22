@@ -746,9 +746,10 @@
     const unseen = _filteredShows.filter(show => getShowMark(show) !== 'seen');
     const candidates = unseen.length ? unseen : _filteredShows;
     const playable = candidates.filter(isShowPlayable);
-    const pool = playable.length > 1 ? playable : candidates;
-    const choices = pool.length > 1 ? pool.filter(show => getDetailId(show) !== _lastPick) : pool;
-    if (!choices.length) return;
+    // 有能播的就先选能播的；换一部时能播的只剩刚才那部，才轮到其他节目。
+    const fresh = list => list.filter(show => getDetailId(show) !== _lastPick);
+    const choices = [fresh(playable), fresh(candidates), candidates].find(list => list.length);
+    if (!choices) return;
     const weights = choices.map(show => Math.max(1, getShowNumber(show, 'recommend')) ** 2);
     let point = Math.random() * weights.reduce((sum, weight) => sum + weight, 0);
     let index = 0;

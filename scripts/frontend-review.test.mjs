@@ -2766,6 +2766,23 @@ test('following similar shows adds history steps, and picking another show repla
   assert.equal(client.history.pushes, pushes, 'one Back leaves the picker however often it was used');
 });
 
+test('the picker starts with the only playable show, then moves on instead of repeating it', () => {
+  const client = createApp();
+  const { helpers, elements } = client;
+  const { dialog, content } = detailDialog(client);
+  const data = catalog();
+  for (const show of data.koreanDramas) if (show.id !== 'f') delete show.yfspUrl;
+  helpers.setAllData(data);
+  helpers.bindDetail();
+  helpers.bindTabs();
+  helpers.switchTab('korean', { animate: false });
+  elements.pickShow.dispatch('click');
+  assert.match(content.innerHTML, /id="detailTitle">海</u);
+  const target = { dataset: {}, closest: selector => selector === '[data-detail-repick]' ? target : null };
+  dialog.dispatch('click', { target, preventDefault() {} });
+  assert.doesNotMatch(content.innerHTML, /id="detailTitle">海</u);
+});
+
 test('a list entry that kept an old sheet marker does not make closing skip past the list', () => {
   const client = createApp();
   const { helpers } = client;
