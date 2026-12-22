@@ -133,6 +133,14 @@ test('TMDB search keeps only same-name Korean series that had premiered by the c
   assert.deepEqual(netflixTmdbCandidates({ title: 'Signal', season: 2 }, { results: remake.slice(0, 1) }, netflixWeek), [64840]);
   assert.deepEqual(netflixTmdbCandidates({ title: 'Signal', season: 1 }, { results: remake.slice(0, 1) }, netflixWeek), []);
   assert.deepEqual(netflixTmdbCandidates({ title: 'Signal', season: null }, { results: remake.slice(0, 1) }, netflixWeek), []);
+  // 刚开播的韩剧不会因为一部二十多年前的外国同名剧而漏掉；两年内开播的外国同名剧仍算有歧义。
+  const day = offset => new Date(Date.parse(netflixWeek) + offset * 86_400_000).toISOString().slice(0, 10);
+  const korean = { id: 302987, name: 'Gift', original_language: 'ko', origin_country: ['KR'], first_air_date: day(-8) };
+  const foreign = first_air_date => ({ id: 9, name: 'Gift', original_language: 'ja', origin_country: ['JP'], first_air_date });
+  assert.deepEqual(netflixTmdbCandidates({ title: 'Gift', season: 1 }, { results: [foreign('1997-04-16'), korean] }, netflixWeek), [302987]);
+  assert.deepEqual(netflixTmdbCandidates({ title: 'Gift', season: 1 }, { results: [korean, foreign(day(-300))] }, netflixWeek), []);
+  assert.deepEqual(netflixTmdbCandidates({ title: 'Gift', season: null }, { results: [foreign('1997-04-16'), korean] }, netflixWeek), []);
+  assert.deepEqual(netflixTmdbCandidates({ title: 'Gift', season: 1 }, { results: [foreign('1997-04-16'), { ...korean, first_air_date: day(-400) }] }, netflixWeek), []);
   assert.throws(() => netflixTmdbCandidates({ title: 'Tantara', season: 1 }, { results: 'bad' }, netflixWeek));
 });
 

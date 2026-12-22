@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
+import { showGenres } from './show-facts.mjs';
 
 const source = readFileSync(new URL('./scrape.mjs', import.meta.url), 'utf8');
 const ai = source.slice(source.indexOf('const OPENROUTER_API'), source.indexOf('const AI_DESCRIPTION_CACHE_VERSION'));
@@ -10,7 +11,7 @@ const fixtureNow = Date.parse('2026-12-04T00:00:00Z');
 const ok = (ids, extra = {}) => ({
   ok: true, json: async () => ({ model: 'example/test:free', choices: [{
     message: { content: JSON.stringify({ results: ids.map(id => ({
-      id, recommendationScore100: 80, recommendationLevel: 'strong', r: 'fixture', ...extra,
+      id, recommendationScore100: 80, recommendationLevel: 'strong', r: '测试理由', ...extra,
     })) }) },
   }] }),
 });
@@ -25,7 +26,7 @@ function fixture(handler) {
   const logs = [];
   const api = runInNewContext(ai + '\n({ planAIScoreBatches, aiScoreShows, aiEvaluateDiscovery, aiRunStatus, resetAIRunState, callModelsAPI, isUsableAIScore, aiScoreInputHash, AI_SCORE_CACHE_VERSION, setAIPreferredModel, preferredModel: () => _aiPreferredModel })', {
     Date: class extends Date { static now() { return now; } },
-    DAY_MS: DAY,
+    DAY_MS: DAY, showGenres,
     AI_BATCH_DELAY: 1000,
     sleep: async ms => { now += ms; },
     safeText: (v, n) => String(v ?? '').trim().slice(0, n),
@@ -41,7 +42,7 @@ function fixture(handler) {
       const body = JSON.parse(options.body);
       const { json_schema: schema } = body.response_format ?? {};
       const ids = schema?.schema.properties.results.items.properties.id.enum ?? [];
-      requests.push({ name: schema?.name, ids: Array.from(ids), model: body.model, reasoning: body.reasoning });
+      requests.push({ maxTokens: body.max_tokens, name: schema?.name, ids: Array.from(ids), model: body.model, reasoning: body.reasoning });
       return handler({ ids, requests, schema, elapse: ms => { now += ms; } });
     },
   });
@@ -133,7 +134,7 @@ test('ordinary scoring stops starting new batches once the eight-minute shared b
   }
 });
 
-const scoreRow = id => ({ id, recommendationScore100: 80, recommendationLevel: 'strong', r: 'fixture' });
+const scoreRow = id => ({ id, recommendationScore100: 80, recommendationLevel: 'strong', r: '测试理由' });
 // A reply cut off by max_tokens: `complete` rows are fully written, the next one stops mid-string.
 const cutOff = (ids, complete, extra = {}) => {
   const text = JSON.stringify({ results: ids.map(scoreRow) });
@@ -166,7 +167,7 @@ test('a single title that is always cut off ends after its normal retries and ke
   const { api, requests } = fixture(({ ids }) => cutOff(ids, 0));
   const [old] = items(1);
   Object.assign(old, {
-    aiScoredAt: new Date(fixtureNow - 12 * DAY).toISOString(),
+    aiScoredAt: new Date(fixtureNow - 28 * DAY).toISOString(),
     aiScore: 73, aiScoreVersion: api.AI_SCORE_CACHE_VERSION, aiScoreInputHash: api.aiScoreInputHash(old),
   });
   assert.equal((await api.aiScoreShows([old])).size, 0);
@@ -195,7 +196,7 @@ test('a model seen thinking is asked to think less when called by name, but neve
 });
 
 test('salvaging a cut-off reply is not fooled by braces, brackets or quotes inside reasons', async () => {
-  const tricky = 'a "quoted" } ] { reason\\';
+  const tricky = '理由 "quoted" } ] { reason\\';
   const { api, requests } = fixture(({ ids, requests }) => {
     if (requests.length > 1) return ok(ids);
     const text = JSON.stringify({ results: ids.map(id => ({ ...scoreRow(id), r: tricky })) });
@@ -223,6 +224,8 @@ test('a pinned model that still spends the whole output on thinking after being 
   assert.equal(named.length, 2, 'one unlimited try, one try with the reasoning limit, then no more');
   assert.equal(named[0].reasoning, undefined);
   assert.deepEqual(named[1].reasoning, { effort: 'low', exclude: true });
+  assert.deepEqual(named[1].ids, named[0].ids, 'the batch was not the problem, so it is not split before the model gets more room');
+  assert.ok(named[1].maxTokens > named[0].maxTokens);
   assert.equal(api.preferredModel(), 'example/writer:free', 'the model that actually wrote results is pinned instead');
   api.setAIPreferredModel(thinker);
   assert.equal(api.preferredModel(), '', 'the overthinking model cannot be pinned again this run');
@@ -246,4 +249,58 @@ test('a model that writes most of its answer before a cutoff keeps its pin', asy
   assert.equal((await api.aiScoreShows(items(6))).size, 6);
   assert.ok(requests.every(request => request.model === model));
   assert.equal(api.preferredModel(), model);
+});
+
+test('batches grow back once a reply fits, so one bad reply does not leave the whole run at one title per request', async () => {
+  const { api, requests } = fixture(({ ids, requests }) => requests.length === 1
+    ? cutOff(ids, 1, { model: 'example/thinker:free' })
+    : ok(ids));
+  assert.equal((await api.aiScoreShows(items(40))).size, 40);
+  assert.deepEqual(requests.map(request => request.ids.length), [10, 1, 2, 4, 5, 5, 5, 5, 5, 5, 2],
+    'growth stops at half the size this model could not finish');
+});
+
+test('a model that needs room to think gets a larger output cap and then scores whole batches', async () => {
+  const thinker = 'example/thinker:free';
+  const { api, requests } = fixture(({ ids, requests }) => {
+    const usage = { completion_tokens: 4096, completion_tokens_details: { reasoning_tokens: 4096 } };
+    if (requests.at(-1).maxTokens <= 4096) return { ok: true, json: async () => ({ model: thinker, usage, choices: [{ finish_reason: 'length', message: { content: '' } }] }) };
+    const reply = ok(ids);
+    return { ok: true, json: async () => ({ ...(await reply.json()), model: thinker, usage }) };
+  });
+  api.setAIPreferredModel(thinker);
+  assert.equal((await api.aiScoreShows(items(30))).size, 30);
+  assert.deepEqual(requests.map(request => request.ids.length), [10, 10, 10, 10]);
+  assert.equal(api.preferredModel(), thinker);
+});
+
+test('an English reason is never published, but an explicit admission decision still counts', async () => {
+  const { api } = fixture(({ ids, schema }) => ok(ids, { r: 'Rom-com, 8.1, fun romance.', ...(schema.name === 'iyf_discovery' ? { ok: false } : {}) }));
+  assert.equal((await api.aiScoreShows(items(2))).size, 0);
+  const decisions = [];
+  api.resetAIRunState();
+  await api.aiEvaluateDiscovery(items(1), { onDecision: (show, decision) => decisions.push(decision) });
+  assert.deepEqual(decisions.map(({ ok, reason }) => [ok, reason]), [[false, '']]);
+});
+
+test('admission leaves its second request to the router when the pinned model only thinks', async () => {
+  const thinker = 'example/thinker:free';
+  const { api, requests } = fixture(({ ids, requests }) => requests.at(-1).model === thinker
+    ? { ok: true, json: async () => ({ model: thinker, usage: { completion_tokens: 4096, completion_tokens_details: { reasoning_tokens: 4096 } },
+      choices: [{ finish_reason: 'length', message: { content: '' } }] }) }
+    : ok(ids, { ok: true }));
+  api.setAIPreferredModel(thinker);
+  assert.equal((await api.aiEvaluateDiscovery(items(5))).length, 5);
+  assert.deepEqual(requests.map(request => request.model), [thinker, 'openrouter/free']);
+});
+
+test('one row written under the old cap does not shrink batches once the model gets more room', async () => {
+  const thinker = 'example/thinker:free';
+  const usage = { completion_tokens: 4096, completion_tokens_details: { reasoning_tokens: 3900 } };
+  const { api, requests } = fixture(({ ids, requests }) => requests.at(-1).maxTokens <= 4096
+    ? cutOff(ids, 1, { model: thinker, usage })
+    : ok(ids));
+  api.setAIPreferredModel(thinker);
+  assert.equal((await api.aiScoreShows(items(31))).size, 31);
+  assert.deepEqual(requests.map(request => request.ids.length), [10, 10, 10, 10]);
 });

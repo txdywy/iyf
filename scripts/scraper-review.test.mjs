@@ -64,7 +64,7 @@ function loadHelpers({
         getHomepageCategoryCoverage, isHomepageHealthy,
         seedSeasonOf, findLiveTitleMatch, sameSeedShowIdentity, isTruncatedDescription, isWikipediaBroadcastLede,
         seedDescriptionOf, previousAdoptedSeasons, clearUnverifiedVarietySeasonMetadata,
-        isUsableAIScore, clearStaleAIScore, rememberFirstPublishTime, TMDB_VARIETY_DISCOVERY,
+        isUsableAIScore, clearStaleAIScore, blendAIScore, rememberFirstPublishTime, TMDB_VARIETY_DISCOVERY,
       };
     `;
   vm.createContext(context);
@@ -4090,9 +4090,10 @@ test('an expired but unchanged AI score keeps ranking until a refresh succeeds, 
   const { helpers, setNow } = loadHelpers();
   setNow('2026-11-19T00:00:00Z');
   const show = { id: 'ai-keep', title: '保留旧分测试', year: 2026, contentType: '爱情', description: '一段来源简介。', aiScore: 90,
-    aiReason: '旧理由', aiScoreVersion: helpers.AI_SCORE_CACHE_VERSION, aiScoredAt: '2026-11-09T00:00:00Z' };
+    aiReason: '旧理由', aiScoreVersion: helpers.AI_SCORE_CACHE_VERSION, aiScoredAt: '2026-10-22T00:00:00Z' };
   show.aiScoreInputHash = helpers.aiScoreInputHash(show);
-  assert.equal(helpers.isFreshAIScore(show), false, 'ten days old is due for a refresh');
+  assert.equal(helpers.isFreshAIScore({ ...show, aiScoredAt: '2026-11-06T00:00:00Z' }), true, 'an unchanged input is not re-scored within two weeks');
+  assert.equal(helpers.isFreshAIScore(show), false, 'four weeks old is due for a refresh');
   assert.equal(helpers.isUsableAIScore(show), true, 'but still usable for ranking if the refresh fails');
   assert.equal(helpers.clearStaleAIScore(show), false);
   assert.equal(show.aiScore, 90);
@@ -4981,4 +4982,15 @@ test('a show first seen before its first recorded upload is not scored below one
   const known = { year: 2026, playCount: 6000000, publishTime: '2026-09-20T10:00:00Z', firstSeenAt: '2026-08-20T10:00:00Z' };
   const yearOnly = { year: 2026, playCount: 6000000, publishTime: '2026-01-01T00:00:00' };
   assert.ok(helpers.calculateYfspHotness(known).hotnessScore >= helpers.calculateYfspHotness(yearOnly).hotnessScore);
+});
+
+test('re-scoring an unchanged input averages with the previous score instead of jumping', () => {
+  const { helpers, setNow } = loadHelpers();
+  setNow('2026-11-19T00:00:00Z');
+  const show = { id: 'blend', title: '平均', year: 2026, contentType: '爱情', aiScore: 90,
+    aiScoreVersion: helpers.AI_SCORE_CACHE_VERSION, aiScoredAt: '2026-10-22T00:00:00Z' };
+  show.aiScoreInputHash = helpers.aiScoreInputHash(show);
+  assert.equal(helpers.blendAIScore(show, { score: 40, inputHash: show.aiScoreInputHash }), 65);
+  assert.equal(helpers.blendAIScore(show, { score: 40, inputHash: 'changed' }), 40);
+  assert.equal(helpers.blendAIScore({ ...show, aiScoredAt: '2026-10-01T00:00:00Z' }, { score: 40, inputHash: show.aiScoreInputHash }), 40);
 });
