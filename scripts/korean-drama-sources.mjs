@@ -259,26 +259,33 @@ const netflixRowKey = row => JSON.stringify([row.title, row.season]);
 
 // 第一季或未标季号的行只认两年内开播的剧集，免得老韩剧借同名外国剧上榜。
 const NETFLIX_FIRST_SEASON_MAX_AGE_DAYS = 730;
+const NETFLIX_NEW_SERIES_MAX_AGE_DAYS = 120;
 
 // TMDB 英文搜索结果里，只有同名（英文名或原名完全一致）、韩国出品、榜单周前已开播的剧集算候选。
-// 同名剧里只要有一部别国剧集在榜单周前开播（比如日本翻拍版），这一行就无法判断是哪部，整行不收。
+// 同名剧里若有别国剧集可能就是上榜的那部（比如日本翻拍版），这一行无法判断是哪部，整行不收；
+// 只有别国同名剧都开播两年以上、而韩剧在榜单周前 120 天内刚开播时，才认定是这部新韩剧。
 export function netflixTmdbCandidates(row, data, weekEnd) {
   if (data === null) return [];
   if (!record(data) || !Array.isArray(data.results)) throw new Error('TMDB search returned invalid data');
   const want = keyOf(row.title);
   const earliest = row.season === 1 || row.season === null
     ? dateKey(Date.parse(weekEnd) - NETFLIX_FIRST_SEASON_MAX_AGE_DAYS * DAY) : '';
-  const ids = [];
+  const newest = dateKey(Date.parse(weekEnd) - NETFLIX_NEW_SERIES_MAX_AGE_DAYS * DAY);
+  const candidates = [];
+  let hasOldForeign = false;
   for (const result of data.results) {
     if (!record(result) || !positiveInt(result.id) || (result.media_type !== undefined && result.media_type !== 'tv')) continue;
     if (![result.name, result.original_name].some(name => keyOf(name) === want)) continue;
     if (!validDay(result.first_air_date) || result.first_air_date > weekEnd) continue;
     const korean = result.original_language === 'ko' ||
       (Array.isArray(result.origin_country) && result.origin_country.includes('KR'));
-    if (!korean) return [];
-    if (result.first_air_date >= earliest && !ids.includes(result.id)) ids.push(result.id);
+    if (!korean) {
+      if (!earliest || result.first_air_date >= earliest) return [];
+      hasOldForeign = true;
+    } else if (result.first_air_date >= earliest) candidates.push(result);
   }
-  return ids.slice(0, MAX_NETFLIX_TMDB_IDS);
+  const ids = candidates.filter(result => !hasOldForeign || result.first_air_date >= newest).map(result => result.id);
+  return [...new Set(ids)].slice(0, MAX_NETFLIX_TMDB_IDS);
 }
 
 // 给最新一期 Netflix 周榜的每一行查 TMDB 候选 ID。同一周已查过的行沿用结果，查询失败的行留到下一轮再查。
