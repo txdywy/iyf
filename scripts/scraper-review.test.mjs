@@ -48,7 +48,7 @@ function loadHelpers({
         scoreKDrama, scoreVariety, isEligibleKDrama, removeHardExcludedKDrama,
         aiEnhanceDescriptions, findLiveTitleMatch, scoreYfspCandidate,
         searchYfspTitle, verifyYfspUrl, searchDoubanSubject, searchTMDBImage,
-        enrichMissingYfspLinks, restorePreviousCategory, normalizeItem,
+        enrichMissingYfspLinks, restorePreviousCategory, normalizeItem, normalizeCatalogRows, retireOutdatedVariety, admitsVariety,
         applyLiveFields, applyYfspSearchFields, mergePreviousShowState, sameShowIdentity, main, loadPreviousShows, recalculateExistingData,
         enrichDescriptions, enrichCoversFromTMDB, enrichDoubanLinks, isReusableTMDBCoverCache, SEED_VARIETY,
         discoverNewKDramas, discoverNewVariety, assertOutputContinuity, normalizeOutputShow, isRenderableShow, SEED_KDRAMAS,
@@ -1127,11 +1127,11 @@ test('the same source ID cannot transfer old metadata across explicit identity c
 
 test('malformed discovery and metadata rows cannot hide later valid results', async () => {
   const variety = loadHelpers({ fetchImpl: async () => response({ data: { info: [{ result: [
-    { title: {}, atypeName: '综艺', regional: '大陆' },
-    { title: '容错旅行测试综艺', atypeName: '综艺', regional: '大陆', postTime: '2026-08-01', score: 8, hot: 100000, contxt: 'valid-variety' },
+    { title: {}, atypeName: '电视剧', regional: '韩国' },
+    { title: '容错旅行测试剧', atypeName: '电视剧', regional: '韩国', postTime: '2026-08-01', score: 8, hot: 100000, contxt: 'valid-drama' },
   ] }] } }) });
-  const discovered = await variety.helpers.discoverNewVariety(new Map(), new Map());
-  assert.deepEqual(Array.from(discovered, show => show.id), ['valid-variety']);
+  const discovered = await variety.helpers.discoverNewKDramas(new Map(), new Map());
+  assert.deepEqual(Array.from(discovered, show => show.id), ['valid-drama']);
 
   const douban = loadHelpers({ fetchImpl: async () => response([null,
     { id: '123450', title: '容错元数据测试剧', year: { toString: 'invalid' } },
@@ -1203,23 +1203,18 @@ test('Unicode text limits preserve complete characters and malformed titles cann
   assert.ok(queries.every(query => query.isWellFormed()), 'free text must be repaired before it reaches URI encoding');
 });
 
-for (const kind of ['korean', 'variety']) {
-  test(`a malformed ${kind} discovery identifier cannot hide later valid rows`, async () => {
-    const korean = kind === 'korean';
-    const candidate = {
-      atypeName: korean ? '电视剧' : '综艺', regional: korean ? '韩国' : '大陆',
-      postTime: '2026-08-01', score: 8, hot: 100000,
-    };
-    const { helpers } = loadHelpers({ fetchImpl: async () => response({ data: { info: [{ result: [
-      { ...candidate, title: `损坏编码${kind}`, contxt: 'bad\ud800' },
-      { ...candidate, title: `正常节目${kind}`, contxt: `valid-${kind}` },
-    ] }] } }) });
-    const discovered = korean
-      ? await helpers.discoverNewKDramas(new Map(), new Map())
-      : await helpers.discoverNewVariety(new Map(), new Map());
-    assert.deepEqual(Array.from(discovered, show => show.id), [`valid-${kind}`]);
-  });
-}
+test('a malformed discovery identifier cannot hide later valid rows', async () => {
+  const candidate = { atypeName: '电视剧', regional: '韩国', postTime: '2026-08-01', score: 8, hot: 100000 };
+  const { helpers } = loadHelpers({ fetchImpl: async () => response({ data: { info: [{ result: [
+    { ...candidate, title: '损坏编码剧', contxt: 'bad\ud800' },
+    { ...candidate, title: '正常节目剧', contxt: 'valid' },
+  ] }] } }) });
+  assert.deepEqual(Array.from(await helpers.discoverNewKDramas(new Map(), new Map()), show => show.id), ['valid']);
+  const rows = helpers.normalizeCatalogRows([
+    catalogRow('bad\ud800', '损坏编码综艺', '综艺', '大陆'), catalogRow('valid', '正常综艺', '综艺', '大陆'),
+  ], { mediaType: '综艺', regional: '大陆' });
+  assert.deepEqual(Array.from(rows, show => show.id), ['valid']);
+});
 
 for (const withAI of [false, true]) {
   test(`sourced hard exclusions survive longer TMDB descriptions ${withAI ? 'before AI discovery' : 'without AI'}`, async () => {
@@ -2365,11 +2360,10 @@ test('shared discovery monitoring preserves legacy drama entries and distinct so
       '2026-09-29': oldDay,
       '2026-09-30': { timestamp: '2026-09-30T00:00:00Z', totalFound: 1, shows: [legacy] },
     }) },
-    fetchImpl: async () => response({ data: { info: [{ result: ['大陆', '韩国'].map((regional, index) => ({
-      title: legacy.title, atypeName: '综艺', regional, postTime: '2026-08-01', score: 8, hot: 100000, contxt: `regional-${index}`,
-    })) }] } }),
   });
-  const candidates = await helpers.discoverNewVariety(new Map(), new Map());
+  const live = ['大陆', '韩国'].map((regional, index) => helpers.normalizeItem(catalogRow(`regional-${index}`, legacy.title, '综艺', regional,
+    { publishTime: '2026-08-01T00:00:00Z', score: '8', playCount: 100000 })));
+  const candidates = helpers.discoverNewVariety(new Map(live.map(show => [show.id, show])), new Map());
   assert.equal(candidates.length, 2, 'same-title variety shows from different regions retain separate identities');
   const history = JSON.parse(files.get(join(dataDir, 'discovery.json')));
   assert.equal(history['2026-09-30'].totalFound, 3, 'legacy Korean drama and both regional varieties remain separate');
@@ -2403,12 +2397,13 @@ test('variety discovery cannot overwrite a current-year seed with the same media
     description: '上轮可靠来源节目简介。', descriptionSource: 'tmdb', isSerial: true,
   };
   const known = new Map([[existing.id, existing]]);
-  const raw = { title: existing.title, regional: '大陆', atypeName: '综艺', postTime: '2022-01-01', lastName: '更新到20261003', score: 8, hot: 200000, contxt: existing.id };
-  const { helpers } = loadHelpers({ fetchImpl: async () => response({ data: { info: [{ result: [
-    raw, { ...raw, title: '新综艺第2季', postTime: '2026-08-01', contxt: 'new-season' },
-    { ...raw, title: '新综艺第二季', postTime: '2026-08-01', contxt: 'new-season' },
-  ] }] } }) });
-  const discovered = await helpers.discoverNewVariety(new Map(), known);
+  const { helpers } = loadHelpers();
+  const live = new Map([
+    catalogRow('hello-other-id', existing.title, '综艺', '大陆', { date: '2022-01-01T00:00:00', updateStatus: '更新到20260926', playCount: 200000 }),
+    catalogRow('new-season', '新综艺第2季', '综艺', '大陆', { playCount: 200000 }),
+    catalogRow('new-season-copy', '新综艺第二季', '综艺', '大陆', { playCount: 200000 }),
+  ].map(row => [row.mediaKey, helpers.normalizeItem(row)]));
+  const discovered = helpers.discoverNewVariety(live, known);
   for (const show of discovered) known.set(show.id, show);
   assert.equal(known.get(existing.id), existing);
   assert.equal(known.get(existing.id).year, 2026);
@@ -2840,29 +2835,26 @@ test('search fallback rotates past repeated misses and gives ongoing shows a one
   assert.equal(new Set(requested).size, 30);
 });
 
-for (const kind of ['KDrama', 'variety']) {
-  test(`${kind} discovery renews an exact source ID and ignores older same-title editions`, async () => {
-    const isVariety = kind === 'variety';
-    const mediaType = isVariety ? '综艺' : '电视剧';
-    const regional = isVariety ? '大陆' : '韩国';
-    const existing = { id: 'known-id', title: '同名老节目', year: 2018, mediaType, regional, lastLiveAt: '2026-08-01T00:00:00Z' };
-    const aliasOnly = { id: 'alias-only', title: '另一档节目', year: 2024, mediaType, regional, lastLiveAt: '2026-08-01T00:00:00Z' };
-    const row = { title: existing.title, regional, atypeName: mediaType, postTime: '2018-03-01', score: 8.5, hot: 200000, contxt: existing.id };
-    const { helpers, files } = loadHelpers({ fetchImpl: async () => response({ data: { info: [{ result: [
-      row,
-      { ...row, contxt: 'older-edition', postTime: '2021-01-01' },
-      { ...row, contxt: 'current-edition', postTime: '2026-08-01' },
-      { ...row, title: aliasOnly.title, contxt: 'alias-other-id', postTime: '2024-01-01' },
-    ] }] } }) });
-    const known = new Map([[existing.id, existing], [aliasOnly.id, aliasOnly]]);
-    const discovered = await (isVariety ? helpers.discoverNewVariety(new Map(), known) : helpers.discoverNewKDramas(new Map(), known));
-    assert.equal(existing.lastLiveAt, '2026-09-30T04:00:00.000Z', 'the same source ID proves the card is still live');
-    assert.equal(aliasOnly.lastLiveAt, '2026-08-01T00:00:00Z', 'a different source ID with a matching title is not proof');
-    assert.deepEqual(Array.from(discovered, show => show.id), ['current-edition']);
-    const history = JSON.parse(files.get(join(dataDir, 'discovery.json')))['2026-09-30'];
-    assert.deepEqual(history.shows.map(show => show.year), [2026], 'an older same-title edition is not rediscovered every run');
-  });
-}
+test('KDrama discovery renews an exact source ID and ignores older same-title editions', async () => {
+  const mediaType = '电视剧';
+  const regional = '韩国';
+  const existing = { id: 'known-id', title: '同名老节目', year: 2018, mediaType, regional, lastLiveAt: '2026-08-01T00:00:00Z' };
+  const aliasOnly = { id: 'alias-only', title: '另一档节目', year: 2024, mediaType, regional, lastLiveAt: '2026-08-01T00:00:00Z' };
+  const row = { title: existing.title, regional, atypeName: mediaType, postTime: '2018-03-01', score: 8.5, hot: 200000, contxt: existing.id };
+  const { helpers, files } = loadHelpers({ fetchImpl: async () => response({ data: { info: [{ result: [
+    row,
+    { ...row, contxt: 'older-edition', postTime: '2021-01-01' },
+    { ...row, contxt: 'current-edition', postTime: '2026-08-01' },
+    { ...row, title: aliasOnly.title, contxt: 'alias-other-id', postTime: '2024-01-01' },
+  ] }] } }) });
+  const known = new Map([[existing.id, existing], [aliasOnly.id, aliasOnly]]);
+  const discovered = await helpers.discoverNewKDramas(new Map(), known);
+  assert.equal(existing.lastLiveAt, '2026-09-30T04:00:00.000Z', 'the same source ID proves the card is still live');
+  assert.equal(aliasOnly.lastLiveAt, '2026-08-01T00:00:00Z', 'a different source ID with a matching title is not proof');
+  assert.deepEqual(Array.from(discovered, show => show.id), ['current-edition']);
+  const history = JSON.parse(files.get(join(dataDir, 'discovery.json')))['2026-09-30'];
+  assert.deepEqual(history.shows.map(show => show.year), [2026], 'an older same-title edition is not rediscovered every run');
+});
 
 test('a reused source ID in a new season does not renew the old season card', async () => {
   const existing = { id: 'reused-season-id', title: '续期测试第1季', year: 2024, mediaType: '电视剧',
@@ -3641,6 +3633,7 @@ test('the paginated catalog is the primary source, fills known cards and stops r
         const region = parsed.searchParams.get('ids').split(',')[2];
         const drama = parsed.searchParams.get('titleid') === 'drama';
         const page = parsed.searchParams.get('page');
+        if (!drama && (page !== '1' || !parsed.searchParams.get('ids').startsWith('0,'))) return response({ ret: 200, data: { list: [] } });
         if (drama && region === '5') {
           const rows = Array.from({ length: 20 }, (_, i) => catalogRow(`kd${page}-${i}`, `目录韩剧${page}-${i}`, '电视剧', '韩国'));
           if (page === '1') rows.push(catalogRow('fill77', '目录补链剧', '电视剧', '韩国'));
@@ -3669,6 +3662,78 @@ test('the paginated catalog is the primary source, fills known cards and stops r
   assert.equal(published.otherDramas.some(show => show.title === '错误地区剧'), false, 'a mismatched-region page is discarded');
   const homepageRequests = requests.filter(url => url.pathname.endsWith('/index'));
   assert.ok(homepageRequests.length <= 6, `repeated homepage pages stop early (made ${homepageRequests.length} requests)`);
+});
+
+test('new variety comes from recent, well received catalog rows, one edition per series', () => {
+  const { helpers } = loadHelpers({ date: '2026-12-22T00:00:00Z' });
+  const finished = { updateStatus: '全集', isSerial: false, date: '2026-01-01T00:00:00', publishTime: '2026-05-13T04:00:00Z', contentType: '真人秀' };
+  const airing = { publishTime: '2026-12-20T04:00:00Z', updateStatus: '更新到20261220', contentType: '真人秀' };
+  const live = new Map([
+    catalogRow('evergreen', '常青综艺', '综艺', '韩国', airing),
+    catalogRow('unrated-new', '刚开播综艺', '综艺', '大陆', { ...airing, score: '', playCount: 600 }),
+    catalogRow('hit', '热门综艺第4季', '综艺', '大陆', finished),
+    catalogRow('hit-old', '热门综艺第3季', '综艺', '大陆', finished),
+    catalogRow('known-old', '已有综艺第2季', '综艺', '大陆', finished),
+    catalogRow('same-year-first', '同年综艺', '综艺', '大陆', finished),
+    catalogRow('same-year-second', '同年综艺第2季', '综艺', '大陆', finished),
+    catalogRow('unrated-finished', '没人评分的综艺', '综艺', '大陆', { ...finished, score: '' }),
+    catalogRow('weak', '低分综艺', '综艺', '大陆', { ...airing, score: '6.1', playCount: 7000000 }),
+    catalogRow('gala', '春节晚会', '综艺', '大陆', { ...airing, contentType: '晚会' }),
+    catalogRow('cut', '热门综艺纯享版', '综艺', '大陆', airing),
+    catalogRow('old', '前年综艺', '综艺', '大陆', { ...finished, date: '2024-01-01T00:00:00', publishTime: '2024-08-01T00:00:00Z' }),
+  ].map(row => [row.mediaKey, helpers.normalizeItem(row)]));
+  const known = new Map([['k', { id: 'k', title: '已有综艺第3季', year: 2026, mediaType: '综艺', regional: '大陆' }]]);
+  const ids = Array.from(helpers.discoverNewVariety(live, known), show => show.id).sort();
+  assert.deepEqual(ids, ['evergreen', 'hit', 'same-year-second', 'unrated-new']);
+});
+
+test('new variety is added at most 40 at a time, best first', () => {
+  const { helpers } = loadHelpers({ date: '2026-12-22T00:00:00Z' });
+  const rows = Array.from({ length: 50 }, (_, i) => helpers.normalizeItem(catalogRow(`v${i}`, `节目${'甲乙丙丁戊己庚辛壬癸'[i % 10]}${'子丑寅卯辰'[Math.floor(i / 10)]}`, '综艺', '大陆',
+    { publishTime: '2026-12-20T04:00:00Z', score: i < 10 ? '7.5' : '9' })));
+  const added = helpers.discoverNewVariety(new Map(rows.map(show => [show.id, show])), new Map());
+  assert.equal(added.length, 40);
+  assert.ok(added.every(show => show.score === 9), 'the ten weakest wait for the next run');
+});
+
+test('long finished variety retires while classics, acclaimed and still running shows stay', () => {
+  const { helpers } = loadHelpers({ date: '2026-12-22T00:00:00Z' });
+  const base = { mediaType: '综艺', regional: '大陆', score: 7.5, playCount: 1000000, isComplete: true, lastLiveAt: '2026-12-21T00:00:00Z' };
+  const shows = new Map([
+    ['old', { ...base, title: '老综艺', year: 2022, updateStatus: '20221130集全', publishTime: '2022-01-01T00:00:00' }],
+    ['reuploaded', { ...base, title: '重新上架的老综艺', year: 2019, updateStatus: '20190601集全', publishTime: '2026-12-20T04:00:00Z' }],
+    ['last-year', { ...base, title: '去年综艺', year: 2025, updateStatus: '全集', publishTime: '2025-01-01T00:00:00' }],
+    ['long-running', { ...base, title: '播了十年的综艺', year: 2014, updateStatus: '20250829集全' }],
+    ['airing', { ...base, title: '仍在更新', year: 2015, isComplete: false, isSerial: true, updateStatus: '更新到20261220' }],
+    ['classic', { ...base, title: '经典', year: 2015, isClassic: true }],
+    ['acclaimed', { ...base, title: '口碑综艺', year: 2022, score: 9.6, updateStatus: '20230408集全' }],
+    ['no-year', { ...base, title: '年份未知', year: 0 }],
+  ]);
+  helpers.retireOutdatedVariety(shows);
+  assert.deepEqual([...shows.keys()], ['last-year', 'long-running', 'airing', 'classic', 'acclaimed', 'no-year']);
+});
+
+test('an older same-title listing does not take over a known card whose own listing is still live', async () => {
+  const previous = { lastUpdated: '2026-12-21T00:00:00Z', stats: { totalScraped: 30 }, koreanDramas: [], otherDramas: [],
+    chineseVariety: [{ id: 'current', title: '唱将', year: 2026, mediaType: '综艺', regional: '大陆', category: 'variety', score: 0, playCount: 60000,
+      isSerial: true, updateStatus: '更新到20261211', publishTime: '2026-12-11T00:00:00Z', yfspUrl: 'https://www.kubb.tv/play/current',
+      coverImg: 'https://static.kubb.tv/current.jpg', scrapedAt: '2026-12-21T00:00:00Z', lastLiveAt: '2026-12-21T00:00:00Z' }] };
+  const { helpers, files } = loadHelpers({
+    date: '2026-12-22T00:00:00Z', initialFiles: { [join(dataDir, 'shows.json')]: JSON.stringify(previous) },
+    fetchImpl: async url => {
+      const parsed = new URL(url);
+      if (!parsed.pathname.endsWith('/getconditionfilterdata')) return response(null, { status: 404 });
+      const [, , region] = parsed.searchParams.get('ids').split(',');
+      if (parsed.searchParams.get('titleid') !== 'variety' || region !== '1' || parsed.searchParams.get('page') !== '1') return response({ data: { list: [] } });
+      return response({ data: { list: [
+        catalogRow('older', '唱将', '综艺', '大陆', { date: '2025-01-01T00:00:00', publishTime: '2026-01-25T00:00:00Z', updateStatus: '全集', score: '8.7', playCount: 450000 }),
+        catalogRow('current', '唱将2026', '综艺', '大陆', { date: '2026-01-01T00:00:00', publishTime: '2026-12-18T00:00:00Z', updateStatus: '更新到20261218', score: '', playCount: 63000 }),
+      ] } });
+    },
+  });
+  await helpers.main();
+  const cards = JSON.parse(files.get(join(dataDir, 'shows.json'))).chineseVariety.filter(show => show.title === '唱将');
+  assert.deepEqual(cards.map(show => [show.id, show.updateStatus]), [['current', '更新到20261218']]);
 });
 
 test('homepage health cannot borrow Korean dramas from catalogue rows with reused IDs', async () => {
@@ -4951,14 +5016,14 @@ test('a year placeholder does not erase the last known episode date', () => {
 });
 
 test('keyword renewal refreshes the numbers of the card it renews', async () => {
-  const existing = { id: 'old-variety', title: '老综艺', year: 2019, mediaType: '综艺', regional: '大陆',
+  const existing = { id: 'old-drama', title: '老韩剧', year: 2019, mediaType: '电视剧', regional: '韩国',
     score: 7, playCount: 100, lastLiveAt: '2026-08-16T04:00:00.000Z' };
-  const row = { title: '老综艺', regional: '大陆', atypeName: '综艺', postTime: '2019-01-01T00:00:00',
-    score: 7.6, hot: 2500, contxt: existing.id, lastName: '20190601', cidMapper: '0,1,5,39' };
+  const row = { title: '老韩剧', regional: '韩国', atypeName: '电视剧', postTime: '2019-01-01T00:00:00',
+    score: 7.6, hot: 2500, contxt: existing.id, lastName: '16', cidMapper: '0,1,4,133' };
   const { helpers } = loadHelpers({ fetchImpl: async () => response({ data: { info: [{ result: [row] }] } }) });
-  await helpers.discoverNewVariety(new Map(), new Map([[existing.id, existing]]));
+  await helpers.discoverNewKDramas(new Map(), new Map([[existing.id, existing]]));
   assert.equal(existing.lastLiveAt, '2026-09-30T04:00:00.000Z');
-  assert.deepEqual([existing.score, existing.playCount, existing.cidMapper], [7.6, 2500, '真人秀']);
+  assert.deepEqual([existing.score, existing.playCount, existing.cidMapper], [7.6, 2500, '喜剧']);
 });
 
 test('variety keywords are capped and a poorly rated show cannot outrank a well rated one on synopsis alone', () => {

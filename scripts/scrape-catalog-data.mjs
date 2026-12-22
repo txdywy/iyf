@@ -99,10 +99,9 @@ export const SEED_VARIETY = [
   // ── 户外竞技/游戏搞笑 ──
   { id:'seed_var_2026_01', title:'奔跑吧', year:2026, score:7.5, playCount:500000, contentType:'真人秀·竞技·搞笑', actor:'李晨,郑恺,沙溢,白鹿,范丞丞,周深', description:'经典户外竞技真人秀,欢乐撕名牌大战,2026全新季爆笑回归。', totalEpisodes:0, isComplete:false, currentEpisode:0, regional:'大陆', lang:'国语', isSerial:true, updateMsg:'周五' },
   { id:'seed_var_2026_02', title:'王牌对王牌', year:2026, score:7.8, playCount:450000, contentType:'真人秀·游戏·搞笑', actor:'沈腾,贾玲,关晓彤,华晨宇,宋亚轩', description:'经典室内游戏综艺,沈腾贾玲的爆笑组合,2026年笑闹继续。', totalEpisodes:0, isComplete:false, currentEpisode:0, regional:'大陆', lang:'国语', isSerial:true, updateMsg:'周六' },
-  { id:'seed_var_2026_03', title:'极限挑战', year:2026, score:7.2, playCount:350000, contentType:'真人秀·竞技·搞笑', actor:'黄渤,黄磊,罗志祥,张艺兴', description:'男人帮的极限挑战,笑料不断,2026新征程开启。', totalEpisodes:0, isComplete:false, currentEpisode:0, regional:'大陆', lang:'国语', isSerial:true },
+  // seed_var_2026_03/08/09/26（极限挑战、萌探探探案、青春环游记、我们的歌）已退役：来源里最新一季都已播完一年半以上；出新季时由分类列表收录。
+  // seed_var_2026_14/16/19/25/32（闪亮的日子、你好生活、喜剧大会、声生不息、奋斗吧人生）已退役：来源从未观测到，评分和播放量是手写的。
   { id:'seed_var_2026_07', title:'你好星期六', year:2026, score:7.6, playCount:380000, contentType:'真人秀·游戏·搞笑', actor:'何炅,檀健次,王鹤棣,秦霄贤,李雪琴', description:'快乐大本营精神续作,何炅带队,每期嘉宾互动游戏,轻松搞笑不断档。', totalEpisodes:0, isComplete:false, currentEpisode:0, regional:'大陆', lang:'国语', isSerial:true, updateMsg:'周六' },
-  { id:'seed_var_2026_08', title:'萌探探探案', year:2026, score:7.4, playCount:320000, contentType:'真人秀·推理·搞笑', actor:'孙红雷,沙溢,黄子韬,杨迪,宋亚轩', description:'萌探家族欢乐探案,沉浸式剧本杀+搞笑互动,笑到停不下来。', totalEpisodes:0, isComplete:false, currentEpisode:0, regional:'大陆', lang:'国语', isSerial:true },
-  { id:'seed_var_2026_09', title:'青春环游记', year:2026, score:7.3, playCount:290000, contentType:'真人秀·旅行·搞笑', actor:'贾玲,杨洋,范丞丞,杨迪,郎朗', description:'青春旅行团边走边玩,游戏环节爆笑连连,治愈又欢乐。', totalEpisodes:0, isComplete:false, currentEpisode:0, regional:'大陆', lang:'国语', isSerial:true },
 
   // ── 旅行/生活搞笑 ──
   { id:'seed_var_2026_04', title:'哈哈哈哈哈', year:2026, score:8.2, playCount:350000, contentType:'真人秀·旅行·搞笑', actor:'邓超,陈赫,鹿晗,范志毅,王勉', description:'五哈兄弟团欢乐旅行,公路喜剧+真实旅行,全程笑到停不下来。', totalEpisodes:0, isComplete:false, currentEpisode:0, regional:'大陆', lang:'国语', isSerial:true },
@@ -110,21 +109,16 @@ export const SEED_VARIETY = [
   { id:'seed_var_2026_11', title:'五十公里桃花坞', year:2026, score:7.5, playCount:260000, contentType:'真人秀·生活·搞笑', actor:'宋丹丹,汪苏泷,李雪琴,王鹤棣,孟子义', description:'明星群居社交实验,尴尬与欢乐齐飞,真实又好笑。', totalEpisodes:0, isComplete:false, currentEpisode:0, regional:'大陆', lang:'国语', isSerial:true },
   { id:'seed_var_2026_12', title:'种地吧', year:2026, score:8.5, playCount:420000, contentType:'真人秀·生活·搞笑', actor:'十个勤天,蒋敦豪,鹭卓,李耕耘', description:'十个年轻人真实种地,从播种到收获,热血又搞笑,治愈力满分。', totalEpisodes:0, isComplete:false, currentEpisode:0, regional:'大陆', lang:'国语', isSerial:true },
   { id:'seed_var_2026_13', title:'快乐的大人', year:2026, score:7.8, playCount:220000, contentType:'真人秀·生活·搞笑', actor:'沈月,王敬轩,吴宇恒,周彦辰', description:'沈月和她的朋友们的真实日常,友情治愈,笑料自然不做作。', totalEpisodes:0, isComplete:false, currentEpisode:0, regional:'大陆', lang:'国语', isSerial:true },
-  { id:'seed_var_2026_14', title:'闪亮的日子', year:2026, score:7.6, playCount:180000, contentType:'真人秀·生活·搞笑', actor:'陆虎,张远,王栎鑫,陈楚生,苏醒', description:'再就业男团日常记录,真实友情+搞笑互动,轻松下饭。', totalEpisodes:0, isComplete:false, currentEpisode:0, regional:'大陆', lang:'国语', isSerial:true },
   { id:'seed_var_2026_15', title:'快乐再出发', year:2026, score:8.3, playCount:310000, contentType:'真人秀·旅行·搞笑', actor:'陈楚生,苏醒,王栎鑫,张远,王铮亮,陆虎', description:'再就业男团的音乐旅行,熟人局的化学反应,笑中带泪的宝藏综艺。', totalEpisodes:0, isComplete:false, currentEpisode:0, regional:'大陆', lang:'国语', isSerial:true },
-  { id:'seed_var_2026_16', title:'你好生活', year:2026, score:7.4, playCount:200000, contentType:'真人秀·生活·搞笑', actor:'撒贝宁,尼格买提,康辉,李梓萌', description:'央视主持人团建综艺,慢生活+真诚对话,温馨又有趣。', totalEpisodes:0, isComplete:false, currentEpisode:0, regional:'大陆', lang:'国语', isSerial:true },
   { id:'seed_var_2026_18', title:'向往的生活', year:2026, score:8.3, playCount:400000, contentType:'真人秀·生活·搞笑', actor:'何炅,黄磊,彭昱畅,张子枫', description:'田园慢生活综艺,温馨治愈,笑料不断。', totalEpisodes:0, isComplete:false, currentEpisode:0, regional:'大陆', lang:'国语', isSerial:true },
 
   // ── 喜剧/脱口秀 ──
-  { id:'seed_var_2026_19', title:'喜剧大会', year:2026, score:7.5, playCount:210000, contentType:'喜剧·竞演·搞笑', actor:'郭麒麟,李诞,谢娜,大张伟', description:'喜剧人竞演舞台,sketch小品+即兴喜剧,笑声不断。', totalEpisodes:0, isComplete:false, currentEpisode:0, regional:'大陆', lang:'国语', isSerial:true },
   // seed_var_2026_20（脱口秀和TA的朋友们）已退役：没有可用封面，每轮富化后都被丢弃；实际节目以“第3季”条目收录。
   { id:'seed_var_2026_21', title:'喜人奇妙夜', year:2026, score:7.8, playCount:190000, contentType:'喜剧·竞演·搞笑', actor:'马东,黄渤,徐峥,于和伟', description:'一年一度喜剧大赛团队新作, Sketch喜剧竞演,创意与笑点齐飞。', totalEpisodes:0, isComplete:false, currentEpisode:0, regional:'大陆', lang:'国语', isSerial:true },
   { id:'seed_var_2026_22', title:'德云斗笑社', year:2026, score:7.4, playCount:280000, contentType:'喜剧·相声·搞笑', actor:'郭德纲,于谦,岳云鹏,烧饼,孟鹤堂', description:'德云社团综,相声竞演+游戏互动,德云男孩的快乐源泉。', totalEpisodes:0, isComplete:false, currentEpisode:0, regional:'大陆', lang:'国语', isSerial:true },
 
   // ── 音乐/舞台搞笑 ──
   { id:'seed_var_2026_24', title:'披荆斩棘的哥哥', year:2026, score:7.5, playCount:360000, contentType:'真人秀·音乐·竞演', actor:'陈小春,张智霖,李承铉,张云龙', description:'哥哥们的舞台竞演,兄弟情义+热血舞台,笑泪交织。', totalEpisodes:0, isComplete:false, currentEpisode:0, regional:'大陆', lang:'国语', isSerial:true },
-  { id:'seed_var_2026_25', title:'声生不息', year:2026, score:7.6, playCount:330000, contentType:'真人秀·音乐', actor:'何炅,王祖蓝,林子祥,叶倩文', description:'港乐/宝岛音乐盛典,金曲重现,情怀与感动并存。', totalEpisodes:0, isComplete:false, currentEpisode:0, regional:'大陆', lang:'国语', isSerial:true },
-  { id:'seed_var_2026_26', title:'我们的歌', year:2026, score:7.3, playCount:240000, contentType:'真人秀·音乐', actor:'林海,庾澄庆,那英,周深', description:'新老歌手搭档竞演,经典新唱,音乐碰撞出火花。', totalEpisodes:0, isComplete:false, currentEpisode:0, regional:'大陆', lang:'国语', isSerial:true },
 
   // ── 密室/推理搞笑 ──
   // seed_var_2026_05（密室大逃脱）已退役：实际节目以“第8季”卡片收录，旧种子会降低其播放量等来源事实。
@@ -135,7 +129,6 @@ export const SEED_VARIETY = [
   { id:'seed_var_2026_29', title:'中餐厅', year:2026, score:7.5, playCount:135000, contentType:'真人秀·美食·旅行', actor:'黄晓明,王俊凯,昆凌,靳梦佳', description:'明星海外开中餐厅,美食+旅行+跨文化碰撞,轻松治愈下饭综艺。', totalEpisodes:0, isComplete:false, currentEpisode:0, regional:'大陆', lang:'国语', isSerial:true },
   { id:'seed_var_2026_30', title:'天才厨人', year:2026, score:7.6, playCount:114000, contentType:'真人秀·美食·搞笑', actor:'黄渤,吕严,马頔,王祖蓝', description:'明星厨艺大比拼,黄渤带队下厨,笑料百出的美食综艺。', totalEpisodes:0, isComplete:false, currentEpisode:0, regional:'大陆', lang:'国语', isSerial:true },
   { id:'seed_var_2026_31', title:'天赐的声音', year:2026, score:7.4, playCount:97000, contentType:'真人秀·音乐', actor:'陈楚生,黄霄云,黄子弘凡', description:'音乐搭档竞演综艺,新老歌手碰撞,好听又好看。', totalEpisodes:0, isComplete:false, currentEpisode:0, regional:'大陆', lang:'国语', isSerial:true },
-  { id:'seed_var_2026_32', title:'奋斗吧人生', year:2026, score:7.3, playCount:166000, contentType:'真人秀·搞笑', actor:'陈赫,邓超,秦海璐', description:'陈赫邓超搭档真人秀,奋斗路上笑料不断,兄弟情满满。', totalEpisodes:0, isComplete:false, currentEpisode:0, regional:'大陆', lang:'国语', isSerial:true },
   { id:'seed_var_2026_33', title:'风华合伙人', year:2026, score:7.2, playCount:268000, contentType:'真人秀·生活', actor:'吴彦祖,井胧,代旭,周柯宇', description:'明星合伙创业真人秀,吴彦祖跨界挑战,轻松有趣。', totalEpisodes:0, isComplete:false, currentEpisode:0, regional:'大陆', lang:'国语', isSerial:true },
   { id:'seed_var_2026_34', title:'超燃青春的合唱', year:2026, score:7.3, playCount:349000, contentType:'真人秀·音乐·竞演', actor:'段奥娟,希林娜依·高,康可人', description:'青春合唱竞演综艺,热血舞台+团队合作,青春活力满满。', totalEpisodes:0, isComplete:false, currentEpisode:0, regional:'大陆', lang:'国语', isSerial:true },
   { id:'seed_var_2026_35', title:'无限超越班', year:2026, score:7.5, playCount:1152000, contentType:'真人秀·竞演', actor:'曾志伟,郝蕾,何赛飞,刘涛', description:'演员竞演真人秀,导师阵容豪华,看点十足。', totalEpisodes:0, isComplete:false, currentEpisode:0, regional:'大陆', lang:'国语', isSerial:true },

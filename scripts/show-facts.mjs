@@ -84,6 +84,21 @@ export function isStalledSerial(show, now = Date.now()) {
   return Number.isFinite(latest) && observed - latest > limit;
 }
 
+// 播完一年半以上的综艺不再推荐；经典和口碑特别好的留下。
+const OUTDATED_VARIETY_DAYS = 540;
+const ACCLAIMED_MIN_SCORE = 9;
+const ACCLAIMED_MIN_PLAYS = 300000;
+
+export function isOutdatedVariety(show, now = Date.now()) {
+  if (show?.isClassic || (show?.isSerial === true && !isStalledSerial(show, now))) return false;
+  if (Number(show?.score) >= ACCLAIMED_MIN_SCORE && Number(show?.playCount) >= ACCLAIMED_MIN_PLAYS) return false;
+  // 状态里的最后一期日期最可靠：旧节目重新上架会刷新 publishTime。只知道年份时算到当年年底。
+  const stamp = latestEpisodeMs({ updateStatus: show?.updateStatus }, now);
+  const year = Number(show?.year) || 0;
+  const latest = Number.isFinite(stamp) ? stamp : Math.max(...[latestEpisodeMs(show, now), Date.UTC(year + 1, 0, 1)].filter(Number.isFinite));
+  return year > 0 && now - latest > OUTDATED_VARIETY_DAYS * DAY_MS;
+}
+
 // 种子里手写的年份和连载状态，在来源从未观测到之前只是猜测。
 export function isUnverifiedSeed(show) {
   return !!show?.seedId && !show.isClassic && !show.lastLiveAt && !show.scrapedAt && !show.yfspUrl;
