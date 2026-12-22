@@ -11,19 +11,12 @@ async function get(path) {
     } catch (e) { console.log(new URL(base).hostname, e.name); }
   }
 }
-const list = async (ids, page, tag) => {
-  const d = await get(`/api/list/getconditionfilterdata?titleid=variety&ids=${ids}&page=${page}&size=36&cinema=1&isfree=-1`);
-  const rows = Array.isArray(d?.data?.list) ? d.data.list : [];
-  console.log(`PROBE ${tag} ids=${ids} p${page} n=${rows.length} ` + rows.map(r => `${known.has(String(r.title).replace(/\s/g, '')) ? '' : '+'}${r.title}/${String(r.publishTime || r.date || '').slice(0, 10)}/${r.score}/${r.hot ?? r.playCount}/${r.updateStatus}`).join(' ; '));
-  if (tag === 'first') console.log('PROBE keys ' + JSON.stringify(rows[0]).slice(0, 1800), Object.keys(d.data));
-  await new Promise(r => setTimeout(r, 700));
-};
-await list('0,,1,,,', 1, 'first');
-for (const s of [1, 2, 3]) await list(`${s},,1,,,`, 1, `sort${s}`);
-await list('0,,1,,2026,', 1, 'year');
-await list('1,,1,,2026,', 1, 'year-s1');
-await list('2,,1,,2026,', 1, 'year-s2');
-await list('0,,1,,,', 2, 'cn');
-await list('0,,1,,,', 3, 'cn');
-await list('0,,5,,,', 2, 'kr');
-for (const p of ['/api/list/getconditionfilter?titleid=variety', '/api/list/getfiltertagsdata?titleid=variety', '/api/list/getfiltertagsdata?SecondaryCode=variety']) console.log('PROBE meta', p, JSON.stringify(await get(p)).slice(0, 2500));
+import zlib from 'node:zlib';
+const out = {};
+for (const [region, sort, pages] of [[1, 0, 4], [5, 0, 3], [1, 2, 3], [5, 2, 2], [1, 1, 1]]) for (let page = 1; page <= pages; page++) {
+  const d = await get(`/api/list/getconditionfilterdata?titleid=variety&ids=${sort},,${region},,,&page=${page}&size=36&cinema=1&isfree=-1`);
+  out[`${region}-${sort}-${page}`] = (d?.data?.list || []).map(({ introduce, coverImgUrl, ...r }) => { const o = { coverImgUrl }; for (const [k, v] of Object.entries(r)) if (v && k !== 'uniqueID') o[k] = v; return o; });
+  await new Promise(r => setTimeout(r, 600));
+}
+const b = zlib.gzipSync(JSON.stringify(out)).toString('base64');
+for (let i = 0; i < b.length; i += 8000) console.log(`PDATA ${b.slice(i, i + 8000)}`);
