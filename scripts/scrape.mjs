@@ -35,7 +35,7 @@ import { fileURLToPath } from 'url';
 import { YFSP_SITE_DOMAINS, yfspDomainOfHost, yfspPlayKey } from './korean-drama-sources.mjs';
 import { chooseTmdbPoster, isTmdbPosterPath } from './tmdb-poster-quality.mjs';
 import { applyPosterGallery, getPosterAuditTarget, getPosterRecoveryProbe, isPosterAuditDue, notePosterAuditDeferred, notePosterAuditFailure, posterAuditDueAt, posterCoverQuality, sortPosterAuditGroups, summarizePublishedPosterCoverage } from './tmdb-poster-maintenance.mjs';
-import { applyVerifiedKoreanDrama, findVerifiedKoreanSeason, koreanDiscoveryQueue, koreanPlayIdentity, loadKoreanDramaEvidence, refreshKoreanDramaSignals, resolveNetflixTmdbIds, updateKoreanPlayObservations } from './korean-drama-sources.mjs';
+import { applyVerifiedKoreanDrama, findVerifiedKoreanSeason, koreanDiscoveryQueue, koreanPlayIdentity, loadKoreanDramaEvidence, netflixDiscoveryQueue, refreshKoreanDramaSignals, resolveNetflixCharts, updateKoreanPlayObservations } from './korean-drama-sources.mjs';
 import { SEASON_NUMERAL_MAP, TITLE_ALIAS_MAP, areExplicitTitleAliases, editDistance, haveCompatibleTitleSeasons, normalizeSeasonNumber, normalizeTitle, normalizedTitleMatches, safeText, seasonKey, seasonNumberFromTitle, sequelSeasonOf, simplifyTitleForSearch, stripSeasonSuffix, titleCandidates, titleMatches } from './scrape-titles.mjs';
 import { CHINESE_RUNNING_MAN_FALLBACK_COVER, DOUBAN_SUBJECT_URLS, SEED_KDRAMAS, SEED_VARIETY, TITLE_EN_MAP, TMDB_ID_MAP } from './scrape-catalog-data.mjs';
 import { applyVerifiedVarietyPremiere, extractTMDBSeasonNumber, extractTMDBSeriesId, findVerifiedMainlandSeason, hasValidTMDBSeasonLink } from './tmdb-season-evidence.mjs';
@@ -3068,18 +3068,23 @@ async function main() {
     console.warn(`  [WARN] 核心数据源健康度不足（HTTP ${successfulPages}/${totalRequestedPages} 页，有效 ${meaningfulPages} 页，首页 ${homepageItemCount}/${minimumHealthyItems} 条，韩剧 ${homepageCategoryCounts.koreanDramas}/3，综艺 ${homepageCategoryCounts.chineseVariety}/3，搜索回退覆盖 ${searchSnapshot.coveredItems}/${searchSnapshot.requiredItems} 条；${fallbackCoverage}），将保留上一版快照时间和缺失分类`);
   }
 
-  const koreanSignals = await koreanSignalsRequest;
+  let koreanSignals = await koreanSignalsRequest;
   if (TMDB_TOKEN && koreanSignals.netflix) {
     // 周榜用英文片名；先查出对应的 TMDB 剧集，构建时再按目录里的 TMDB ID 对上韩剧。
     const deadline = Date.now() + NETFLIX_TMDB_SEARCH_BUDGET_MS;
-    koreanSignals.netflix = await resolveNetflixTmdbIds(koreanSignals.netflix, prevShows.koreanSignals?.netflix,
-      title => fetchTMDBJSON(`search/tv?query=${encodeURIComponent(title)}&language=en-US&page=1`, { deadline }));
+    koreanSignals = await resolveNetflixCharts(koreanSignals, prevShows.koreanSignals, {
+      searchTmdb: title => fetchTMDBJSON(`search/tv?query=${encodeURIComponent(title)}&language=en-US&page=1`, { deadline }),
+      fetchAlternativeTitles: id => fetchTMDBJSON(`tv/${id}/alternative_titles`, { deadline }),
+    });
   }
   const discoveryAttempts = Object.fromEntries(Object.entries(prevShows.koreanSignals?.discoveryAttempts || {})
     .filter(([, at]) => Number.isFinite(at) && at <= Date.now() && Date.now() - at < 28 * DAY_MS));
   koreanSignals.discoveryAttempts = discoveryAttempts;
   if (primaryHealthy || searchSnapshot.shows.size > 0) {
-    await discoverIndependentYfspCandidates(koreanDiscoveryQueue(koreanSignals, KOREAN_EVIDENCE, prevShows.koreanDramas), liveShows, discoveryAttempts);
+    // 上了 Netflix 周榜却没收录的韩剧先找片源，再轮到排期里的新剧。
+    const chartQueue = TMDB_TOKEN && koreanSignals.netflix ? await netflixDiscoveryQueue(koreanSignals, KOREAN_EVIDENCE, prevShows.koreanDramas, discoveryAttempts,
+      id => fetchTMDBJSON(`tv/${id}?language=zh-CN`, { deadline: Date.now() + 8000 })) : [];
+    await discoverIndependentYfspCandidates([...chartQueue, ...koreanDiscoveryQueue(koreanSignals, KOREAN_EVIDENCE, prevShows.koreanDramas)], liveShows, discoveryAttempts);
   }
 
   // ── 2. 构建韩剧列表 (合并 API + 种子) ──
