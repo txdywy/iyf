@@ -2783,6 +2783,46 @@ test('the picker starts with the only playable show, then moves on instead of re
   assert.doesNotMatch(content.innerHTML, /id="detailTitle">海</u);
 });
 
+test('a genre link keeps the order chosen on screen, and Back to a picked show still offers another pick', () => {
+  const client = createApp();
+  const { helpers, elements, location } = client;
+  const { dialog, content } = detailDialog(client);
+  helpers.setAllData(catalog());
+  helpers.bindDetail();
+  helpers.bindTabs();
+  helpers.switchTab('korean', { animate: false });
+  elements.pickShow.dispatch('click');
+  const saved = { state: client.history.state, url: `/${location.search}#korean` };
+  assert.equal(saved.state.picked, true);
+  helpers.openDetail(helpers.findShowById('a'));
+  assert.doesNotMatch(content.innerHTML, /data-detail-repick/u);
+  client.history.replaceState(saved.state, '', saved.url);
+  helpers.syncDetailFromUrl();
+  assert.match(content.innerHTML, /data-detail-repick/u);
+
+  elements.sortBy.value = 'popular';
+  const link = { dataset: {}, getAttribute: () => '?genre=%E5%89%A7%E6%83%85#korean', closest: selector => selector === '[data-detail-explore]' ? link : null };
+  dialog.dispatch('click', { target: link, preventDefault() {} });
+  assert.match(location.search, /sort=popular/u);
+});
+
+test('a close request the browser will not let the page stop does not add a second Back', () => {
+  const client = createApp();
+  const { helpers } = client;
+  const { dialog } = detailDialog(client);
+  const steps = [];
+  client.history.back = () => steps.push(-1);
+  client.history.go = count => steps.push(count);
+  helpers.setAllData(catalog());
+  helpers.bindDetail();
+  helpers.switchTab('korean', { animate: false });
+  helpers.openDetail(helpers.findShowById('a'));
+  helpers.openDetail(helpers.findShowById('b'));
+  dialog.dispatch('cancel', { target: dialog, cancelable: false, preventDefault() {} });
+  dialog.close();
+  assert.deepEqual(steps, [-2]);
+});
+
 test('a list entry that kept an old sheet marker does not make closing skip past the list', () => {
   const client = createApp();
   const { helpers } = client;
