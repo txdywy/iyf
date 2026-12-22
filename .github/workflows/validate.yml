@@ -91,3 +91,5 @@ jobs:
         run: |
           node scripts/build-site.mjs
           PLAYWRIGHT_MODULE="$RUNNER_TEMP/iyf-browser/node_modules/playwright" node scripts/browser-smoke.cjs
+          npm view playwright version >/dev/null; sudo apt-get install -y -q fonts-noto-cjk >/dev/null 2>&1 || true
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/iyf-browser/node_modules/playwright" node scripts/tmp-shots.cjs
