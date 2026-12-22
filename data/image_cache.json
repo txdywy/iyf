@@ -1167,8 +1167,8 @@
     "imdbUrl": "https://www.imdb.com/title/tt4397792/",
     "wikidataId": "Q97357250",
     "cachedAt": "2026-08-23T16:34:13.364Z",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-20T13:39:42.874Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-22T21:43:24.005Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/ppPd6Zs1XPuXZAnPlfB4NkeN6MV.jpg",
@@ -1840,7 +1840,7 @@
     "doubanMatchedTitle": "伦敦合伙人",
     "doubanMatchedSeasonNumber": 0,
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-20T22:50:52.348Z",
+    "externalMetadataCheckedAt": "2026-12-22T21:43:24.014Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/a6D6QHnWQTTNGAmllEmIZ0HTiV9.jpg",
@@ -2171,7 +2171,8 @@
       "url": "https://image.tmdb.org/t/p/original/4dtjaMd4BLRVh6b1VrrhLNFwd8t.jpg",
       "width": 1333,
       "height": 2000,
-      "nextAt": 1804279382103
+      "nextAt": 1805751802629,
+      "lang": "ko"
     }
   },
   "SEDOoKbOa95": {
@@ -3525,7 +3526,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-19T17:13:20.001Z"
+    "cachedAt": "2026-12-22T21:43:25.451Z"
   },
   "RYE0AHtUFX5": {
     "title": "跨界喜剧王",
@@ -3568,7 +3569,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-19T17:13:18.303Z"
+    "cachedAt": "2026-12-22T21:43:24.891Z"
   },
   "w9BV2AZ6tr9": {
     "title": "我家那闺女",
@@ -3579,7 +3580,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-19T17:13:18.309Z"
+    "cachedAt": "2026-12-22T21:43:24.916Z"
   },
   "wkooR40Eji0": {
     "title": "鼠惑",
@@ -3775,7 +3776,8 @@
       "url": "https://image.tmdb.org/t/p/original/9nmtlc7Uvo0CL2Mx5sxCeJgOVrG.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804279382081
+      "nextAt": 1805751802623,
+      "lang": "zh"
     }
   },
   "3yT57y07VHT": {
@@ -4046,40 +4048,6 @@
       "lang": "ko"
     }
   },
-  "KgFqHIwypqJ": {
-    "title": "不安全狱管",
-    "year": 2026,
-    "mediaType": "电视剧",
-    "url": "https://image.tmdb.org/t/p/original/k2qabYJnuwoKr1yA2q7IgqRpms5.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "不安全狱管",
-    "matchedTitle": "不安全狱管",
-    "tmdbId": 299255,
-    "tmdbUrl": "https://www.themoviedb.org/tv/299255",
-    "doubanUrl": "",
-    "wikipediaUrl": "",
-    "imdbUrl": "https://www.imdb.com/title/tt44924447/",
-    "wikidataId": "Q141488580",
-    "cachedAt": "2026-09-23T15:58:54.732Z"
-  },
-  "RxyngEyaklh": {
-    "title": "无间兄弟情",
-    "year": 2026,
-    "mediaType": "电视剧",
-    "url": "https://image.tmdb.org/t/p/original/9XGxH25h5o6aycGLnidA5DKomwl.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "无间兄弟情",
-    "matchedTitle": "无间兄弟情",
-    "tmdbId": 250203,
-    "tmdbUrl": "https://www.themoviedb.org/tv/250203",
-    "doubanUrl": "",
-    "wikipediaUrl": "https://en.wikipedia.org/wiki/Brothers_(2026_TV_series)",
-    "imdbUrl": "https://www.imdb.com/title/tt6773088/",
-    "wikidataId": "Q133842356",
-    "cachedAt": "2026-09-23T15:58:54.950Z"
-  },
   "O6QxlUERJl9": {
     "title": "死亡幻象",
     "year": 2026,
@@ -4231,7 +4199,8 @@
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/2VEPYJq6hlXggOEbAP4twMffuNY.jpg",
-      "nextAt": 1797959597203
+      "nextAt": 1798235003591,
+      "lang": ""
     }
   },
   "TpafUxh0a39": {
@@ -4543,7 +4512,8 @@
       "url": "https://image.tmdb.org/t/p/original/oC2MuEWxnLVTyYw70XoK2HFf7nW.jpg",
       "width": 1540,
       "height": 2160,
-      "nextAt": 1804279381887
+      "nextAt": 1805751802553,
+      "lang": "en"
     }
   },
   "9YWxqdtyNZJ": {
@@ -5479,7 +5449,8 @@
       "url": "https://image.tmdb.org/t/p/original/u3tm372j1MCrrupUNkycvP0QCaj.jpg",
       "width": 781,
       "height": 1172,
-      "nextAt": 1797959596119
+      "nextAt": 1798235002524,
+      "lang": ""
     }
   },
   "e2rCXFzJUz2": {
@@ -6449,7 +6420,8 @@
       "url": "https://image.tmdb.org/t/p/original/a6kJnX0Tq3sVTLEVO1G4yoLyMfC.jpg",
       "width": 1280,
       "height": 1920,
-      "nextAt": 1804279381942
+      "nextAt": 1805751802582,
+      "lang": "zh"
     }
   },
   "GDezaTazjgT": {
@@ -7139,7 +7111,8 @@
       "url": "https://image.tmdb.org/t/p/original/ruld5xeOsfDrqRD5aP8iWeuxRKw.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804279381980
+      "nextAt": 1805751802594,
+      "lang": "zh"
     }
   },
   "DjCWQPGEBG1": {
@@ -8925,7 +8898,8 @@
       "url": "https://image.tmdb.org/t/p/original/9JGUuze9MX0Q05aLOFgZgtzY3I4.jpg",
       "width": 900,
       "height": 1268,
-      "nextAt": 1797959596118
+      "nextAt": 1798235002519,
+      "lang": "ko"
     }
   },
   "fbiPqaS4o05": {
@@ -9043,7 +9017,8 @@
       "url": "https://image.tmdb.org/t/p/original/fNOEavGxQ8AE72xCbrOw6kY60FY.jpg",
       "width": 1000,
       "height": 1500,
-      "nextAt": 1804279382112
+      "nextAt": 1805751802634,
+      "lang": "ko"
     }
   },
   "GcAlVVQRGUC": {
@@ -9267,7 +9242,8 @@
       "url": "https://image.tmdb.org/t/p/original/kDd4zcu7ZxshPabiznEHQfl7khz.jpg",
       "width": 1600,
       "height": 2400,
-      "nextAt": 1804279381882
+      "nextAt": 1805751802554,
+      "lang": "zh"
     }
   },
   "G5LcDrl6yM4": {
@@ -9435,7 +9411,8 @@
       "url": "https://image.tmdb.org/t/p/original/eC3SXK8ZgdLrMmNQmZOR1hvyGr9.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804279381932
+      "nextAt": 1805751802567,
+      "lang": "zh"
     }
   },
   "xac4k6yiTy9": {
@@ -9461,7 +9438,8 @@
       "url": "https://image.tmdb.org/t/p/original/q0l5qAxrSL4oLbxhdEEWAMH0YG4.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804279381930
+      "nextAt": 1805751802569,
+      "lang": "zh"
     }
   },
   "uGuMFP9oOzG": {
@@ -9541,7 +9519,8 @@
       "url": "https://image.tmdb.org/t/p/original/tHwUooE44ZgxC9pvxBPZ6j6Xedw.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804279381878
+      "nextAt": 1805751802538,
+      "lang": "zh"
     }
   },
   "DRpWgfkMws4": {
@@ -9568,7 +9547,8 @@
       "url": "https://image.tmdb.org/t/p/original/xkIB4ClG3nNC7wG0CR3rSBh8uXX.jpg",
       "width": 1905,
       "height": 2857,
-      "nextAt": 1804279382044
+      "nextAt": 1805751802607,
+      "lang": "ko"
     }
   },
   "sYAmaYGtFcF": {
@@ -9773,7 +9753,8 @@
       "url": "https://image.tmdb.org/t/p/original/9GyKqh5vK9pm65uJQVQ3VMSMPEM.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804279381979
+      "nextAt": 1805751802581,
+      "lang": "zh"
     }
   },
   "I1bM9y4X2FT": {
@@ -9982,8 +9963,8 @@
     "wikipediaUrl": "https://zh.wikipedia.org/wiki/%E5%A5%94%E8%B7%91%E5%90%A7",
     "imdbUrl": "https://www.imdb.com/title/tt4325992/",
     "wikidataId": "Q17869295",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-20T02:23:19.621Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-22T21:43:23.998Z",
     "cachedAt": "2026-11-20T02:23:19.624Z",
     "doubanId": "26274910",
     "doubanMatchedTitle": "奔跑吧！兄弟",
@@ -10012,8 +9993,8 @@
     "imdbUrl": "https://www.imdb.com/title/tt9332934/",
     "wikidataId": "Q24839121",
     "cachedAt": "2026-08-23T16:34:13.190Z",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-20T02:23:18.731Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-22T21:43:24.003Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/dmWr4vJgvGMH8m60fuTh0wzYGde.jpg",
@@ -10091,8 +10072,8 @@
     "imdbUrl": "https://www.imdb.com/title/tt11422588/",
     "wikidataId": "Q60150038",
     "cachedAt": "2026-08-23T16:34:13.569Z",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-20T13:39:42.905Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-22T21:43:24.016Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/jW6hKB6LF6rvvab5mix9tYShcJc.jpg",
@@ -10443,7 +10424,7 @@
     "wikidataId": "",
     "cachedAt": "2026-08-23T16:34:14.016Z",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-20T13:39:42.569Z",
+    "externalMetadataCheckedAt": "2026-12-22T21:43:23.944Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/3aqEj2RPkxNW6VmZtDuJGGohtLZ.jpg",
@@ -10819,7 +10800,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-19T17:13:17.860Z"
+    "cachedAt": "2026-12-22T21:43:24.399Z"
   },
   "Bd8c3zCGqNO": {
     "title": "王牌对王牌第9季",
@@ -11402,7 +11383,8 @@
       "url": "https://image.tmdb.org/t/p/original/v0fAlYZ9VKjL7v3jtVMkrZk790b.jpg",
       "width": 1000,
       "height": 1500,
-      "nextAt": 1804279381833
+      "nextAt": 1805751802537,
+      "lang": "zh"
     },
     "doubanId": "36977962",
     "doubanMatchedTitle": "快乐的大人 第二季",
@@ -11945,7 +11927,8 @@
       "url": "https://image.tmdb.org/t/p/original/1nphpj85QKPMIF4w2LVFy5YsXh0.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804279381995
+      "nextAt": 1805751802596,
+      "lang": "ko"
     }
   },
   "VBfTXD3PyeJ": {
@@ -12404,7 +12387,8 @@
       "url": "https://image.tmdb.org/t/p/original/hq46P7s45qMUK1q3UMU6wtS0FKU.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804279382049
+      "nextAt": 1805751802612,
+      "lang": "ko"
     }
   },
   "ypZB2CynllG": {
