@@ -274,7 +274,33 @@ test('a model that needs room to think gets a larger output cap and then scores 
   assert.equal(api.preferredModel(), thinker);
 });
 
-test('a reason without any Chinese text is rejected', async () => {
-  const { api } = fixture(({ ids }) => ok(ids, { r: 'Rom-com, 8.1, fun romance.' }));
+test('an English reason is never published, but an explicit admission decision still counts', async () => {
+  const { api } = fixture(({ ids, schema }) => ok(ids, { r: 'Rom-com, 8.1, fun romance.', ...(schema.name === 'iyf_discovery' ? { ok: false } : {}) }));
   assert.equal((await api.aiScoreShows(items(2))).size, 0);
+  const decisions = [];
+  api.resetAIRunState();
+  await api.aiEvaluateDiscovery(items(1), { onDecision: (show, decision) => decisions.push(decision) });
+  assert.deepEqual(decisions.map(({ ok, reason }) => [ok, reason]), [[false, '']]);
+});
+
+test('admission leaves its second request to the router when the pinned model only thinks', async () => {
+  const thinker = 'example/thinker:free';
+  const { api, requests } = fixture(({ ids, requests }) => requests.at(-1).model === thinker
+    ? { ok: true, json: async () => ({ model: thinker, usage: { completion_tokens: 4096, completion_tokens_details: { reasoning_tokens: 4096 } },
+      choices: [{ finish_reason: 'length', message: { content: '' } }] }) }
+    : ok(ids, { ok: true }));
+  api.setAIPreferredModel(thinker);
+  assert.equal((await api.aiEvaluateDiscovery(items(5))).length, 5);
+  assert.deepEqual(requests.map(request => request.model), [thinker, 'openrouter/free']);
+});
+
+test('one row written under the old cap does not shrink batches once the model gets more room', async () => {
+  const thinker = 'example/thinker:free';
+  const usage = { completion_tokens: 4096, completion_tokens_details: { reasoning_tokens: 3900 } };
+  const { api, requests } = fixture(({ ids, requests }) => requests.at(-1).maxTokens <= 4096
+    ? cutOff(ids, 1, { model: thinker, usage })
+    : ok(ids));
+  api.setAIPreferredModel(thinker);
+  assert.equal((await api.aiScoreShows(items(31))).size, 31);
+  assert.deepEqual(requests.map(request => request.ids.length), [10, 10, 10, 10]);
 });

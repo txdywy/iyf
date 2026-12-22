@@ -280,7 +280,8 @@ export function netflixTmdbCandidates(row, data, weekEnd) {
     const korean = result.original_language === 'ko' ||
       (Array.isArray(result.origin_country) && result.origin_country.includes('KR'));
     if (!korean) {
-      if (!earliest || result.first_air_date >= earliest) return [];
+      // “Part 4”之类没标季号的行可能是老剧的新一部分，不能排除。
+      if (row.season !== 1 || result.first_air_date >= earliest) return [];
       hasOldForeign = true;
     } else if (result.first_air_date >= earliest) candidates.push(result);
   }

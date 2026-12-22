@@ -4092,7 +4092,7 @@ test('an expired but unchanged AI score keeps ranking until a refresh succeeds, 
   const show = { id: 'ai-keep', title: '保留旧分测试', year: 2026, contentType: '爱情', description: '一段来源简介。', aiScore: 90,
     aiReason: '旧理由', aiScoreVersion: helpers.AI_SCORE_CACHE_VERSION, aiScoredAt: '2026-10-22T00:00:00Z' };
   show.aiScoreInputHash = helpers.aiScoreInputHash(show);
-  assert.equal(helpers.isFreshAIScore({ ...show, aiScoredAt: '2026-10-30T00:00:00Z' }), true, 'an unchanged input is not re-scored within three weeks');
+  assert.equal(helpers.isFreshAIScore({ ...show, aiScoredAt: '2026-11-06T00:00:00Z' }), true, 'an unchanged input is not re-scored within two weeks');
   assert.equal(helpers.isFreshAIScore(show), false, 'four weeks old is due for a refresh');
   assert.equal(helpers.isUsableAIScore(show), true, 'but still usable for ranking if the refresh fails');
   assert.equal(helpers.clearStaleAIScore(show), false);

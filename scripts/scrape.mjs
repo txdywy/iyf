@@ -2215,13 +2215,17 @@ async function callModelsAPI(messages, {
         }
       }
       // 固定模型在普通上限下只顾着思考：批次不是问题，先用放宽后的上限重发这一批。
-      if (pinned && !rows.length && !response.reasoningLimited && _aiReasoningModels.has(pinned) &&
+      // 收录审核一共只有两次请求和 90 秒，第二次留给免费路由。
+      if (!admission && pinned && !rows.length && !response.reasoningLimited && _aiReasoningModels.has(pinned) &&
           !_aiReasoningRejected.has(pinned) && attempt + 1 < AI_CALL_ATTEMPTS) {
         keepPin = true;
         continue;
       }
       // 调用方返回 true 表示会把缺的节目拆成更小的批次再请求，这里就不再原样重发同一批。
-      callerRetries = onTruncation?.(salvaged) === true;
+      // 下次点名同一模型时上限会放宽：这次装不下不说明批次太大。
+      const named = pinned || (canPin ? '' : model);
+      const roomier = !!named && !response.reasoningLimited && _aiReasoningModels.has(named) && !_aiReasoningRejected.has(named);
+      callerRetries = onTruncation?.(salvaged, roomier) === true;
     }
     if (rows.length > 0) {
       _aiConsecutiveFailures = 0;
@@ -2314,6 +2318,8 @@ async function _callEndpoint(url, model, token, messages, temperature, timeout, 
     console.warn(`  [AI] ${routedModel}: 返回${reason}`);
     return null;
   } catch (error) {
+    // 放宽到两分钟仍没写完的模型，本轮不再固定，免得再花掉四分之一的预算。
+    if (error?.name === 'AbortError' && limitReasoning) _aiOverthinkingModels.add(model);
     console.warn(`  [AI] ${model}: ${error?.name === 'AbortError' ? '请求超时' : '网络请求失败'}`);
     return null;
   } finally { clearTimeout(t); }
@@ -2343,9 +2349,8 @@ function validateAIRecommendation(item, id) {
   if (typeof score !== 'number' || !Number.isFinite(score) || score < 0 || score > 100 || typeof item.r !== 'string') return null;
   const level = score >= 70 ? 'strong' : score >= 40 ? 'moderate' : 'weak';
   if (item.recommendationLevel !== level) return null;
-  // 理由直接展示在页面上；整句英文的理由不能用。
-  if (!/\p{Script=Han}/u.test(item.r)) return null;
-  return { id, s: score, r: safeText(item.r, AI_REASON_MAX_LENGTH) };
+  // 理由直接展示在页面上；整句英文的理由不展示。
+  return { id, s: score, r: /\p{Script=Han}/u.test(item.r) ? safeText(item.r, AI_REASON_MAX_LENGTH) : '' };
 }
 
 const AI_KDRAMA_SCORE_SYSTEM = `你是"剧荒救星"韩剧推荐助手。根据观众的实际观影偏好评估每部韩剧的推荐度。
@@ -2570,9 +2575,9 @@ function aiScoreInputHash(show) {
 
 // 输入一变（评分、播放量级、简介、演员）哈希就变，会立即重评。输入没变时重评只是换一个随机模型再猜一次：
 // 历史上八成的重评属于这种，分数平均摆动 7 分，把免费额度用光、又让名次无故跳动。
-// 因此只在 30 天有效期到来前刷新一次，留出几天重试。
+// 因此两到三周才刷新一次，离 30 天有效期至少还有 10 天，免费模型连续几天不可用也不会让旧分过期。
 function aiRefreshDays(show) {
-  return 21 + parseInt(show.aiScoreInputHash, 36) % 7;
+  return 14 + parseInt(show.aiScoreInputHash, 36) % 7;
 }
 
 // 同一输入的新旧两次评分取平均，减少换模型带来的名次跳动。
@@ -2681,8 +2686,13 @@ async function aiScoreShows(shows) {
       { role: 'user', content: prompt },
     ], {
       responseSchema: buildAIResponseSchema(`iyf_${category}_scores`, allowedIds, AI_RECOMMENDATION_PROPERTIES, AI_RECOMMENDATION_REQUIRED),
-      validateRows: candidateRows => validateAIResultRows(candidateRows, allowedIds, validateAIRecommendation),
-      onTruncation: salvaged => {
+      // 评分可以重来，没有中文理由就再要一次；收录审核的明确结论不能因为理由写成英文而作废。
+      validateRows: candidateRows => validateAIResultRows(candidateRows, allowedIds, (item, id) => {
+        const row = validateAIRecommendation(item, id);
+        return row?.r ? row : null;
+      }),
+      onTruncation: (salvaged, roomier) => {
+        if (roomier) { shrinkTo = batchSize; return true; }
         truncatedAt.set(_aiLastModel, Math.min(batch.length, truncatedAt.get(_aiLastModel) ?? Infinity));
         const next = Math.max(1, Math.min(batchSize, AI_SHORT_BATCH_SIZE, batch.length - 1,
           salvaged > 0 ? salvaged : Math.ceil(batch.length / 2)));
@@ -2715,8 +2725,8 @@ async function aiScoreShows(shows) {
       const { shrinkTo, growTo } = await runBatch(batch);
       if (shrinkTo) {
         batchSize = shrinkTo;
-        // 已确认超过输出预算：只把这一批里还缺的节目和其余队列按更小的批次重排，已收到的有效评分保留。
-        console.log(`  [AI] 输出被截断，本轮剩余评分改为每批最多 ${batchSize} 个节目`);
+        // 只把这一批里还缺的节目和其余队列重排，已收到的有效评分保留。
+        console.log(`  [AI] 输出被截断，剩余评分按每批最多 ${batchSize} 个节目继续`);
         batches = planAIScoreBatches([...batch.shows, ...batches.flatMap(item => item.shows)].filter(needsScore), scoringNow, batchSize);
       } else if (growTo > batchSize) {
         batchSize = growTo;
