@@ -2731,7 +2731,10 @@ test('search puts title matches before cast matches and accepts several words', 
   assert.deepEqual(titles('海'), ['海', '海边恋人', '毫无关系', '海边综艺'], 'exact title, title prefix, cast, then other categories');
   assert.deepEqual(titles('金甲 爱情'), ['海边恋人']);
   assert.deepEqual(titles('金甲 悬疑'), []);
-  elements.sortBy.value = 'recommend';
+  elements.searchInput.value = '海';
+  helpers.setMark('id:e', 'want');
+  helpers.applyFilters();
+  assert.match(elements.showGrid.innerHTML, /^\s*<article[^>]*data-mark-key="id:e"/u, 'want shows stay on top in search results too');
 });
 
 test('following similar shows adds history steps, and picking another show replaces the current one', () => {
@@ -2761,4 +2764,20 @@ test('following similar shows adds history steps, and picking another show repla
   click('data-detail-repick');
   assert.notEqual(content.innerHTML.match(/id="detailTitle">([^<]+)</u)[1], picked);
   assert.equal(client.history.pushes, pushes, 'one Back leaves the picker however often it was used');
+});
+
+test('a list entry that kept an old sheet marker does not make closing skip past the list', () => {
+  const client = createApp();
+  const { helpers } = client;
+  const { dialog } = detailDialog(client);
+  const steps = [];
+  client.history.back = () => steps.push(-1);
+  client.history.go = count => steps.push(count);
+  helpers.setAllData(catalog());
+  helpers.bindDetail();
+  helpers.switchTab('korean', { animate: false });
+  client.history.replaceState({ iyfDetail: true, depth: 1 }, '', '/#korean');
+  helpers.openDetail(helpers.findShowById('a'));
+  dialog.close();
+  assert.deepEqual(steps, [-1]);
 });
