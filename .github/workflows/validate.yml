@@ -34,6 +34,9 @@ jobs:
           node-version-file: '.node-version'
           package-manager-cache: false
 
+      - name: tmp probe
+        run: node scripts/tmp-probe.mjs
+
       - name: Syntax checks
         run: |
           # 遍历全部脚本，新增脚本无需手动登记。
