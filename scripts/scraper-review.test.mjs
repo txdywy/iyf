@@ -8,7 +8,7 @@ import { YFSP_SITE_DOMAINS, yfspDomainOfHost, yfspPlayKey } from './korean-drama
 import { chooseTmdbPoster, isTmdbPosterPath } from './tmdb-poster-quality.mjs';
 import * as posterMaintenance from './tmdb-poster-maintenance.mjs';
 import { scrapeModuleGlobals } from './scrape-test-support.mjs';
-import { findVerifiedKoreanSeason, applyVerifiedKoreanDrama, koreanDiscoveryQueue, koreanPlayIdentity, updateKoreanPlayObservations } from './korean-drama-sources.mjs';
+import { findVerifiedKoreanSeason, applyVerifiedKoreanDrama, koreanDiscoveryQueue, koreanPlayIdentity, netflixDiscoveryQueue, resolveNetflixCharts, updateKoreanPlayObservations } from './korean-drama-sources.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const source = readFileSync(join(root, 'scripts/scrape.mjs'), 'utf8');
@@ -37,7 +37,7 @@ function loadHelpers({
     writeFileSync: (path, value) => { files.set(path, value); writes.push(path); },
     renameSync: (from, to) => { files.set(to, files.get(from)); files.delete(from); },
     mkdirSync() {}, join,
-    YFSP_SITE_DOMAINS, yfspDomainOfHost, yfspPlayKey, findVerifiedKoreanSeason, applyVerifiedKoreanDrama, koreanDiscoveryQueue, koreanPlayIdentity, updateKoreanPlayObservations, refreshKoreanDramaSignals,
+    YFSP_SITE_DOMAINS, yfspDomainOfHost, yfspPlayKey, findVerifiedKoreanSeason, applyVerifiedKoreanDrama, koreanDiscoveryQueue, koreanPlayIdentity, updateKoreanPlayObservations, refreshKoreanDramaSignals, resolveNetflixCharts, netflixDiscoveryQueue,
     loadKoreanDramaEvidence: () => koreanEvidence,
   };
   const executable = source
@@ -5083,4 +5083,48 @@ test('re-scoring an unchanged input averages with the previous score instead of 
   assert.equal(helpers.blendAIScore(show, { score: 40, inputHash: show.aiScoreInputHash }), 65);
   assert.equal(helpers.blendAIScore(show, { score: 40, inputHash: 'changed' }), 40);
   assert.equal(helpers.blendAIScore({ ...show, aiScoredAt: '2026-10-01T00:00:00Z' }, { score: 40, inputHash: show.aiScoreInputHash }), 40);
+});
+
+test('a charting Korean drama missing from the catalogue is looked up at the source under its Chinese title', async () => {
+  const card = { id: 'keep', title: '正常保留测试剧', year: 2026, mediaType: '电视剧', regional: '韩国', score: 8, playCount: 100000,
+    isSerial: true, isComplete: false, scrapedAt: '2026-12-15T00:00:00Z', publishTime: '2026-09-01', updateStatus: '更新到03',
+    description: '一部轻松的爱情喜剧，讲述两位主角在职场相遇后的温暖故事。', descriptionSource: 'tmdb', contentType: '爱情·喜剧',
+    coverImg: 'https://image.tmdb.org/t/p/original/retained.jpg', tmdbUrl: 'https://www.themoviedb.org/tv/901',
+    yfspUrl: 'https://www.kubb.tv/play/keep', primaryUrl: 'https://www.kubb.tv/play/keep' };
+  const rows = title => Array.from({ length: 10 }, (_, i) => ({ rank: i + 1, season: 1, title: i ? `Foreign ${i}` : title }));
+  const weekEnd = '2026-12-13';
+  const searched = [];
+  const hit = (title, contxt) => ({ title, contxt, atypeName: '电视剧', regional: '韩国', lang: '韩语', postTime: '2026-12-05T00:00:00',
+    imgPath: 'https://static.kubb.tv/upload/video/a.jpg', lastName: '更新到03' });
+  const { helpers, files } = loadHelpers({
+    date: '2026-12-16T04:00:00.000Z', env: { TMDB_TOKEN: 'test' },
+    initialFiles: { [join(dataDir, 'shows.json')]: JSON.stringify({ lastUpdated: card.scrapedAt, stats: { totalScraped: 30 },
+      koreanDramas: [card], chineseVariety: [], otherDramas: [] }) },
+    refreshKoreanDramaSignals: async () => ({ airings: [], netflix: { weekEnd, rows: rows('Foreign 0') },
+      netflixCountries: { KR: { weekEnd, rows: rows('Chart Drama') } } }),
+    fetchImpl: async url => {
+      const target = new URL(url);
+      if (target.pathname.endsWith('/briefsearch')) {
+        const title = target.searchParams.get('tags');
+        searched.push(title);
+        const result = title === card.title ? [{ ...hit(title, 'keep'), postTime: '2026-09-01T00:00:00' }] : title === '上榜新剧' ? [hit(title, 'charted')] : [];
+        return response({ data: { info: [{ result }] } });
+      }
+      if (target.pathname === '/3/search/tv') return response({ page: 1, total_pages: 1, results: target.searchParams.get('query') ===
+        'Chart Drama' ? [{ id: 555, name: 'Official Name', original_name: '새 드라마', original_language: 'ko',
+          origin_country: ['KR'], first_air_date: '2026-12-05' }] : [] });
+      if (target.pathname === '/3/tv/555/alternative_titles') return response({ id: 555, results: [{ iso_3166_1: 'US', title: 'Chart Drama' }] });
+      if (target.pathname === '/3/tv/555' && target.searchParams.get('language') === 'zh-CN') {
+        return response({ id: 555, name: '上榜新剧', original_name: '새 드라마', first_air_date: '2026-12-05' });
+      }
+      return response(null, { status: 403 });
+    },
+  });
+  await helpers.main();
+  const published = JSON.parse(files.get(join(dataDir, 'shows.json')));
+  assert.deepEqual(published.koreanSignals.netflixCountries.KR.rows[0].tmdbIds, [555]);
+  assert.ok(searched.includes('上榜新剧'), JSON.stringify(searched));
+  assert.ok(published.koreanSignals.discoveryAttempts['tmdb:555:1']);
+  // 找到片源只是候选：没有配置 AI 时照常暂缓收录。
+  assert.deepEqual(published.koreanDramas.map(show => show.title), [card.title]);
 });
