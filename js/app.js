@@ -2394,14 +2394,14 @@
     return history.state?.iyfDetail === true ? Math.max(1, toFiniteNumber(history.state.depth, 1)) : 0;
   }
 
-  function setDetailUrl(id, { push = false, nested = false } = {}) {
+  function setDetailUrl(id, { push = false, nested = false, picked = false } = {}) {
     const url = new URL(typeof location.href === 'string' && location.href ? location.href : `http://localhost/${location.hash || ''}`);
     if (id) url.searchParams.set('show', id);
     else url.searchParams.delete('show');
     const target = `${url.pathname}${url.search}${url.hash}`;
     if (push && typeof history.pushState === 'function') {
       // 只有从已打开的详情里继续点开才累加；列表所在的记录可能还留着旧的详情标记。
-      history.pushState({ iyfDetail: true, depth: (nested ? getDetailDepth() : 0) + 1 }, '', target);
+      history.pushState({ iyfDetail: true, depth: (nested ? getDetailDepth() : 0) + 1, ...(picked && { picked }) }, '', target);
     } else {
       history.replaceState(id ? history.state ?? null : null, '', target);
     }
@@ -2512,7 +2512,7 @@
     }
     if (push) {
       // “换一部”只替换当前记录，返回一次就回到列表。
-      setDetailUrl(getDetailId(show), { push: !wasOpen || !picked, nested: wasOpen });
+      setDetailUrl(getDetailId(show), { push: !wasOpen || !picked, nested: wasOpen, picked });
       const notice = document.getElementById('detailNotice');
       if (notice) notice.hidden = true;
     }
@@ -2549,7 +2549,7 @@
         const focused = document.activeElement;
         const controlSelector = '.card-mark, [data-want-move], [data-detail-close], [data-detail-share], a[href]';
         const restoreFocus = sameShow && dialog.contains?.(focused) && focused?.matches?.(controlSelector);
-        openDetail(show, { push: false, picked: Boolean(sameShow && _detailPicked) });
+        openDetail(show, { push: false, picked: history.state?.picked === true });
         const refreshed = dialog.querySelector?.('.detail-body');
         if (restoreFocus) {
           const controls = [...dialog.querySelectorAll(controlSelector)];
@@ -2649,7 +2649,8 @@
         event.preventDefault?.();
         const target = new URL(explore.getAttribute('href'), location.href);
         // 沿用那个分类里已选的排序。
-        const sort = _tabSortPreferences.get(target.hash.slice(1));
+        const targetTab = target.hash.slice(1);
+        const sort = targetTab === activeTabName ? document.getElementById('sortBy')?.value : _tabSortPreferences.get(targetTab);
         if (sort && sort !== 'recommend') target.searchParams.set('sort', sort);
         history.pushState(null, '', `${target.pathname}${target.search}${target.hash}`);
         handleUrlStateChange();
@@ -2666,7 +2667,8 @@
     });
     // 安卓新版 Chrome 的返回键对弹层发的是关闭请求，不是历史后退；看过几部相似推荐时先退回上一部。
     dialog.addEventListener('cancel', event => {
-      if (event.target !== dialog || getDetailDepth() < 2 || !window.matchMedia?.('(pointer: coarse)').matches) return;
+      // 浏览器不允许拦截时（连按两次返回）让它直接关闭，不能再叠加一次后退。
+      if (event.cancelable === false || event.target !== dialog || getDetailDepth() < 2 || !window.matchMedia?.('(pointer: coarse)').matches) return;
       event.preventDefault();
       history.back();
     });

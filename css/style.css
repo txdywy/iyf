@@ -1367,6 +1367,7 @@ html:has(.detail[open]) { overflow: hidden; }
   display: grid;
   grid-template-columns: 200px minmax(0, 1fr);
   /* 内容比弹窗高时，auto 行会按裁切容器的最小高度 0 收缩，海报就会压住下面的简介。 */
+  grid-template-rows: max-content minmax(max-content, 1fr);
   grid-auto-rows: max-content;
   gap: 16px 20px;
   padding: 22px 22px 14px;
@@ -1374,7 +1375,7 @@ html:has(.detail[open]) { overflow: hidden; }
   overscroll-behavior: contain;
 }
 
-.detail-poster { height: auto; min-height: 0; aspect-ratio: 2/3; border-radius: 10px; align-self: start; }
+.detail-poster { grid-row: 1 / span 2; height: auto; min-height: 0; aspect-ratio: 2/3; border-radius: 10px; align-self: start; }
 .detail-poster > img, .detail-poster > .placeholder { position: absolute; inset: 0; }
 .detail-title { padding-right: 44px; font-size: 1.4rem; line-height: 1.3; overflow-wrap: anywhere; }
 .detail-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0; }
@@ -1382,7 +1383,7 @@ html:has(.detail[open]) { overflow: hidden; }
 .detail-actors { margin-top: 8px; font-size: 0.9rem; color: var(--text-muted); }
 .detail-status .card-status { font-size: inherit; }
 .detail-label { margin-right: 8px; color: var(--text-dim); font-size: 0.82rem; }
-.detail-text { grid-column: 1 / -1; }
+.detail-text { grid-column: 2; }
 .detail-desc { font-size: 1rem; line-height: 1.7; overflow-wrap: anywhere; }
 .detail-text .card-ai-reason { margin-top: 12px; }
 .detail-text .card-links { margin-top: 12px; }
@@ -1440,7 +1441,9 @@ html:has(.detail[open]) { overflow: hidden; }
     border-radius: 18px 18px 0 0;
   }
   .detail-sheet { max-height: 90vh; }
-  .detail-body { grid-template-columns: 96px minmax(0, 1fr); gap: 12px 14px; padding: 16px 16px 12px; }
+  .detail-body { grid-template-columns: 96px minmax(0, 1fr); grid-template-rows: none; gap: 12px 14px; padding: 16px 16px 12px; }
+  .detail-poster { grid-row: auto; }
+  .detail-text { grid-column: 1 / -1; }
   .detail-title { font-size: 1.15rem; }
   /* 关闭按钮占右上角，标签行让开它。 */
   .detail-badges { margin-right: 40px; }
