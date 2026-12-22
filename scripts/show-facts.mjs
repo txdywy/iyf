@@ -95,7 +95,8 @@ export function isOutdatedVariety(show, now = Date.now()) {
   // 状态里的最后一期日期最可靠：旧节目重新上架会刷新 publishTime。只知道年份时算到当年年底。
   const stamp = latestEpisodeMs({ updateStatus: show?.updateStatus }, now);
   const year = Number(show?.year) || 0;
-  const latest = Number.isFinite(stamp) ? stamp : Math.max(...[latestEpisodeMs(show, now), Date.UTC(year + 1, 0, 1)].filter(Number.isFinite));
+  const dated = Number.isFinite(stamp) ? stamp : latestEpisodeMs(show, now);
+  const latest = Number.isFinite(dated) ? dated : Date.UTC(year + 1, 0, 1);
   return year > 0 && now - latest > OUTDATED_VARIETY_DAYS * DAY_MS;
 }
 

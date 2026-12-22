@@ -3680,6 +3680,7 @@ test('new variety comes from recent, well received catalog rows, one edition per
     catalogRow('weak', '低分综艺', '综艺', '大陆', { ...airing, score: '6.1', playCount: 7000000 }),
     catalogRow('gala', '春节晚会', '综艺', '大陆', { ...airing, contentType: '晚会' }),
     catalogRow('cut', '热门综艺纯享版', '综艺', '大陆', airing),
+    catalogRow('early-last-year', '去年初播完的综艺', '综艺', '韩国', { ...finished, date: '2025-01-01T00:00:00', publishTime: '2025-02-13T00:00:00Z' }),
     catalogRow('old', '前年综艺', '综艺', '大陆', { ...finished, date: '2024-01-01T00:00:00', publishTime: '2024-08-01T00:00:00Z' }),
   ].map(row => [row.mediaKey, helpers.normalizeItem(row)]));
   const known = new Map([['k', { id: 'k', title: '已有综艺第3季', year: 2026, mediaType: '综艺', regional: '大陆' }]]);
@@ -3703,6 +3704,7 @@ test('long finished variety retires while classics, acclaimed and still running 
     ['old', { ...base, title: '老综艺', year: 2022, updateStatus: '20221130集全', publishTime: '2022-01-01T00:00:00' }],
     ['reuploaded', { ...base, title: '重新上架的老综艺', year: 2019, updateStatus: '20190601集全', publishTime: '2026-12-20T04:00:00Z' }],
     ['last-year', { ...base, title: '去年综艺', year: 2025, updateStatus: '全集', publishTime: '2025-01-01T00:00:00' }],
+    ['early-last-year', { ...base, title: '去年初播完的综艺', year: 2025, updateStatus: '全集', publishTime: '2025-02-13T04:00:00Z' }],
     ['long-running', { ...base, title: '播了十年的综艺', year: 2014, updateStatus: '20250829集全' }],
     ['airing', { ...base, title: '仍在更新', year: 2015, isComplete: false, isSerial: true, updateStatus: '更新到20261220' }],
     ['classic', { ...base, title: '经典', year: 2015, isClassic: true }],
@@ -3711,6 +3713,29 @@ test('long finished variety retires while classics, acclaimed and still running 
   ]);
   helpers.retireOutdatedVariety(shows);
   assert.deepEqual([...shows.keys()], ['last-year', 'long-running', 'airing', 'classic', 'acclaimed', 'no-year']);
+});
+
+test('old variety stays while the catalog is unavailable, so an outage never leaves the list without replacements', async () => {
+  const old = { id: 'old', title: '老综艺', year: 2022, mediaType: '综艺', regional: '大陆', category: 'variety', score: 7.5, playCount: 1000000,
+    isComplete: true, updateStatus: '20221130集全', yfspUrl: 'https://www.kubb.tv/play/old', coverImg: 'https://static.kubb.tv/old.jpg',
+    scrapedAt: '2026-12-21T00:00:00Z', lastLiveAt: '2026-12-21T00:00:00Z' };
+  const previous = { lastUpdated: '2026-12-21T00:00:00Z', stats: { totalScraped: 30 }, koreanDramas: [], chineseVariety: [old], otherDramas: [] };
+  for (const healthy of [false, true]) {
+    const { helpers, files } = loadHelpers({
+      date: '2026-12-22T00:00:00Z', initialFiles: { [join(dataDir, 'shows.json')]: JSON.stringify(previous) },
+      fetchImpl: async url => {
+        const parsed = new URL(url);
+        if (!healthy || !parsed.pathname.endsWith('/getconditionfilterdata')) return response(null, { status: 503 });
+        const drama = parsed.searchParams.get('titleid') === 'drama';
+        if (parsed.searchParams.get('page') !== '1' || (!drama && parsed.searchParams.get('ids').split(',')[2] !== '1')) return response({ data: { list: [] } });
+        return response({ data: { list: Array.from({ length: 20 }, (_, i) => catalogRow(`${drama ? 'd' : 'v'}${i}`, `${drama ? '韩剧' : '综艺'}甲${i}乙`,
+          drama ? '电视剧' : '综艺', drama ? '韩国' : '大陆', { publishTime: '2026-12-20T00:00:00Z' })) } });
+      },
+    });
+    await helpers.main();
+    const ids = JSON.parse(files.get(join(dataDir, 'shows.json'))).chineseVariety.map(show => show.id);
+    assert.equal(ids.includes('old'), !healthy);
+  }
 });
 
 test('an older same-title listing does not take over a known card whose own listing is still live', async () => {

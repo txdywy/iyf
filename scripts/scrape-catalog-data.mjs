@@ -99,7 +99,7 @@ export const SEED_VARIETY = [
   // ── 户外竞技/游戏搞笑 ──
   { id:'seed_var_2026_01', title:'奔跑吧', year:2026, score:7.5, playCount:500000, contentType:'真人秀·竞技·搞笑', actor:'李晨,郑恺,沙溢,白鹿,范丞丞,周深', description:'经典户外竞技真人秀,欢乐撕名牌大战,2026全新季爆笑回归。', totalEpisodes:0, isComplete:false, currentEpisode:0, regional:'大陆', lang:'国语', isSerial:true, updateMsg:'周五' },
   { id:'seed_var_2026_02', title:'王牌对王牌', year:2026, score:7.8, playCount:450000, contentType:'真人秀·游戏·搞笑', actor:'沈腾,贾玲,关晓彤,华晨宇,宋亚轩', description:'经典室内游戏综艺,沈腾贾玲的爆笑组合,2026年笑闹继续。', totalEpisodes:0, isComplete:false, currentEpisode:0, regional:'大陆', lang:'国语', isSerial:true, updateMsg:'周六' },
-  // seed_var_2026_03/08/09/26（极限挑战、萌探探探案、青春环游记、我们的歌）已退役：来源里最新一季都已播完一年半以上；出新季时由分类列表收录。
+  // seed_var_2026_03/08/09/22/26（极限挑战、萌探探探案、青春环游记、德云斗笑社、我们的歌）已退役：来源里最新一季都已播完一年半以上；出新季时由分类列表收录。
   // seed_var_2026_14/16/19/25/32（闪亮的日子、你好生活、喜剧大会、声生不息、奋斗吧人生）已退役：来源从未观测到，评分和播放量是手写的。
   { id:'seed_var_2026_07', title:'你好星期六', year:2026, score:7.6, playCount:380000, contentType:'真人秀·游戏·搞笑', actor:'何炅,檀健次,王鹤棣,秦霄贤,李雪琴', description:'快乐大本营精神续作,何炅带队,每期嘉宾互动游戏,轻松搞笑不断档。', totalEpisodes:0, isComplete:false, currentEpisode:0, regional:'大陆', lang:'国语', isSerial:true, updateMsg:'周六' },
 
@@ -115,7 +115,6 @@ export const SEED_VARIETY = [
   // ── 喜剧/脱口秀 ──
   // seed_var_2026_20（脱口秀和TA的朋友们）已退役：没有可用封面，每轮富化后都被丢弃；实际节目以“第3季”条目收录。
   { id:'seed_var_2026_21', title:'喜人奇妙夜', year:2026, score:7.8, playCount:190000, contentType:'喜剧·竞演·搞笑', actor:'马东,黄渤,徐峥,于和伟', description:'一年一度喜剧大赛团队新作, Sketch喜剧竞演,创意与笑点齐飞。', totalEpisodes:0, isComplete:false, currentEpisode:0, regional:'大陆', lang:'国语', isSerial:true },
-  { id:'seed_var_2026_22', title:'德云斗笑社', year:2026, score:7.4, playCount:280000, contentType:'喜剧·相声·搞笑', actor:'郭德纲,于谦,岳云鹏,烧饼,孟鹤堂', description:'德云社团综,相声竞演+游戏互动,德云男孩的快乐源泉。', totalEpisodes:0, isComplete:false, currentEpisode:0, regional:'大陆', lang:'国语', isSerial:true },
 
   // ── 音乐/舞台搞笑 ──
   { id:'seed_var_2026_24', title:'披荆斩棘的哥哥', year:2026, score:7.5, playCount:360000, contentType:'真人秀·音乐·竞演', actor:'陈小春,张智霖,李承铉,张云龙', description:'哥哥们的舞台竞演,兄弟情义+热血舞台,笑泪交织。', totalEpisodes:0, isComplete:false, currentEpisode:0, regional:'大陆', lang:'国语', isSerial:true },

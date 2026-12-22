@@ -1735,8 +1735,6 @@ const VarietyBoost = {
 
 // 综艺收录地区：首页观测、关键词发现和刷新共用，避免已收录节目在下一轮被忽略。
 const VARIETY_REGIONS = Object.freeze(['大陆', '韩国', '台湾', '香港']);
-// 首页直接收录的核心地区；其余地区的新节目只能经发现门槛收录。
-const CORE_VARIETY_REGIONS = Object.freeze(['大陆', '韩国']);
 
 const VarietyExclude = ['浪姐', '乘风', '姐姐们', '女儿们的恋爱', '怦然再心动', '我们离婚了'];
 
@@ -3159,8 +3157,9 @@ async function main() {
   }
 
   restorePreviousRecommendations(kdramaMap, varietyMap, prevShows);
-  // 先退役再发现：老节目不占用封面、简介和 AI 评分的额度。
-  retireOutdatedVariety(varietyMap);
+  // 先退役再发现：老节目不占用封面、简介和 AI 评分的额度。分类列表抓不到时没有新节目可替换，先不退役。
+  const retireOutdated = catalogSnapshot.healthy;
+  if (retireOutdated) retireOutdatedVariety(varietyMap);
 
   // ── 5. 新韩剧监控扫描 (发现并自动收录高质量新剧) ──
   // 本轮首页已先进入推荐 Map；监控必须以历史/种子身份判断“首次出现”。
@@ -3310,7 +3309,7 @@ async function main() {
     Object.assign(show, applyVerifiedVarietyPremiere(show, KOREAN_EVIDENCE));
     show.recommendScore = scoreVariety(show);
     // 与离线重算一致：最终规则排除的综艺不能再靠 AI 分或钳制回到 0 分而发布。
-    if (show.recommendScore < 0 || isOutdatedVariety(show)) {
+    if (show.recommendScore < 0 || (retireOutdated && isOutdatedVariety(show))) {
       varietyMap.delete(id);
       excludedVariety++;
     }
@@ -4844,7 +4843,7 @@ const VARIETY_EXCLUDED_TYPES = /晚会|情感/u;
 function admitsVariety(show, now = Date.now()) {
   if (VarietyExclude.some(keyword => show.title.includes(keyword))) return false;
   if (TMDB_VARIETY_DERIVATIVE_TITLE.test(show.title) || VARIETY_EXCLUDED_TYPES.test(showGenres(show).join('·'))) return false;
-  if (!(boundedYear(show.year) >= CURRENT_YEAR - 1)) return false;
+  if (!(boundedYear(show.year) >= CURRENT_YEAR - 1) || isOutdatedVariety(show, now)) return false;
   const rating = effectiveRating(show);
   const plays = boundedPlayCount(show.playCount);
   const latest = latestEpisodeMs(show, now);
