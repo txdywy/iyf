@@ -97,6 +97,54 @@ async function exerciseWantOrder(page, homepage, mode) {
   assert.deepEqual((await cardKeys(page)).slice(0, 3), [wantKeys[0], wantKeys[1], wantKeys[2]]);
 }
 
+// 详情里接着逛：相似推荐逐步返回，关闭一次退回列表；演员链接回到搜索结果，返回手势再回详情。
+async function exerciseDiscovery(page, homepage) {
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(homepage + '#korean');
+  await page.reload();
+  await page.waitForFunction(() => document.querySelector('#showGrid')?.getAttribute('aria-busy') === 'false');
+  const title = page.locator('dialog[open] #detailTitle');
+  await page.locator('#showGrid .card-open').first().click();
+  const first = await title.textContent();
+  const similar = page.locator('dialog[open] [data-detail-similar]').first();
+  const second = (await similar.locator('.similar-title').textContent()).trim();
+  await similar.click();
+  await page.waitForFunction(expected => document.querySelector('#detailTitle')?.textContent === expected, second);
+  assert.equal(await page.evaluate(() => document.activeElement?.hasAttribute('data-detail-close')), true, 'focus moves to the new sheet');
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+  assert.ok(await page.evaluate(() => { const body = document.querySelector('.detail-body'); return body.scrollWidth <= body.clientWidth; }), 'only the poster row scrolls sideways');
+  await page.goBack();
+  await page.waitForFunction(expected => document.querySelector('#detailTitle')?.textContent === expected, first);
+  await page.locator('dialog[open] [data-detail-similar]').first().click();
+  await page.waitForFunction(expected => document.querySelector('#detailTitle')?.textContent === expected, second);
+  await page.locator('dialog[open] [data-detail-close]').click();
+  await page.waitForURL(homepage + '#korean');
+  assert.equal(await page.locator('dialog[open]').count(), 0, 'closing leaves every step at once');
+
+  const counts = new Map();
+  for (const show of [...publicData.koreanDramas, ...publicData.chineseVariety])
+    for (const actor of new Set((show.actor || '').split(',').map(item => item.trim()).filter(Boolean))) counts.set(actor, (counts.get(actor) || 0) + 1);
+  const star = publicData.koreanDramas.find(show => counts.get((show.actor || '').split(',')[0].trim()) > 1);
+  const actor = star.actor.split(',')[0].trim();
+  await page.goto(`${homepage}?show=${encodeURIComponent(star.publicId || star.seedId || star.id)}#korean`);
+  await page.locator('dialog[open] .detail-explore').first().click();
+  await page.waitForFunction(() => !document.querySelector('dialog[open]'));
+  assert.equal(await page.locator('#searchInput').inputValue(), actor);
+  assert.ok(await page.locator('#showGrid .show-card').count() > 1);
+  await page.goBack();
+  await page.waitForFunction(expected => document.querySelector('dialog[open] #detailTitle')?.textContent === expected, star.title);
+  await page.locator('dialog[open] [data-detail-close]').click();
+
+  await page.goto(homepage + '#korean');
+  await page.waitForFunction(() => document.querySelector('#showGrid')?.getAttribute('aria-busy') === 'false');
+  await page.locator('#pickShow').click();
+  const picked = await title.textContent();
+  await page.locator('dialog[open] [data-detail-repick]').click();
+  await page.waitForFunction(before => document.querySelector('#detailTitle')?.textContent !== before, picked);
+  await page.locator('dialog[open] [data-detail-close]').click();
+  await page.waitForURL(homepage + '#korean');
+}
+
 async function exercise(engine, name, device, host, prefix, mode = 'mouse') {
   const launchOptions = engine === chromium && process.env.CHROMIUM_EXECUTABLE
     ? { executablePath: process.env.CHROMIUM_EXECUTABLE, args: ['--no-proxy-server'] } : {};
@@ -147,6 +195,9 @@ async function exercise(engine, name, device, host, prefix, mode = 'mouse') {
     await exerciseWantOrder(page, homepage, mode);
     assert.deepEqual(errors, []);
     console.log(`${name}: want shows pinned, ${mode} drag reorder saved, keyboard and detail fallbacks passed.`);
+    await exerciseDiscovery(page, homepage);
+    assert.deepEqual(errors, []);
+    console.log(`${name}: similar shows, actor links and picking another show passed.`);
     await context.close();
   } finally { await browser.close(); }
 }

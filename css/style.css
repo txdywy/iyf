@@ -1447,6 +1447,45 @@ html:has(.detail[open]) { overflow: hidden; }
   .detail-bar .card-marks { flex: 1 1 0; }
 }
 
+/* 详情里的演员、类型可点；相似推荐是一排可横向滑动的小海报。 */
+.detail-explore { color: var(--text); text-decoration: underline; text-decoration-color: rgba(178,164,255,0.55); text-underline-offset: 4px; }
+.detail-explore:visited { color: var(--text); }
+.detail-explore:hover { color: var(--accent-light); }
+.detail-actors { line-height: 1.9; }
+a.meta-tag { display: inline-flex; align-items: center; min-height: 24px; }
+a.meta-tag:visited { color: var(--accent-light); }
+a.meta-tag:hover { background: rgba(108,92,231,0.35); color: #fff; }
+
+.detail-similar { grid-column: 1 / -1; min-width: 0; margin-top: 4px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.08); }
+.detail-similar h3 { margin-bottom: 10px; font-size: 0.95rem; }
+.detail-similar ul {
+  display: flex;
+  gap: 12px;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,0.2) transparent;
+  padding: 4px 4px 8px;
+  margin-inline: -4px;
+}
+.detail-similar li { flex: 0 0 96px; }
+.similar-card, .similar-card:visited { display: block; color: var(--text); }
+.similar-card .card-poster { height: auto; min-height: 0; aspect-ratio: 2/3; border-radius: 8px; }
+.similar-card .card-poster .placeholder { font-size: 1.8rem; }
+.similar-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-top: 6px;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.similar-card:hover .similar-title { color: var(--accent-light); }
+.similar-card .card-score { font-size: 0.78rem; }
+
 @media (prefers-reduced-motion: no-preference) {
   .detail[open] { animation: fadeInUp 0.22s ease-out both; }
 }

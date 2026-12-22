@@ -105,6 +105,11 @@
   // 详情层当前展示的节目；地址里的 show= 参数与它保持一致，可直接分享。
   let _detailShow = null;
   let _openDetailRevision = '';
+  // 当前详情由“帮我选一部”打开时，可以直接换下一部。
+  let _detailPicked = false;
+  let _lastPick = null;
+  // 同一份数据里每位演员、每个类型各有几部节目；换数据后重算。
+  let _catalogIndex = null;
   let _detailRequestToken = 0;
   let _cachedDetails = null;
   const _detailsInFlight = new Map();
@@ -113,6 +118,8 @@
   const POSTER_SIZES_COMPACT = '(max-width: 480px) calc((100vw - 40px) / 3), (max-width: 768px) calc((100vw - 64px) / 4), 216px';
   // 完整卡片（时间表）：宽屏网格为 minmax(220px, 1fr)、18px 间距、左右各 20px 留白、容器最宽 1240px。
   const POSTER_SIZES_FULL = '(max-width: 480px) 112px, (max-width: 768px) calc((100vw - 42px) / 2), (max-width: 973px) calc((100vw - 76px) / 3), (max-width: 1211px) calc((100vw - 94px) / 4), 226px';
+  const POSTER_SIZES_SIMILAR = '96px';
+  const SIMILAR_LIMIT = 8;
   const POSTER_SIZES_DETAIL = '(max-width: 600px) 96px, 200px';
   const AUTO_LOAD_ROOT_MARGIN = '0px 0px 480px 0px';
   const TAB_KEYBOARD_REMOTE_DELAY_MS = 400;
@@ -709,15 +716,7 @@
   function bindTabs() {
     const more = document.getElementById('moreTabs');
     more?.addEventListener('click', () => expandCategories(more.getAttribute('aria-expanded') !== 'true'));
-    let lastPick;
-    document.getElementById('pickShow')?.addEventListener('click', () => {
-      const unseen = _filteredShows.filter(show => getShowMark(show) !== 'seen');
-      const pool = unseen.length ? unseen : _filteredShows;
-      const choices = pool.length > 1 ? pool.filter(show => show !== lastPick) : pool;
-      if (!choices.length || activeTabName === 'tvmaze') return;
-      lastPick = choices[Math.floor(Math.random() * choices.length)];
-      openDetail(lastPick);
-    });
+    document.getElementById('pickShow')?.addEventListener('click', () => pickShow());
     const tabs = [...document.querySelectorAll('.tab')];
     tabs.forEach(btn => {
       btn.addEventListener('click', () => selectTabByUser(btn.dataset.tab));
@@ -739,6 +738,23 @@
         selectTabByUser(visibleTabs[nextIndex].dataset.tab, { pushHistory: false, remoteDelay: TAB_KEYBOARD_REMOTE_DELAY_MS });
       });
     });
+  }
+
+  // 从当前筛选结果里随机选一部没看过的；推荐分越高越容易被选中，能播放的优先。
+  function pickShow() {
+    if (activeTabName === 'tvmaze') return;
+    const unseen = _filteredShows.filter(show => getShowMark(show) !== 'seen');
+    const candidates = unseen.length ? unseen : _filteredShows;
+    const playable = candidates.filter(isShowPlayable);
+    const pool = playable.length > 1 ? playable : candidates;
+    const choices = pool.length > 1 ? pool.filter(show => show !== _lastPick) : pool;
+    if (!choices.length) return;
+    const weights = choices.map(show => Math.max(1, getShowNumber(show, 'recommend')) ** 2);
+    let point = Math.random() * weights.reduce((sum, weight) => sum + weight, 0);
+    let index = 0;
+    while (index < choices.length - 1 && (point -= weights[index]) >= 0) index++;
+    _lastPick = choices[index];
+    openDetail(_lastPick, { picked: true });
   }
 
   // 切换分类时从开头阅读；再次点击电视排期时可刷新过期结果。
@@ -1111,6 +1127,7 @@
     const filters = readFilterState();
     const minScore = parseFloat(filters.score);
     const query = normalizeSearchText(filters.query);
+    const terms = getSearchTerms(filters.query);
     const isSchedule = activeTabName === 'tvmaze';
 
     const filterAndSort = source => {
@@ -1125,9 +1142,7 @@
       if (filters.genre) shows = shows.filter(s => getShowGenres(s).includes(filters.genre));
       if (filters.hideSeen) shows = shows.filter(s => getShowMark(s) !== 'seen');
       // 搜索
-      if (query) {
-        shows = shows.filter(show => normalizedShowSearchFields(show).some(value => value.includes(query)));
-      }
+      if (query) shows = shows.filter(show => getSearchTier(show, query, terms) < Infinity);
       switch (filters.sort) {
         case 'recommend':
           if (activeTabName !== 'hot' || source !== currentShows) shows = sortRecommendations(shows, show => getShowNumber(show, 'recommend'));
@@ -1143,7 +1158,13 @@
           break;
       }
       // 想看的按用户排好的顺序置顶，看过的沉到各自分组末尾，其余保持排序结果。
-      return isSchedule ? shows : pinWantShows(shows);
+      if (!isSchedule) shows = pinWantShows(shows);
+      // 搜片名时，片名对得上的排在只有演员、类型命中的前面；用户另选了排序或在整理片单时不改。
+      if (query && filters.sort === 'recommend' && activeTabName !== 'mine') {
+        const tiers = new Map(shows.map(show => [show, getSearchTier(show, query, terms)]));
+        shows.sort((a, b) => tiers.get(a) - tiers.get(b));
+      }
+      return shows;
     };
 
     let shows = filterAndSort(currentShows);
@@ -1368,10 +1389,10 @@
     const viewsText = show.hotEvidence
       ? (recent && recentAge >= 0 && recentAge <= 2 * DAY_MS ? `近期爱壹帆播放 +${recent.count.toLocaleString('zh-CN')} 次` : '')
       : getPlayCountText(show, referenceTime);
-    const actors = toText(show.actor).split(',').map(actor => actor.trim()).filter(Boolean).slice(0, 6).join(' / ');
+    const actors = getShowActors(show).slice(0, 6).map(actor => renderActor(actor, show)).join(' / ');
     const tags = [];
     if (show.regional) tags.push(`<span class="meta-tag region">${escapeHtml(show.regional)}</span>`);
-    getShowGenres(show).slice(0, 4).forEach(genre => tags.push(`<span class="meta-tag">${escapeHtml(genre)}</span>`));
+    getShowGenres(show).slice(0, 4).forEach(genre => tags.push(renderGenreTag(genre, show)));
     if (show.lang && show.lang !== '国语' && show.lang !== '韩语') tags.push(`<span class="meta-tag">${escapeHtml(show.lang)}</span>`);
     const year = toFiniteNumber(show.year);
     const primaryAction = renderPrimaryAction(show, playUrl);
@@ -1392,7 +1413,7 @@
           ${badges.length ? `<div class="detail-badges">${badges.join('')}</div>` : ''}
           ${tags.length ? `<div class="card-meta">${tags.join('')}</div>` : ''}
           <p class="detail-status"><span class="card-status ${isShowOngoing(show) ? 'ongoing' : ''}">${escapeHtml(getStatusText(show))}</span>${year ? ` · ${year}` : ''}${viewsText ? ` · <span class="card-views"><span aria-hidden="true">👁</span> ${viewsText}</span>` : ''}</p>
-          ${actors ? `<p class="detail-actors"><span class="detail-label">主演</span>${escapeHtml(actors)}</p>` : ''}
+          ${actors ? `<p class="detail-actors"><span class="detail-label">主演</span>${actors}</p>` : ''}
           ${renderDetailWantOrderRow(show)}
         </div>
         <div class="detail-text">
@@ -1400,13 +1421,84 @@
           ${sourceLinks}
           ${evidenceLinks ? `<div class="card-links"><span class="card-links-label">依据</span>${evidenceLinks}</div>` : ''}
         </div>
+        ${renderSimilarShows(show)}
       </div>
       <div class="detail-bar">
         ${primaryAction ? primaryAction.html : ''}
         ${renderMarkButtons(show)}
+        ${_detailPicked ? '<button class="detail-share" type="button" data-detail-repick>换一部</button>' : ''}
         <button class="detail-share" type="button" data-detail-share>分享</button>
       </div>
     `;
+  }
+
+  function getShowActors(show) {
+    return [...new Set(toText(show?.actor).split(/[,，]/u).map(actor => actor.trim()).filter(Boolean))];
+  }
+
+  function getCatalogIndex() {
+    if (_catalogIndex?.data === allData) return _catalogIndex;
+    const count = (map, key) => map.set(key, (map.get(key) || 0) + 1);
+    const actors = new Map();
+    const genres = new Map();
+    const shows = getAllRecommendationShows();
+    for (const show of shows) {
+      for (const actor of getShowActors(show)) count(actors, actor);
+      for (const genre of new Set(getShowGenres(show))) count(genres, `${show.mediaType}|${genre}`);
+    }
+    return (_catalogIndex = { data: allData, shows, actors, genres });
+  }
+
+  // 详情里的演员和类型链接回到列表并只留这一个条件；返回手势会回到刚才的详情。
+  function getExploreHref(show, name, value) {
+    return `?${name}=${encodeURIComponent(value)}#${show.mediaType === '综艺' ? 'variety' : 'korean'}`;
+  }
+
+  function renderActor(actor, show) {
+    const total = getCatalogIndex().actors.get(actor) || 0;
+    return total > 1
+      ? `<a class="detail-explore" data-detail-explore href="${escapeHtml(getExploreHref(show, 'q', actor))}">${escapeHtml(actor)}<span class="sr-only">，查看 TA 的全部 ${total} 部节目</span></a>`
+      : escapeHtml(actor);
+  }
+
+  function renderGenreTag(genre, show) {
+    const total = getCatalogIndex().genres.get(`${show.mediaType}|${genre}`) || 0;
+    return total > 1 && normalizeGenre(genre) === genre
+      ? `<a class="meta-tag" data-detail-explore href="${escapeHtml(getExploreHref(show, 'genre', genre))}">${escapeHtml(genre)}<span class="sr-only">，查看全部 ${total} 部</span></a>`
+      : `<span class="meta-tag">${escapeHtml(genre)}</span>`;
+  }
+
+  // 相似推荐：同为韩剧或综艺；越少见的共同类型分量越重，共同演员更重，再按推荐分和能否播放微调。
+  // 看过的、本节目自己不出现；没有共同点的不凑数。
+  function getSimilarShows(show) {
+    const index = getCatalogIndex();
+    const peers = index.shows.filter(item => item.mediaType === show.mediaType);
+    const genres = new Set(getShowGenres(show));
+    const actors = new Set(getShowActors(show));
+    const id = getDetailId(show);
+    const best = peers.reduce((maximum, item) => Math.max(maximum, getShowNumber(item, 'recommend')), 1);
+    return peers.map(item => {
+      if (item === show || getDetailId(item) === id || getShowMark(item) === 'seen') return null;
+      const shared = getShowGenres(item).filter(genre => genres.has(genre));
+      const genreScore = shared.reduce((sum, genre) => sum + Math.log(peers.length / (index.genres.get(`${item.mediaType}|${genre}`) || 1)), 0);
+      const castScore = getShowActors(item).filter(actor => actors.has(actor)).length * 2;
+      if (genreScore + castScore < 0.2) return null;
+      return { item, score: genreScore + castScore + getShowNumber(item, 'recommend') / best * 1.5 + (isShowPlayable(item) ? 0.3 : 0) };
+    }).filter(Boolean).sort((a, b) => b.score - a.score).slice(0, SIMILAR_LIMIT).map(({ item }) => item);
+  }
+
+  function renderSimilarShows(show) {
+    const similar = getSimilarShows(show);
+    if (similar.length < 2) return '';
+    const cards = similar.map((item, index) => {
+      const score = getDisplayScore(item);
+      return `<li><a class="similar-card" data-detail-similar="${escapeHtml(item.id)}" href="${escapeHtml(`?show=${encodeURIComponent(getDetailId(item))}#${item.mediaType === '综艺' ? 'variety' : 'korean'}`)}">
+        <div class="card-poster">${renderPoster(item.coverImg, item.title, index + 2, '🎬', POSTER_SIZES_SIMILAR)}</div>
+        <span class="similar-title">${escapeHtml(item.title)}</span>
+        ${score ? `<span class="card-score"><span aria-hidden="true">★</span><span class="sr-only">评分</span> ${escapeHtml(String(score.value))}</span>` : ''}
+      </a></li>`;
+    }).join('');
+    return `<section class="detail-similar" aria-labelledby="similarHeading"><h3 id="similarHeading">相似推荐</h3><ul>${cards}</ul></section>`;
   }
 
   function renderDetailWantOrderRow(show) {
@@ -2295,15 +2387,20 @@
     return dialog && typeof dialog.showModal === 'function' ? dialog : null;
   }
 
+  // 详情层里接着看相似推荐时每一步各留一条记录：返回回到上一部，关闭则一次退出全部。
+  function getDetailDepth() {
+    return history.state?.iyfDetail === true ? Math.max(1, toFiniteNumber(history.state.depth, 1)) : 0;
+  }
+
   function setDetailUrl(id, { push = false } = {}) {
     const url = new URL(typeof location.href === 'string' && location.href ? location.href : `http://localhost/${location.hash || ''}`);
     if (id) url.searchParams.set('show', id);
     else url.searchParams.delete('show');
     const target = `${url.pathname}${url.search}${url.hash}`;
     if (push && typeof history.pushState === 'function') {
-      history.pushState({ iyfDetail: true }, '', target);
+      history.pushState({ iyfDetail: true, depth: getDetailDepth() + 1 }, '', target);
     } else {
-      history.replaceState(null, '', target);
+      history.replaceState(id ? history.state ?? null : null, '', target);
     }
   }
 
@@ -2382,13 +2479,15 @@
   }
 
   // 打开时留一条历史记录，手机上的返回手势关闭详情层而不是离开页面。
-  function openDetail(show, { push = true } = {}) {
+  function openDetail(show, { push = true, picked = false } = {}) {
     const dialog = getDetailDialog();
     const content = document.getElementById('detailContent');
     if (!dialog || !content || !show) return false;
     // 搜索防抖还没写进地址时先写入，否则关闭详情层回到的历史记录里没有搜索词。
-    if (push) syncUrlState();
+    const wasOpen = dialog.open;
+    if (push && !wasOpen) syncUrlState();
     _detailShow = show;
+    _detailPicked = picked;
     const revision = detailRevisionFor(show);
     _openDetailRevision = revision;
     const token = ++_detailRequestToken;
@@ -2398,8 +2497,11 @@
     if (revision && !prose) void hydrateDetail(show, revision, token);
     const body = content.querySelector?.('.detail-body');
     if (body) body.scrollTop = 0;
+    // 内容整个换掉后，原来点的链接已不在；把焦点放回关闭按钮，读屏从新节目开头读。
+    if (wasOpen && push) dialog.querySelector?.('[data-detail-close]')?.focus?.({ preventScroll: true });
     if (push) {
-      setDetailUrl(getDetailId(show), { push: true });
+      // “换一部”替换当前记录；从分享链接直接打开的详情没有上一页可退，也只替换。
+      setDetailUrl(getDetailId(show), { push: !wasOpen || (!picked && getDetailDepth() > 0) });
       const notice = document.getElementById('detailNotice');
       if (notice) notice.hidden = true;
     }
@@ -2436,7 +2538,7 @@
         const focused = document.activeElement;
         const controlSelector = '.card-mark, [data-want-move], [data-detail-close], [data-detail-share], a[href]';
         const restoreFocus = sameShow && dialog.contains?.(focused) && focused?.matches?.(controlSelector);
-        openDetail(show, { push: false });
+        openDetail(show, { push: false, picked: Boolean(sameShow && _detailPicked) });
         const refreshed = dialog.querySelector?.('.detail-body');
         if (restoreFocus) {
           const controls = [...dialog.querySelectorAll(controlSelector)];
@@ -2466,6 +2568,15 @@
     const url = getDetailShareUrl(_detailShow);
     const title = `${_detailShow.title} · 剧荒救星`;
     let label = '已复制链接';
+    // 手机上直接调出系统分享面板，少一步“去微信里粘贴”；面板打不开时照旧复制链接。
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function' && window.matchMedia?.('(pointer: coarse)').matches) {
+      try {
+        await navigator.share({ title, url });
+        return;
+      } catch (error) {
+        if (error?.name === 'AbortError') return;
+      }
+    }
     try {
       if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) await navigator.clipboard.writeText(url);
       else if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
@@ -2511,6 +2622,27 @@
         if (moveButton.getAttribute('aria-disabled') !== 'true' && _detailShow) moveWantInDetail(getMarkKey(_detailShow), moveButton.dataset.wantMove);
         return;
       }
+      const plainClick = !(event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey);
+      const similar = target?.closest?.('[data-detail-similar]');
+      if (similar) {
+        const show = plainClick && findShowById(similar.dataset.detailSimilar);
+        if (show && openDetail(show)) event.preventDefault?.();
+        return;
+      }
+      const explore = target?.closest?.('[data-detail-explore]');
+      if (explore) {
+        if (!plainClick) return;
+        event.preventDefault?.();
+        history.pushState(null, '', explore.getAttribute('href'));
+        handleUrlStateChange();
+        document.getElementById('mainContent')?.scrollIntoView?.({ block: 'start' });
+        document.getElementById(`tab-${activeTabName}`)?.focus({ preventScroll: true });
+        return;
+      }
+      if (target?.closest?.('[data-detail-repick]')) {
+        pickShow();
+        return;
+      }
       const shareButton = target?.closest?.('[data-detail-share]');
       if (shareButton) shareDetail(shareButton);
     });
@@ -2519,7 +2651,7 @@
       if (!_detailShow) return;
       const closedShow = _detailShow;
       _detailShow = null;
-      const pushed = history.state?.iyfDetail === true;
+      const depth = getDetailDepth();
       // 浏览器只能还给打开前的焦点：从分享链接、前进打开，或原卡片已被移出列表时，
       // 关闭瞬间焦点仍在已隐藏的 ✕ 上（或落到 body）。此时改给对应卡片，没有卡片就给当前标签。
       const focused = document.activeElement;
@@ -2527,7 +2659,8 @@
         const card = findCardLink(closedShow);
         (card || document.getElementById(`tab-${activeTabName}`))?.focus({ preventScroll: !card });
       }
-      if (pushed && typeof history.back === 'function') history.back();
+      if (depth > 1 && typeof history.go === 'function') history.go(-depth);
+      else if (depth && typeof history.back === 'function') history.back();
       else setDetailUrl('');
     });
     dialog.addEventListener('error', event => replaceBrokenPoster(event?.target), true);
@@ -2697,6 +2830,23 @@
 
   function normalizeSearchText(value) {
     return toSearchText(value).normalize('NFKC').toLowerCase().replace(/[\s\p{P}]+/gu, '');
+  }
+
+  // “金宣虎 爱情”按空格拆成几个词，每个词都要命中；整串连写的查询仍按原样匹配。
+  function getSearchTerms(value) {
+    return [...new Set(toSearchText(value).split(/\s+/u).map(normalizeSearchText).filter(Boolean))].slice(0, 6);
+  }
+
+  // 越小越相关：片名完全一致 0、片名开头 1、片名包含 2、其他字段 3、几个词分别命中 4；没命中为 Infinity。
+  function getSearchTier(show, query, terms) {
+    const titles = [show.title, show.name, ...(Array.isArray(show.titleAliases) ? show.titleAliases : [])]
+      .map(normalizeSearchText).filter(Boolean);
+    if (titles.includes(query)) return 0;
+    if (titles.some(title => title.startsWith(query))) return 1;
+    if (titles.some(title => title.includes(query))) return 2;
+    const fields = normalizedShowSearchFields(show);
+    if (query && fields.some(value => value.includes(query))) return 3;
+    return terms.length > 1 && terms.every(term => fields.some(value => value.includes(term))) ? 4 : Infinity;
   }
 
   function normalizedShowSearchFields(show) {
