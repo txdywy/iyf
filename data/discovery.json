@@ -7788,13 +7788,13 @@
     ]
   },
   "2026-12-23": {
-    "timestamp": "2026-12-23T06:18:04.713Z",
-    "totalFound": 4,
+    "timestamp": "2026-12-23T19:11:37.963Z",
+    "totalFound": 5,
     "shows": [
       {
         "title": "医到孤岛爱上你",
         "score": 7.1,
-        "playCount": 456598,
+        "playCount": 456654,
         "year": 2026,
         "actor": "李宰旭,辛睿恩,洪民基,李秀敬",
         "source": "api_index",
@@ -7806,7 +7806,7 @@
       {
         "title": "神之珠",
         "score": 6.9,
-        "playCount": 148482,
+        "playCount": 150570,
         "year": 2026,
         "actor": "安普贤,李星民,尹筠相,金秀贤,河允庆",
         "source": "api_index",
@@ -7818,7 +7818,7 @@
       {
         "title": "方糖之声",
         "score": 7.9,
-        "playCount": 60953,
+        "playCount": 61325,
         "year": 2026,
         "actor": "",
         "source": "api_index",
@@ -7838,6 +7838,18 @@
         "contentType": "剧情·喜剧",
         "mediaType": "电视剧",
         "regional": "韩国"
+      },
+      {
+        "title": "今天好好吃",
+        "score": 0,
+        "playCount": 9800,
+        "year": 2026,
+        "actor": "任嘉伦,陈靖可,林更新,秦岚,虞书欣,黎子安,周柯宇",
+        "source": "api_index",
+        "updateStatus": "更新到20261223(先导片)",
+        "contentType": "真人秀",
+        "mediaType": "综艺",
+        "regional": "大陆"
       }
     ]
   }

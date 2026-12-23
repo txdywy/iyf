@@ -1231,8 +1231,8 @@
     "imdbUrl": "https://www.imdb.com/title/tt13174512/",
     "wikidataId": "Q15895086",
     "cachedAt": "2026-08-23T16:34:15.441Z",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-21T07:26:41.179Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-23T19:11:39.247Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/iHrCB90DBSVVIZfS7DHji6mhxZV.jpg",
@@ -1264,7 +1264,8 @@
       "url": "https://image.tmdb.org/t/p/original/lBdsqTtwmoSjhdIcLT7W5Td4I7t.jpg",
       "width": 500,
       "height": 750,
-      "nextAt": 1798046720323
+      "nextAt": 1798312298770,
+      "lang": "zh"
     }
   },
   "seed_var_2026_30": {
@@ -1341,7 +1342,7 @@
     "wikidataId": "",
     "cachedAt": "2026-08-23T16:34:17.486Z",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-21T19:30:27.335Z",
+    "externalMetadataCheckedAt": "2026-12-23T19:11:39.179Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/75LbJMc2Nc4pPEIhiE1IkweeDFd.jpg",
@@ -1506,7 +1507,8 @@
       "url": "https://image.tmdb.org/t/p/original/rq60ZPk4gUD3uTmvf1yDE4iMvTK.jpg",
       "width": 1154,
       "height": 1731,
-      "nextAt": 1804365859513
+      "nextAt": 1805829098800,
+      "lang": "zh"
     }
   },
   "GjeTYXGCDU0": {
@@ -1561,7 +1563,8 @@
       "url": "https://image.tmdb.org/t/p/original/7oV37bvyNSQRTUNFlqSvoCJtiDV.jpg",
       "width": 683,
       "height": 1024,
-      "nextAt": 1798046720324
+      "nextAt": 1798312298751,
+      "lang": ""
     }
   },
   "mHLrqVBpTu1": {
@@ -1581,7 +1584,7 @@
     "wikidataId": "",
     "cachedAt": "2026-08-23T16:34:16.426Z",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-21T19:30:27.256Z",
+    "externalMetadataCheckedAt": "2026-12-23T19:11:39.177Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/1ZOAVVMtbtnDmBxwlzfv8iU53ZP.jpg",
@@ -1771,7 +1774,8 @@
       "url": "https://image.tmdb.org/t/p/original/jjvpHNJfzbRU8RGZxqGiWZNIXjX.jpg",
       "width": 1672,
       "height": 2508,
-      "nextAt": 1804365860182
+      "nextAt": 1805829098929,
+      "lang": "zh"
     }
   },
   "6oHwyySKEP2": {
@@ -1870,7 +1874,7 @@
     "doubanMatchedTitle": "姐姐快醒醒",
     "doubanMatchedSeasonNumber": 0,
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-21T19:30:27.338Z",
+    "externalMetadataCheckedAt": "2026-12-23T19:11:39.208Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/bKfugrl9Dk3Mqy6JHz1t3OV1bz2.jpg",
@@ -1928,7 +1932,7 @@
     "doubanMatchedTitle": "加油！汪汪",
     "doubanMatchedSeasonNumber": 0,
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-22T07:08:00.416Z",
+    "externalMetadataCheckedAt": "2026-12-23T19:11:39.210Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/AsxjU5lxMDtvC7xRgfK8wtTQxjU.jpg",
@@ -2139,7 +2143,8 @@
       "url": "https://image.tmdb.org/t/p/original/mUecywjNB5G2U0CPQEn4AEWoYpJ.jpg",
       "width": 800,
       "height": 1200,
-      "nextAt": 1798046720324
+      "nextAt": 1798312298755,
+      "lang": ""
     }
   },
   "mTmMCoTFAX1": {
@@ -2918,7 +2923,7 @@
     "wikidataId": "",
     "cachedAt": "2026-10-01T14:32:35.867Z",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-22T07:08:00.491Z",
+    "externalMetadataCheckedAt": "2026-12-23T19:11:39.242Z",
     "doubanId": "37817070",
     "doubanMatchedTitle": "脱口秀和Ta的朋友们 第三季",
     "doubanMatchedSeasonNumber": 3,
@@ -3091,7 +3096,7 @@
     "doubanMatchedTitle": "脱口秀和Ta的朋友们 第二季",
     "doubanMatchedSeasonNumber": 2,
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-22T07:08:00.491Z",
+    "externalMetadataCheckedAt": "2026-12-23T19:11:39.242Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/k3pVmGi544hM54UVhMsOnjd2se9.jpg",
@@ -3465,7 +3470,8 @@
       "url": "https://image.tmdb.org/t/p/original/ksEZvaLBtEHcMwCtjCLu9Gy63gY.jpg",
       "width": 1680,
       "height": 2520,
-      "nextAt": 1804365860087
+      "nextAt": 1805829098861,
+      "lang": "zh"
     }
   },
   "4b3m8zcfiSB": {
@@ -3613,7 +3619,8 @@
       "url": "https://image.tmdb.org/t/p/original/ipIcSJUXBenqEWXXhc0WYb9l4DN.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804365860166
+      "nextAt": 1805829098922,
+      "lang": "zh"
     }
   },
   "oFXGVHy4TzD": {
@@ -4054,23 +4061,6 @@
       "lang": "ko"
     }
   },
-  "O6QxlUERJl9": {
-    "title": "死亡幻象",
-    "year": 2026,
-    "mediaType": "电视剧",
-    "url": "https://image.tmdb.org/t/p/original/aJboceWct3FYptVPavlhUOjiiSe.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "死亡幻象",
-    "matchedTitle": "死亡幻象",
-    "tmdbId": 331979,
-    "tmdbUrl": "https://www.themoviedb.org/tv/331979",
-    "doubanUrl": "",
-    "wikipediaUrl": "",
-    "imdbUrl": "https://www.imdb.com/title/tt39749747/",
-    "wikidataId": "",
-    "cachedAt": "2026-09-24T16:22:56.582Z"
-  },
   "A0JelcyVAsM": {
     "title": "我不是大师",
     "year": 2026,
@@ -4092,40 +4082,6 @@
     "doubanMatchedSeasonNumber": 0,
     "externalMetadataState": "complete",
     "externalMetadataCheckedAt": "2026-11-23T07:54:30.588Z"
-  },
-  "QKceP7uTNz9": {
-    "title": "娃娃",
-    "year": 2026,
-    "mediaType": "电视剧",
-    "url": "https://image.tmdb.org/t/p/original/qLWiTE7Vw5erBwAgaOOzLZgH1an.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "娃娃",
-    "matchedTitle": "娃娃",
-    "tmdbId": 295089,
-    "tmdbUrl": "https://www.themoviedb.org/tv/295089",
-    "doubanUrl": "",
-    "wikipediaUrl": "https://en.wikipedia.org/wiki/The_Doll_(TV_series)",
-    "imdbUrl": "https://www.imdb.com/title/tt37578538/",
-    "wikidataId": "Q139586534",
-    "cachedAt": "2026-09-24T16:22:56.772Z"
-  },
-  "P12opogz1SG": {
-    "title": "黑岛监狱",
-    "year": 2026,
-    "mediaType": "电视剧",
-    "url": "https://image.tmdb.org/t/p/original/tJZPTF2kZSu1zMVlXGf9dUIh96Q.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "黑岛监狱",
-    "matchedTitle": "黑岛监狱",
-    "tmdbId": 335024,
-    "tmdbUrl": "https://www.themoviedb.org/tv/335024",
-    "doubanUrl": "",
-    "wikipediaUrl": "",
-    "imdbUrl": "",
-    "wikidataId": "",
-    "cachedAt": "2026-09-24T16:22:56.861Z"
   },
   "2n3kyycRchE": {
     "title": "最后一案",
@@ -5118,7 +5074,8 @@
       "url": "https://image.tmdb.org/t/p/original/wlyn8eEOOxzn8oRGAePY7k59pv2.jpg",
       "width": 1680,
       "height": 2520,
-      "nextAt": 1804365860106
+      "nextAt": 1805829098895,
+      "lang": "zh"
     }
   },
   "sJVlTntwQt1": {
@@ -7039,7 +6996,8 @@
       "url": "https://image.tmdb.org/t/p/original/etY1kHe8NTFFNHdL6FmJcNuvCLW.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804319492540
+      "nextAt": 1805829098786,
+      "lang": "zh"
     }
   },
   "UurBm3jVg5E": {
@@ -7091,7 +7049,8 @@
       "url": "https://image.tmdb.org/t/p/original/nUUqgOoVJSpc9QYzRDK0kZ5g8eG.jpg",
       "width": 1680,
       "height": 2520,
-      "nextAt": 1804365860121
+      "nextAt": 1805829098895,
+      "lang": "zh"
     }
   },
   "0lVivlOc4H1": {
@@ -7144,7 +7103,8 @@
       "url": "https://image.tmdb.org/t/p/original/cLe0DqQYaEXPGOwgZEYjj56aBG5.jpg",
       "width": 1680,
       "height": 2520,
-      "nextAt": 1804365860070
+      "nextAt": 1805829098861,
+      "lang": "zh"
     }
   },
   "rPCsIycyeLn": {
@@ -7566,7 +7526,8 @@
       "url": "https://image.tmdb.org/t/p/original/1vvGurKSu1W6vaZD2FfdpffRR4H.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804319492555
+      "nextAt": 1805829098788,
+      "lang": "zh"
     }
   },
   "oSxZtXW0lX3": {
@@ -7626,7 +7587,8 @@
       "url": "https://image.tmdb.org/t/p/original/34Z1vlsow72njbGBNYCaxqFFGjP.jpg",
       "width": 1481,
       "height": 2222,
-      "nextAt": 1804365860135
+      "nextAt": 1805829098898,
+      "lang": "zh"
     }
   },
   "I7IRJ58QH42": {
@@ -7909,7 +7871,8 @@
       "url": "https://image.tmdb.org/t/p/original/HL66OjtWDju94OXDa0qayHYcfj.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804365860152
+      "nextAt": 1805829098927,
+      "lang": "zh"
     }
   },
   "0bnt3n2KVH1": {
@@ -8061,7 +8024,8 @@
       "url": "https://image.tmdb.org/t/p/original/e8GGUacMjy50RsucgXk0oPHZsL.jpg",
       "width": 1672,
       "height": 2508,
-      "nextAt": 1804365860054
+      "nextAt": 1805829098863,
+      "lang": "zh"
     }
   },
   "EXt1RKOcYc7": {
@@ -8208,7 +8172,8 @@
       "url": "https://image.tmdb.org/t/p/original/zMuisSjF08Fuk5ywZH9k1ab2SiW.jpg",
       "width": 1680,
       "height": 2520,
-      "nextAt": 1804365860036
+      "nextAt": 1805829098828,
+      "lang": "zh"
     },
     "doubanId": "37125831",
     "doubanMatchedTitle": "夺命许愿",
@@ -8411,7 +8376,8 @@
       "url": "https://image.tmdb.org/t/p/original/vX5dzW0qmFvrhTsTQj4IPZHnbpt.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804365860014
+      "nextAt": 1805829098828,
+      "lang": "en"
     }
   },
   "4Fef75t6pzN": {
@@ -9344,7 +9310,8 @@
       "url": "https://image.tmdb.org/t/p/original/t9Bsd55jN8MHgOsQeTDKKq8mKxC.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804365859980
+      "nextAt": 1805829098816,
+      "lang": "zh"
     }
   },
   "SrGB0CqkDtC": {
@@ -14528,5 +14495,33 @@
     "doubanId": "39025321",
     "doubanMatchedTitle": "微笑诊所",
     "doubanMatchedSeasonNumber": 0
+  },
+  "kkWWso8gOyG": {
+    "title": "今天好好吃",
+    "year": 2026,
+    "mediaType": "综艺",
+    "regional": "大陆",
+    "url": "https://image.tmdb.org/t/p/original/lglGawnWs6aekstoUhSo6IRem4r.jpg",
+    "source": "tmdb",
+    "version": 16,
+    "query": "今天好好吃",
+    "matchedTitle": "今天好好吃",
+    "tmdbId": 346451,
+    "tmdbUrl": "https://www.themoviedb.org/tv/346451",
+    "doubanUrl": "",
+    "wikipediaUrl": "",
+    "imdbUrl": "",
+    "wikidataId": "",
+    "externalMetadataState": "complete",
+    "externalMetadataCheckedAt": "2026-12-23T19:11:39.528Z",
+    "cachedAt": "2026-12-23T19:11:39.532Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/lglGawnWs6aekstoUhSo6IRem4r.jpg",
+      "width": 1440,
+      "height": 2160,
+      "nextAt": 1805829099582,
+      "lang": "zh"
+    }
   }
 }
