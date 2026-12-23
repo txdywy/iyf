@@ -1258,7 +1258,7 @@
     "wikidataId": "",
     "cachedAt": "2026-08-23T16:34:15.261Z",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-20T22:50:52.389Z",
+    "externalMetadataCheckedAt": "2026-12-23T06:18:07.622Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/lBdsqTtwmoSjhdIcLT7W5Td4I7t.jpg",
@@ -1688,7 +1688,7 @@
     "doubanMatchedTitle": "一路向海的少年",
     "doubanMatchedSeasonNumber": 0,
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-20T22:50:52.365Z",
+    "externalMetadataCheckedAt": "2026-12-23T06:18:07.571Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/3bQO1x3kmGiKWLUbc6jRt1uwsKJ.jpg",
@@ -1899,7 +1899,7 @@
     "doubanMatchedTitle": "大哥小助理",
     "doubanMatchedSeasonNumber": 0,
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-21T07:26:41.057Z",
+    "externalMetadataCheckedAt": "2026-12-23T06:18:07.633Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/bvWiTB9nHv2745RJepx4jfuhkjM.jpg",
@@ -2022,7 +2022,8 @@
       "url": "https://image.tmdb.org/t/p/original/guFtiHLkcI0Z2DWAy8FyAQiyTBy.jpg",
       "width": 1200,
       "height": 1800,
-      "nextAt": 1804319492460
+      "nextAt": 1805782687187,
+      "lang": "zh"
     }
   },
   "QnSyyKFjixv": {
@@ -2926,7 +2927,8 @@
       "url": "https://image.tmdb.org/t/p/original/j0HNHpQzWZPVUjjmBULIvG6oCWq.jpg",
       "width": 1000,
       "height": 1500,
-      "nextAt": 1804319492518
+      "nextAt": 1805782687213,
+      "lang": "zh"
     }
   },
   "45CQ2Mk2hG2": {
@@ -3095,7 +3097,8 @@
       "url": "https://image.tmdb.org/t/p/original/k3pVmGi544hM54UVhMsOnjd2se9.jpg",
       "width": 1000,
       "height": 1500,
-      "nextAt": 1804319492375
+      "nextAt": 1805782687177,
+      "lang": "zh"
     }
   },
   "WuTfGtF5AyJ": {
@@ -3291,7 +3294,8 @@
       "url": "https://image.tmdb.org/t/p/original/j2dYvo22JrtCi7XYdUBPhd6la0H.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804319492538
+      "nextAt": 1805782687222,
+      "lang": ""
     }
   },
   "rlLx4Pkay21": {
@@ -3492,7 +3496,8 @@
       "url": "https://image.tmdb.org/t/p/original/8LvUpjNqMBvIg4JLCEBQakQdg3e.jpg",
       "width": 1000,
       "height": 1428,
-      "nextAt": 1804319491885
+      "nextAt": 1805782687160,
+      "lang": ""
     }
   },
   "DngLFF0zUTI": {
@@ -3977,7 +3982,8 @@
       "url": "https://image.tmdb.org/t/p/original/kFKpftbKr2BFe37iyLWd9wQn01c.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804319492416
+      "nextAt": 1805782687183,
+      "lang": "zh"
     }
   },
   "mqwnJqgiwU7": {
@@ -6180,7 +6186,7 @@
     "imdbUrl": "https://www.imdb.com/title/tt32561473/",
     "wikidataId": "",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-20T22:50:52.407Z",
+    "externalMetadataCheckedAt": "2026-12-23T06:18:07.570Z",
     "cachedAt": "2026-10-21T03:02:55.261Z",
     "doubanId": "37814643",
     "doubanMatchedTitle": "令人心动的offer 第八季",
@@ -7164,7 +7170,8 @@
       "url": "https://image.tmdb.org/t/p/original/4NubO2ExEQyWBkquVnICA3E7eu0.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804319492499
+      "nextAt": 1805782687195,
+      "lang": "zh"
     }
   },
   "Er9DKePdV51": {
@@ -7245,7 +7252,8 @@
       "url": "https://image.tmdb.org/t/p/original/cG3NF1JWtiOG6pjtdKnTfLqOf7Y.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804279382129
+      "nextAt": 1805782687141,
+      "lang": "zh"
     }
   },
   "nRAIQytQ07P": {
@@ -7931,7 +7939,8 @@
       "url": "https://image.tmdb.org/t/p/original/4GMm608cmS7lmfxLCe2yo9iYoAX.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804319492454
+      "nextAt": 1805782687188,
+      "lang": "zh"
     }
   },
   "c08gRfCqHJ1": {
@@ -8021,7 +8030,8 @@
       "url": "https://image.tmdb.org/t/p/original/8uhY6EYNJH4tkdfC1zY8ZoVk7eM.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804319491925
+      "nextAt": 1805782687164,
+      "lang": "zh"
     }
   },
   "6fPfX4eGl7F": {
@@ -8481,7 +8491,8 @@
       "url": "https://image.tmdb.org/t/p/original/nxavVrx2DiwRsqfFOnT8KCXGCUg.jpg",
       "width": 1680,
       "height": 2520,
-      "nextAt": 1804319492500
+      "nextAt": 1805782687200,
+      "lang": "zh"
     }
   },
   "hsEq4e9uPyG": {
@@ -9385,7 +9396,8 @@
       "url": "https://image.tmdb.org/t/p/original/cLrhsrhP2jwECGteePePGGqr0rF.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804319492340
+      "nextAt": 1805782687173,
+      "lang": "zh"
     }
   },
   "2yPCqfxgKQD": {
@@ -9465,7 +9477,8 @@
       "url": "https://image.tmdb.org/t/p/original/y2yabQ40QoqTE8UzjgvrirsQMUb.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804319491887
+      "nextAt": 1805782687163,
+      "lang": "zh"
     }
   },
   "vDxDtPor2PE": {
@@ -10132,7 +10145,8 @@
       "url": "https://image.tmdb.org/t/p/original/czheqfmFI5qPlpSzLDLnwwS9L4u.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804319492300
+      "nextAt": 1805782687172,
+      "lang": "zh"
     }
   },
   "yXRUFEylQY9": {
@@ -11828,7 +11842,7 @@
     "imdbUrl": "",
     "wikidataId": "",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-20T22:50:52.658Z",
+    "externalMetadataCheckedAt": "2026-12-23T06:18:07.625Z",
     "cachedAt": "2026-11-20T22:50:52.661Z",
     "doubanId": "38568101",
     "doubanMatchedTitle": "继续营业中",
@@ -11916,8 +11930,8 @@
     "wikipediaUrl": "https://zh.wikipedia.org/wiki/%E5%A5%BD%E6%90%AD%E6%A1%A3",
     "imdbUrl": "https://www.imdb.com/title/tt32840498/",
     "wikidataId": "Q124749480",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-20T22:50:53.692Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-23T06:18:08.182Z",
     "cachedAt": "2026-11-20T22:50:53.695Z",
     "doubanId": "37172392",
     "doubanMatchedTitle": "好搭档2",
@@ -12816,7 +12830,8 @@
       "url": "https://image.tmdb.org/t/p/original/mLt9ra3NoSgF1zEwEbsQa7m2eGa.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804279382721
+      "nextAt": 1805782687140,
+      "lang": "zh"
     },
     "doubanId": "37469806",
     "doubanMatchedTitle": "天赋",
@@ -12876,7 +12891,8 @@
       "url": "https://image.tmdb.org/t/p/original/jULGpvUMmf6x7uluNQjNQwYIM8b.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804279383468
+      "nextAt": 1805782687153,
+      "lang": "zh"
     },
     "doubanId": "39082584",
     "doubanMatchedTitle": "中国唱将2026",
@@ -12910,7 +12926,8 @@
       "url": "https://image.tmdb.org/t/p/original/70gugT2H6n8wH98iwpmthQwCwFo.jpg",
       "width": 1000,
       "height": 1500,
-      "nextAt": 1804279383560
+      "nextAt": 1805782687152,
+      "lang": "zh"
     },
     "doubanId": "38645712",
     "doubanMatchedTitle": "喜人奇妙夜3",
@@ -14483,5 +14500,33 @@
     "doubanId": "36576832",
     "doubanMatchedTitle": "世界街头女斗士3",
     "doubanMatchedSeasonNumber": 3
+  },
+  "tmdb_tv_344564": {
+    "title": "微笑诊所",
+    "year": 2026,
+    "mediaType": "电视剧",
+    "regional": "韩国",
+    "url": "https://image.tmdb.org/t/p/original/1rIKubfWScLzzzzK9fQAGFtoTAc.jpg",
+    "source": "tmdb",
+    "version": 16,
+    "query": "discover:344564",
+    "matchedTitle": "微笑诊所",
+    "tmdbId": 344564,
+    "tmdbUrl": "https://www.themoviedb.org/tv/344564",
+    "cachedAt": "2026-12-23T06:18:03.121Z",
+    "doubanUrl": "https://movie.douban.com/subject/39025321/",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/1rIKubfWScLzzzzK9fQAGFtoTAc.jpg",
+      "width": 1417,
+      "height": 2024,
+      "nextAt": 1805782687145,
+      "lang": "ko"
+    },
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-23T06:18:03.121Z",
+    "doubanId": "39025321",
+    "doubanMatchedTitle": "微笑诊所",
+    "doubanMatchedSeasonNumber": 0
   }
 }

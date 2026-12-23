@@ -1,22 +1,4 @@
 {
-  "2026-10-24": {
-    "timestamp": "2026-10-24T15:17:19.875Z",
-    "totalFound": 1,
-    "shows": [
-      {
-        "title": "跨界喜剧王",
-        "score": 5,
-        "playCount": 161026,
-        "year": 2018,
-        "actor": "潘长江,杨树林,文松,张晨光,沙宝亮,海一天,张檬,徐海乔,柳岩",
-        "source": "search",
-        "updateStatus": "20181110集全",
-        "contentType": "",
-        "mediaType": "综艺",
-        "regional": "大陆"
-      }
-    ]
-  },
   "2026-10-25": {
     "timestamp": "2026-10-25T15:27:16.838Z",
     "totalFound": 1,
@@ -7802,6 +7784,60 @@
         "contentType": "真人秀",
         "mediaType": "综艺",
         "regional": "大陆"
+      }
+    ]
+  },
+  "2026-12-23": {
+    "timestamp": "2026-12-23T06:18:04.713Z",
+    "totalFound": 4,
+    "shows": [
+      {
+        "title": "医到孤岛爱上你",
+        "score": 7.1,
+        "playCount": 456598,
+        "year": 2026,
+        "actor": "李宰旭,辛睿恩,洪民基,李秀敬",
+        "source": "api_index",
+        "updateStatus": "12集全",
+        "contentType": "剧情",
+        "mediaType": "电视剧",
+        "regional": "韩国"
+      },
+      {
+        "title": "神之珠",
+        "score": 6.9,
+        "playCount": 148482,
+        "year": 2026,
+        "actor": "安普贤,李星民,尹筠相,金秀贤,河允庆",
+        "source": "api_index",
+        "updateStatus": "更新到06",
+        "contentType": "剧情",
+        "mediaType": "电视剧",
+        "regional": "韩国"
+      },
+      {
+        "title": "方糖之声",
+        "score": 7.9,
+        "playCount": 60953,
+        "year": 2026,
+        "actor": "",
+        "source": "api_index",
+        "updateStatus": "10集全",
+        "contentType": "同性",
+        "mediaType": "电视剧",
+        "regional": "韩国"
+      },
+      {
+        "title": "微笑诊所",
+        "score": 0,
+        "playCount": 0,
+        "year": 2026,
+        "actor": "",
+        "source": "tmdb_discover",
+        "updateStatus": "更新到03",
+        "contentType": "剧情·喜剧",
+        "mediaType": "电视剧",
+        "regional": "韩国"
       }
     ]
   }
