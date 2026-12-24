@@ -1375,7 +1375,8 @@
       "url": "https://image.tmdb.org/t/p/original/qhQDBIuzNHru06O3q3Q9IC0Nam3.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804408639237
+      "nextAt": 1805915366758,
+      "lang": "zh"
     }
   },
   "iGdaiZejfFA": {
@@ -1455,7 +1456,8 @@
       "url": "https://image.tmdb.org/t/p/original/86V2NsVkdMsC8JTjnBF3uo0lIIJ.jpg",
       "width": 1680,
       "height": 2520,
-      "nextAt": 1804472421410
+      "nextAt": 1805915366932,
+      "lang": "zh"
     }
   },
   "DWuXixzVc2F": {
@@ -1481,7 +1483,8 @@
       "url": "https://image.tmdb.org/t/p/original/AoSrsUluuXcXZOO1IrZPnIqESQd.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804472421519
+      "nextAt": 1805915366975,
+      "lang": "zh"
     }
   },
   "Vzb9sJrzEgK": {
@@ -1537,7 +1540,8 @@
       "url": "https://image.tmdb.org/t/p/original/k4Hwekr1WC2jqZq71jnZmGF6G6Y.jpg",
       "width": 1680,
       "height": 2520,
-      "nextAt": 1804408639323
+      "nextAt": 1805915366840,
+      "lang": "zh"
     }
   },
   "oXwdZAFJsY2": {
@@ -1723,7 +1727,8 @@
       "url": "https://image.tmdb.org/t/p/original/5nIm7u64PRXFAHrfNYvOunROSDg.jpg",
       "width": 1822,
       "height": 2736,
-      "nextAt": 1804408639225
+      "nextAt": 1805915366721,
+      "lang": "zh"
     }
   },
   "seed_kd_2026_15": {
@@ -2134,7 +2139,7 @@
     "wikidataId": "",
     "cachedAt": "2026-10-01T14:32:33.469Z",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-24T00:05:18.379Z",
+    "externalMetadataCheckedAt": "2026-12-24T19:09:27.203Z",
     "doubanId": "37814254",
     "doubanMatchedTitle": "一饭封神2",
     "doubanMatchedSeasonNumber": 2,
@@ -2211,7 +2216,8 @@
       "url": "https://image.tmdb.org/t/p/original/olnV8BefOFnj3U3qcvlYdylAzDq.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804408639229
+      "nextAt": 1805915366748,
+      "lang": "zh"
     }
   },
   "CzWgzZtvLUt": {
@@ -2246,7 +2252,7 @@
     "wikidataId": "",
     "cachedAt": "2026-10-01T14:32:33.374Z",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-24T00:05:18.378Z",
+    "externalMetadataCheckedAt": "2026-12-24T19:09:27.198Z",
     "doubanId": "37561356",
     "doubanMatchedTitle": "姐姐当家2",
     "doubanMatchedSeasonNumber": 2,
@@ -2255,7 +2261,8 @@
       "url": "https://image.tmdb.org/t/p/original/2e0F03Mwd5e1lquypDCBVtN220I.jpg",
       "width": 1000,
       "height": 1500,
-      "nextAt": 1804408639258
+      "nextAt": 1805915366767,
+      "lang": "zh"
     }
   },
   "14EVncaObc3": {
@@ -2282,7 +2289,7 @@
     "doubanMatchedTitle": "密室大逃脱 第八季",
     "doubanMatchedSeasonNumber": 8,
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-24T00:05:18.421Z",
+    "externalMetadataCheckedAt": "2026-12-24T19:09:27.241Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/t3r5eqxwONYs5AQqhxd4uZp7aOI.jpg",
@@ -2314,8 +2321,8 @@
     "doubanId": "37815941",
     "doubanMatchedTitle": "心动的信号 第九季",
     "doubanMatchedSeasonNumber": 9,
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-24T00:05:18.587Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-24T19:09:27.324Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/6ztAsMmaaC9SrcKnsqzaTpeWkKQ.jpg",
@@ -3736,8 +3743,8 @@
     "doubanId": "37817080",
     "doubanMatchedTitle": "花儿与少年 第八季",
     "doubanMatchedSeasonNumber": 8,
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-24T00:05:18.592Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-24T19:09:27.326Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/vnL31Z8uu1OwHNxCbZurXucj64i.jpg",
@@ -3849,7 +3856,8 @@
       "url": "https://image.tmdb.org/t/p/original/wXhC3m3C15yMOD4hwWBOvOpRBWQ.jpg",
       "width": 2000,
       "height": 2667,
-      "nextAt": 1804408639267
+      "nextAt": 1805915366793,
+      "lang": "zh"
     }
   },
   "ZJKnyszyp2j1": {
@@ -4084,60 +4092,6 @@
     "doubanMatchedSeasonNumber": 0,
     "externalMetadataState": "complete",
     "externalMetadataCheckedAt": "2026-11-23T07:54:30.588Z"
-  },
-  "2n3kyycRchE": {
-    "title": "最后一案",
-    "year": 2026,
-    "mediaType": "电视剧",
-    "url": "https://image.tmdb.org/t/p/original/fb60GExkE8dooZkvnJnvnSBGInv.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "最后一案",
-    "matchedTitle": "最后一案",
-    "tmdbId": 290720,
-    "tmdbUrl": "https://www.themoviedb.org/tv/290720",
-    "doubanUrl": "",
-    "wikipediaUrl": "",
-    "imdbUrl": "https://www.imdb.com/title/tt36832679/",
-    "wikidataId": "",
-    "cachedAt": "2026-09-25T16:23:22.023Z"
-  },
-  "y19C7P7zqBj": {
-    "title": "反恐特警组：放逐者",
-    "year": 2026,
-    "mediaType": "电视剧",
-    "url": "https://image.tmdb.org/t/p/original/pPiEujhVa2MBSowmvnNWqEzxH0x.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "反恐特警组：放逐者",
-    "matchedTitle": "反恐特警组：放逐者",
-    "tmdbId": 292742,
-    "tmdbUrl": "https://www.themoviedb.org/tv/292742",
-    "doubanUrl": "",
-    "wikipediaUrl": "https://en.wikipedia.org/wiki/S.W.A.T._Exiles",
-    "imdbUrl": "https://www.imdb.com/title/tt36984433/",
-    "wikidataId": "Q136089690",
-    "cachedAt": "2026-09-25T16:23:22.301Z"
-  },
-  "anJhQgamyfT": {
-    "title": "美国恐怖故事第13季",
-    "year": 2026,
-    "mediaType": "电视剧",
-    "url": "https://image.tmdb.org/t/p/original/5hoiNq0Afxk4j3n3T545mS2Fw2k.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "season-direct:1413:13",
-    "matchedTitle": "美国恐怖故事第 13 季",
-    "tmdbId": 1413,
-    "tmdbUrl": "https://www.themoviedb.org/tv/1413/season/13",
-    "tmdbSeriesId": 1413,
-    "tmdbSeasonId": 528425,
-    "tmdbSeasonNumber": 13,
-    "doubanUrl": "",
-    "wikipediaUrl": "https://zh.wikipedia.org/wiki/%E7%BE%8E%E5%9B%BD%E6%81%90%E6%80%96%E6%95%85%E4%BA%8B",
-    "imdbUrl": "https://www.imdb.com/title/tt1844624/",
-    "wikidataId": "Q53922",
-    "cachedAt": "2026-09-25T16:23:23.229Z"
   },
   "I9Cie8oYooB": {
     "title": "潜入你心",
@@ -4376,7 +4330,7 @@
     "doubanMatchedTitle": "向内一公里",
     "doubanMatchedSeasonNumber": 0,
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-24T00:05:18.380Z",
+    "externalMetadataCheckedAt": "2026-12-24T19:09:27.212Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/ooPu5fY0E4c5XC5TCtmMgOWnrHt.jpg",
@@ -5383,7 +5337,8 @@
       "url": "https://image.tmdb.org/t/p/original/nHHk2E4qBhbL1rwQ7CuTjI4urRK.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804408639327
+      "nextAt": 1805915366857,
+      "lang": ""
     }
   },
   "gTYMYb3toXC": {
@@ -7191,7 +7146,8 @@
       "url": "https://image.tmdb.org/t/p/original/sTa8faUgKutR0C9yQyrRyd0VyAe.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804408639209
+      "nextAt": 1805915366720,
+      "lang": "zh"
     }
   },
   "Zu289anQlB1": {
@@ -7844,7 +7800,8 @@
       "url": "https://image.tmdb.org/t/p/original/qGkbHfjpYvvAjKlBoastlWBYBDj.jpg",
       "width": 1438,
       "height": 2160,
-      "nextAt": 1804472421430
+      "nextAt": 1805915366946,
+      "lang": "zh"
     },
     "doubanId": "37356451",
     "doubanMatchedTitle": "婚姻之后",
@@ -7939,7 +7896,8 @@
       "url": "https://image.tmdb.org/t/p/original/j4HpgSdpRW61cDMeRhz31h24Kps.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804472421322
+      "nextAt": 1805915366872,
+      "lang": "zh"
     }
   },
   "iFy5szh6dec": {
@@ -7969,7 +7927,8 @@
       "url": "https://image.tmdb.org/t/p/original/1KKUoXTTp9rOVXCR5yKj2B7COFs.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804408639297
+      "nextAt": 1805915366833,
+      "lang": "zh"
     }
   },
   "0g5XPzNlDYL": {
@@ -8151,7 +8110,8 @@
       "url": "https://image.tmdb.org/t/p/original/q45wCAVquZlfx3QrZLauActVB89.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804408639294
+      "nextAt": 1805915366810,
+      "lang": "zh"
     }
   },
   "mOnwG7L4roF": {
@@ -9346,7 +9306,8 @@
       "url": "https://image.tmdb.org/t/p/original/uizZr2DBv3v0r7SF46t5J0ehJB3.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804408639287
+      "nextAt": 1805915366798,
+      "lang": "zh"
     }
   },
   "W1I1nVRjGd7": {
@@ -10593,7 +10554,8 @@
       "url": "https://image.tmdb.org/t/p/original/aili1Nl7Mq8oTCO6HVisUvLvjtT.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804472421323
+      "nextAt": 1805915366882,
+      "lang": "zh"
     }
   },
   "BxG48T4JvM0": {
@@ -11152,7 +11114,8 @@
       "url": "https://image.tmdb.org/t/p/original/wVpTtPknLaYCeXnRKO6p2dQle5Z.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804472421497
+      "nextAt": 1805915366940,
+      "lang": "ko"
     }
   },
   "n2p8lG9KOz4": {
@@ -11959,7 +11922,8 @@
       "url": "https://image.tmdb.org/t/p/original/yf4OpktM8RJfx9nN5suAGAVdUEs.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804472421409
+      "nextAt": 1805915366897,
+      "lang": "zh"
     }
   },
   "mJZeNEdwke2": {
@@ -14530,6 +14494,34 @@
       "width": 1440,
       "height": 2160,
       "nextAt": 1805829099582,
+      "lang": "zh"
+    }
+  },
+  "Zhi3a2a82e7": {
+    "title": "一年一度笑声大会",
+    "year": 2026,
+    "mediaType": "综艺",
+    "regional": "大陆",
+    "url": "https://image.tmdb.org/t/p/original/eCcdTJlf3mEi52FSXv3oM7xvHOd.jpg",
+    "source": "tmdb",
+    "version": 16,
+    "query": "一年一度笑声大会",
+    "matchedTitle": "一年一度笑声大会",
+    "tmdbId": 346330,
+    "tmdbUrl": "https://www.themoviedb.org/tv/346330",
+    "doubanUrl": "",
+    "wikipediaUrl": "",
+    "imdbUrl": "",
+    "wikidataId": "",
+    "externalMetadataState": "complete",
+    "externalMetadataCheckedAt": "2026-12-24T19:09:27.580Z",
+    "cachedAt": "2026-12-24T19:09:27.583Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/eCcdTJlf3mEi52FSXv3oM7xvHOd.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1805915367624,
       "lang": "zh"
     }
   }
