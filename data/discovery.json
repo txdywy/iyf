@@ -7872,13 +7872,13 @@
     ]
   },
   "2026-12-25": {
-    "timestamp": "2026-12-25T06:51:46.452Z",
-    "totalFound": 3,
+    "timestamp": "2026-12-25T19:04:28.388Z",
+    "totalFound": 5,
     "shows": [
       {
         "title": "医到孤岛爱上你",
         "score": 7.1,
-        "playCount": 456753,
+        "playCount": 456790,
         "year": 2026,
         "actor": "李宰旭,辛睿恩,洪民基,李秀敬",
         "source": "api_index",
@@ -7889,8 +7889,8 @@
       },
       {
         "title": "神之珠",
-        "score": 6.9,
-        "playCount": 155040,
+        "score": 7,
+        "playCount": 157074,
         "year": 2026,
         "actor": "安普贤,李星民,尹筠相,金秀贤,河允庆",
         "source": "api_index",
@@ -7902,7 +7902,7 @@
       {
         "title": "方糖之声",
         "score": 7.9,
-        "playCount": 62093,
+        "playCount": 62367,
         "year": 2026,
         "actor": "",
         "source": "api_index",
@@ -7910,6 +7910,30 @@
         "contentType": "同性",
         "mediaType": "电视剧",
         "regional": "韩国"
+      },
+      {
+        "title": "重返你的球场",
+        "score": 0,
+        "playCount": 341,
+        "year": 2026,
+        "actor": "韩孝周,孔明,盛骏,金新绿,千周安",
+        "source": "api_index",
+        "updateStatus": "更新到01",
+        "contentType": "剧情",
+        "mediaType": "电视剧",
+        "regional": "韩国"
+      },
+      {
+        "title": "向野的我们",
+        "score": 0,
+        "playCount": 5355,
+        "year": 2026,
+        "actor": "李宇春,辛芷蕾,高叶,倪妮",
+        "source": "api_index",
+        "updateStatus": "更新到20261224(出发篇)",
+        "contentType": "真人秀",
+        "mediaType": "综艺",
+        "regional": "大陆"
       }
     ]
   }
