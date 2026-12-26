@@ -1403,7 +1403,7 @@
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/sfZawhbu32LxTJAzYfgFObfXl0i.jpg",
-      "nextAt": 1798248320342,
+      "nextAt": 1798726718757,
       "failures": 8
     }
   },
@@ -3545,7 +3545,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-22T21:43:25.451Z"
+    "cachedAt": "2026-12-26T06:18:41.339Z"
   },
   "RYE0AHtUFX5": {
     "title": "跨界喜剧王",
@@ -3588,7 +3588,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-22T21:43:24.891Z"
+    "cachedAt": "2026-12-26T06:18:40.753Z"
   },
   "w9BV2AZ6tr9": {
     "title": "我家那闺女",
@@ -3599,7 +3599,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-22T21:43:24.916Z"
+    "cachedAt": "2026-12-26T06:18:40.744Z"
   },
   "wkooR40Eji0": {
     "title": "鼠惑",
@@ -3657,7 +3657,8 @@
       "url": "https://image.tmdb.org/t/p/original/hoMVKNaoTuBcVtwTaT5QV6ctyOf.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804648914474
+      "nextAt": 1806041918849,
+      "lang": "zh"
     }
   },
   "tSF109Gz7IM": {
@@ -3909,7 +3910,8 @@
       "url": "https://image.tmdb.org/t/p/original/2JA4ntjtFZiL5E2TnvCwG3Rf3c1.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804648914066
+      "nextAt": 1806041918755,
+      "lang": "zh"
     }
   },
   "2Fv4OwSOCY9": {
@@ -4118,26 +4120,9 @@
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/2VEPYJq6hlXggOEbAP4twMffuNY.jpg",
-      "nextAt": 1798235003591,
+      "nextAt": 1798525119309,
       "lang": ""
     }
-  },
-  "SySzsP8hFI7": {
-    "title": "保罗",
-    "year": 2026,
-    "mediaType": "电视剧",
-    "url": "https://image.tmdb.org/t/p/original/lrEsV4Ue6iOEWBvK8zB0WY4dQAG.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "保罗",
-    "matchedTitle": "保罗",
-    "tmdbId": 288385,
-    "tmdbUrl": "https://www.themoviedb.org/tv/288385",
-    "doubanUrl": "",
-    "wikipediaUrl": "",
-    "imdbUrl": "https://www.imdb.com/title/tt40407840/",
-    "wikidataId": "",
-    "cachedAt": "2026-09-27T03:19:07.485Z"
   },
   "Y0CjZBIY3T3": {
     "title": "人身保护令",
@@ -4992,8 +4977,8 @@
     "doubanId": "37317490",
     "doubanMatchedTitle": "恋爱充电中",
     "doubanMatchedSeasonNumber": 0,
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-24T22:37:50.728Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-26T06:18:39.857Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/wlyn8eEOOxzn8oRGAePY7k59pv2.jpg",
@@ -5297,7 +5282,7 @@
     "wikidataId": "",
     "cachedAt": "2026-10-12T20:49:32.315Z",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-25T08:52:06.900Z",
+    "externalMetadataCheckedAt": "2026-12-26T06:18:39.672Z",
     "doubanId": "38930903",
     "doubanMatchedTitle": "听，谁在唱歌2",
     "doubanMatchedSeasonNumber": 2,
@@ -5333,14 +5318,14 @@
     "imdbUrl": "",
     "wikidataId": "",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-25T08:52:07.406Z",
+    "externalMetadataCheckedAt": "2026-12-26T06:18:39.689Z",
     "cachedAt": "2026-10-25T15:27:27.025Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/u3tm372j1MCrrupUNkycvP0QCaj.jpg",
       "width": 781,
       "height": 1172,
-      "nextAt": 1798235002524,
+      "nextAt": 1798525118739,
       "lang": ""
     }
   },
@@ -5523,8 +5508,8 @@
     "doubanId": "37317494",
     "doubanMatchedTitle": "心动制造所",
     "doubanMatchedSeasonNumber": 0,
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-25T08:52:07.302Z",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-26T06:18:39.852Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/6lAZEGxsGasonLTamc15icWbqvY.jpg",
@@ -6606,7 +6591,8 @@
       "url": "https://image.tmdb.org/t/p/original/wUmX9siOEJEHGUFD80xaQdYzHqC.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804648914153
+      "nextAt": 1806041918786,
+      "lang": "zh"
     }
   },
   "tmdb_tv_318634": {
@@ -6636,7 +6622,8 @@
       "url": "https://image.tmdb.org/t/p/original/8jPd1iDRc7J3zKbSlE1x8IRrk50.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804648914237
+      "nextAt": 1806041918803,
+      "lang": "zh"
     }
   },
   "tmdb_tv_298610": {
@@ -7722,7 +7709,8 @@
       "url": "https://image.tmdb.org/t/p/original/jNMTIp3fHDYedn9PHhbKGoI0nAh.jpg",
       "width": 1672,
       "height": 2508,
-      "nextAt": 1804648914072
+      "nextAt": 1806041918772,
+      "lang": "zh"
     }
   },
   "e5E6ryElabL": {
@@ -7996,7 +7984,8 @@
       "url": "https://image.tmdb.org/t/p/original/5YO7ifc5pTVelLhwZmispXkhsu.jpg",
       "width": 1801,
       "height": 2700,
-      "nextAt": 1804648914317
+      "nextAt": 1806041918817,
+      "lang": "zh"
     }
   },
   "ycjsdW8Bom4": {
@@ -8177,7 +8166,8 @@
       "url": "https://image.tmdb.org/t/p/original/5iyOE3Eyd2cqXr2q49bZSL0q4uU.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804648914069
+      "nextAt": 1806041918770,
+      "lang": "zh"
     },
     "doubanId": "37862871",
     "doubanMatchedTitle": "浪漫的绝对值",
@@ -8581,7 +8571,8 @@
       "url": "https://image.tmdb.org/t/p/original/1jKLaIn4xA22oqcIyBa2ibr2t9H.jpg",
       "width": 1000,
       "height": 1500,
-      "nextAt": 1804648914391
+      "nextAt": 1806041918832,
+      "lang": "zh"
     }
   },
   "Va2aCooTNzE": {
@@ -8608,7 +8599,8 @@
       "url": "https://image.tmdb.org/t/p/original/pcBuEVNJn69IQ1Bp2du0qJa7gtV.jpg",
       "width": 1680,
       "height": 2520,
-      "nextAt": 1804648914230
+      "nextAt": 1806041918802,
+      "lang": "zh"
     }
   },
   "YM0c26sGJQ3": {
@@ -8635,7 +8627,8 @@
       "url": "https://image.tmdb.org/t/p/original/p8J60opPhSPCbCzSDLqxjyfktm4.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804648914315
+      "nextAt": 1806041918818,
+      "lang": "zh"
     }
   },
   "UWTOgGU4ak7": {
@@ -8673,7 +8666,8 @@
       "url": "https://image.tmdb.org/t/p/original/nIxwixsJBack68Eso3m6qaW98Im.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804648914473
+      "nextAt": 1806041918850,
+      "lang": "zh"
     }
   },
   "ZletKkW5M7F": {
@@ -8827,7 +8821,7 @@
       "url": "https://image.tmdb.org/t/p/original/9JGUuze9MX0Q05aLOFgZgtzY3I4.jpg",
       "width": 900,
       "height": 1268,
-      "nextAt": 1798235002519,
+      "nextAt": 1798525118739,
       "lang": "ko"
     }
   },
@@ -9449,7 +9443,7 @@
     "imdbUrl": "https://www.imdb.com/title/tt31324295/",
     "wikidataId": "Q121144610",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-07T08:37:19.661Z",
+    "externalMetadataCheckedAt": "2026-12-26T06:18:39.858Z",
     "cachedAt": "2026-11-01T06:54:36.828Z",
     "posterInspection": {
       "version": 1,
@@ -9856,7 +9850,8 @@
       "url": "https://image.tmdb.org/t/p/original/naolaCD3ctL503aGeJy2D1VwBrg.jpg",
       "width": 1334,
       "height": 2000,
-      "nextAt": 1804648914149
+      "nextAt": 1806041918790,
+      "lang": "zh"
     }
   },
   "N9hkWToXJRB": {
@@ -9882,7 +9877,8 @@
       "url": "https://image.tmdb.org/t/p/original/noZO3kfCQo6rzwhx1h7HfVxPg0K.jpg",
       "width": 1000,
       "height": 1500,
-      "nextAt": 1804648914392
+      "nextAt": 1806041918835,
+      "lang": "zh"
     }
   },
   "Gbe9YJUzdY4": {
@@ -10741,7 +10737,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-22T21:43:24.399Z"
+    "cachedAt": "2026-12-26T06:18:40.245Z"
   },
   "Bd8c3zCGqNO": {
     "title": "王牌对王牌第9季",
@@ -11612,7 +11608,7 @@
     "cachedAt": "2026-11-18T07:43:58.809Z",
     "doubanUrl": "",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-25T21:51:10.048Z",
+    "externalMetadataCheckedAt": "2026-12-26T06:18:39.703Z",
     "wikipediaUrl": "",
     "imdbUrl": "",
     "wikidataId": "",
@@ -12233,7 +12229,8 @@
       "url": "https://image.tmdb.org/t/p/original/qU5YGpS9I0vRBfu0ulk8w1UKiBO.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804648914555
+      "nextAt": 1806041918864,
+      "lang": "zh"
     }
   },
   "cNLtJKllpPA": {
