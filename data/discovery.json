@@ -7920,13 +7920,13 @@
     ]
   },
   "2026-12-26": {
-    "timestamp": "2026-12-26T06:18:37.469Z",
+    "timestamp": "2026-12-26T17:45:45.493Z",
     "totalFound": 4,
     "shows": [
       {
         "title": "医到孤岛爱上你",
         "score": 7.1,
-        "playCount": 456816,
+        "playCount": 456837,
         "year": 2026,
         "actor": "李宰旭,辛睿恩,洪民基,李秀敬",
         "source": "api_index",
@@ -7938,11 +7938,11 @@
       {
         "title": "神之珠",
         "score": 7,
-        "playCount": 158513,
+        "playCount": 161385,
         "year": 2026,
         "actor": "安普贤,李星民,尹筠相,金秀贤,河允庆",
         "source": "api_index",
-        "updateStatus": "更新到06",
+        "updateStatus": "更新到07",
         "contentType": "剧情",
         "mediaType": "电视剧",
         "regional": "韩国"
@@ -7950,7 +7950,7 @@
       {
         "title": "方糖之声",
         "score": 7.9,
-        "playCount": 62613,
+        "playCount": 62958,
         "year": 2026,
         "actor": "",
         "source": "api_index",
@@ -7962,11 +7962,11 @@
       {
         "title": "重返你的球场",
         "score": 0,
-        "playCount": 7878,
+        "playCount": 15040,
         "year": 2026,
         "actor": "韩孝周,孔明,盛骏,金新绿,千周安",
         "source": "api_index",
-        "updateStatus": "更新到01",
+        "updateStatus": "更新到02",
         "contentType": "剧情",
         "mediaType": "电视剧",
         "regional": "韩国"
