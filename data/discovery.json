@@ -7956,13 +7956,13 @@
     ]
   },
   "2026-12-27": {
-    "timestamp": "2026-12-27T06:15:17.574Z",
-    "totalFound": 5,
+    "timestamp": "2026-12-27T18:08:49.550Z",
+    "totalFound": 7,
     "shows": [
       {
         "title": "医到孤岛爱上你",
         "score": 7.1,
-        "playCount": 456867,
+        "playCount": 456917,
         "year": 2026,
         "actor": "李宰旭,辛睿恩,洪民基,李秀敬",
         "source": "api_index",
@@ -7974,11 +7974,11 @@
       {
         "title": "神之珠",
         "score": 7,
-        "playCount": 165210,
+        "playCount": 169690,
         "year": 2026,
         "actor": "安普贤,李星民,尹筠相,金秀贤,河允庆",
         "source": "api_index",
-        "updateStatus": "更新到07",
+        "updateStatus": "更新到08",
         "contentType": "剧情",
         "mediaType": "电视剧",
         "regional": "韩国"
@@ -7986,7 +7986,7 @@
       {
         "title": "方糖之声",
         "score": 7.9,
-        "playCount": 63162,
+        "playCount": 63424,
         "year": 2026,
         "actor": "",
         "source": "api_index",
@@ -7998,7 +7998,7 @@
       {
         "title": "重返你的球场",
         "score": 9.5,
-        "playCount": 21589,
+        "playCount": 31469,
         "year": 2026,
         "actor": "韩孝周,孔明,盛骏,金新绿,千周安",
         "source": "api_index",
@@ -8018,6 +8018,30 @@
         "contentType": "真人秀",
         "mediaType": "综艺",
         "regional": "韩国"
+      },
+      {
+        "title": "请原地结婚",
+        "score": 0,
+        "playCount": 5751,
+        "year": 2026,
+        "actor": "郑合惠子,任宥纶,曾辉,韩雨彤,高雷雷,高洋,赵达,杨小夕",
+        "source": "api_index",
+        "updateStatus": "更新到20261227(第1期上)",
+        "contentType": "真人秀",
+        "mediaType": "综艺",
+        "regional": "大陆"
+      },
+      {
+        "title": "沿着边境看中国",
+        "score": 0,
+        "playCount": 882,
+        "year": 2026,
+        "actor": "王子鸿,代云帆,杨迪,张国强,严浩翔,郭涛,韩庚,王子奇,陆柯燃",
+        "source": "api_index",
+        "updateStatus": "更新到20261227(第1期)",
+        "contentType": "真人秀",
+        "mediaType": "综艺",
+        "regional": "大陆"
       }
     ]
   }
