@@ -1348,7 +1348,7 @@
       "url": "https://image.tmdb.org/t/p/original/75LbJMc2Nc4pPEIhiE1IkweeDFd.jpg",
       "width": 814,
       "height": 1220,
-      "nextAt": 1798440707581,
+      "nextAt": 1798700521500,
       "lang": "en"
     }
   },
@@ -1833,7 +1833,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-25T06:51:52.575Z"
+    "cachedAt": "2026-12-28T07:02:05.820Z"
   },
   "RhJUnSac02F": {
     "title": "伦敦合伙人",
@@ -2240,7 +2240,7 @@
     "negativeLookupVersion": 2,
     "regional": "韩国",
     "notFound": true,
-    "cachedAt": "2026-12-25T06:51:50.720Z"
+    "cachedAt": "2026-12-28T07:02:03.625Z"
   },
   "TIzKdBNLp73": {
     "title": "姐姐当家第2季",
@@ -2306,7 +2306,8 @@
       "url": "https://image.tmdb.org/t/p/original/t3r5eqxwONYs5AQqhxd4uZp7aOI.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804882416302
+      "nextAt": 1806217321568,
+      "lang": "zh"
     }
   },
   "7euCZd6epLB": {
@@ -3449,7 +3450,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-25T06:51:51.891Z"
+    "cachedAt": "2026-12-28T07:02:05.188Z"
   },
   "PY2vdH89zyu": {
     "title": "脱口秀跨年",
@@ -3777,7 +3778,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-25T06:51:50.867Z"
+    "cachedAt": "2026-12-28T07:02:05.038Z"
   },
   "5wuHpCEFGA4": {
     "title": "韩国制造第2季",
@@ -3965,7 +3966,7 @@
     "negativeLookupVersion": 2,
     "regional": "韩国",
     "notFound": true,
-    "cachedAt": "2026-12-25T06:51:50.227Z"
+    "cachedAt": "2026-12-28T07:02:03.573Z"
   },
   "1k5esHK0NfC": {
     "title": "一瓯春",
@@ -4028,7 +4029,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-25T06:51:50.152Z"
+    "cachedAt": "2026-12-28T07:02:03.405Z"
   },
   "Cyi0n6QrKrK": {
     "title": "法医秦明之龙番往事",
@@ -4083,7 +4084,7 @@
       "url": "https://image.tmdb.org/t/p/original/tXN8Q1MKhf1nsH7M3bVXNZ3QLzH.jpg",
       "width": 899,
       "height": 1350,
-      "nextAt": 1798440707604,
+      "nextAt": 1798700521501,
       "lang": "ko"
     }
   },
@@ -6799,7 +6800,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-25T06:51:49.590Z"
+    "cachedAt": "2026-12-28T07:02:03.047Z"
   },
   "4Sp6bBGune6": {
     "title": "折月亮",
@@ -7248,7 +7249,8 @@
       "url": "https://image.tmdb.org/t/p/original/qYjHpOXwOyRw7bsJk448Sih1ysV.jpg",
       "width": 1200,
       "height": 1794,
-      "nextAt": 1804831133329
+      "nextAt": 1806217321522,
+      "lang": "zh"
     }
   },
   "BXtTzzzyZBB1": {
@@ -7337,7 +7339,8 @@
       "url": "https://image.tmdb.org/t/p/original/iEROYnY9GPFujDngv5svsPbb21j.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804831133341
+      "nextAt": 1806217321537,
+      "lang": "zh"
     }
   },
   "diQpuuOR4x4": {
@@ -7366,7 +7369,8 @@
       "url": "https://image.tmdb.org/t/p/original/cWdxiZwTxzqHkD2HKrETwTcwCRy.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804882416240
+      "nextAt": 1806217321552,
+      "lang": "zh"
     }
   },
   "qmzJmjDCZaQ": {
@@ -7422,7 +7426,8 @@
       "url": "https://image.tmdb.org/t/p/original/9srrXhYj0BxKpOGEBDZLV1wpZg7.jpg",
       "width": 1200,
       "height": 1800,
-      "nextAt": 1804831133331
+      "nextAt": 1806217321533,
+      "lang": "zh"
     }
   },
   "yzn9dGD9VPR": {
@@ -7982,7 +7987,7 @@
     "imdbUrl": "https://www.imdb.com/title/tt42338645/",
     "wikidataId": "Q139618046",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-10T20:20:21.319Z",
+    "externalMetadataCheckedAt": "2026-12-28T07:02:01.785Z",
     "cachedAt": "2026-11-08T04:47:09.578Z",
     "doubanId": "37040807",
     "doubanMatchedTitle": "蔚蓝之春",
@@ -8105,7 +8110,7 @@
     "imdbUrl": "https://www.imdb.com/title/tt36104233/",
     "wikidataId": "Q137836018",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-11T05:59:59.355Z",
+    "externalMetadataCheckedAt": "2026-12-28T07:02:01.803Z",
     "cachedAt": "2026-11-08T04:47:09.731Z",
     "posterInspection": {
       "version": 1,
@@ -8136,7 +8141,7 @@
     "imdbUrl": "https://www.imdb.com/title/tt39245629/",
     "wikidataId": "Q138027135",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-11T05:59:59.351Z",
+    "externalMetadataCheckedAt": "2026-12-28T07:02:01.791Z",
     "cachedAt": "2026-11-08T04:47:09.776Z",
     "posterInspection": {
       "version": 1,
@@ -8167,7 +8172,7 @@
     "imdbUrl": "https://www.imdb.com/title/tt41090249/",
     "wikidataId": "Q138544046",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-11T05:59:59.353Z",
+    "externalMetadataCheckedAt": "2026-12-28T07:02:01.800Z",
     "cachedAt": "2026-11-08T04:47:09.843Z",
     "posterInspection": {
       "version": 1,
@@ -8221,7 +8226,7 @@
     "imdbUrl": "https://www.imdb.com/title/tt40529147/",
     "wikidataId": "Q138093650",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-11T05:59:59.450Z",
+    "externalMetadataCheckedAt": "2026-12-28T07:02:01.804Z",
     "cachedAt": "2026-11-08T04:47:09.948Z",
     "doubanId": "37530009",
     "doubanMatchedTitle": "爱在连理里",
@@ -8278,7 +8283,7 @@
     "matchedTitle": "申医生",
     "tmdbId": 314669,
     "tmdbUrl": "https://www.themoviedb.org/tv/314669",
-    "doubanUrl": "",
+    "doubanUrl": "https://movie.douban.com/subject/37297025/",
     "wikipediaUrl": "https://zh.wikipedia.org/wiki/%E7%94%B3%E9%86%AB%E7%94%9F",
     "imdbUrl": "https://www.imdb.com/title/tt38813790/",
     "wikidataId": "Q136396756",
@@ -8292,7 +8297,10 @@
       "height": 1918,
       "nextAt": 1806001469426,
       "lang": "zh"
-    }
+    },
+    "doubanId": "37297025",
+    "doubanMatchedTitle": "申医生",
+    "doubanMatchedSeasonNumber": 0
   },
   "yqaxjJKY6IE": {
     "title": "在韩国成为房主的方法",
@@ -8651,7 +8659,7 @@
     "negativeLookupVersion": 2,
     "regional": "韩国",
     "notFound": true,
-    "cachedAt": "2026-12-25T06:51:50.739Z"
+    "cachedAt": "2026-12-28T07:02:03.951Z"
   },
   "Xib0YarNcO1": {
     "title": "不能笑的孤独粉丝见面会",
@@ -8718,7 +8726,7 @@
     "negativeLookupVersion": 2,
     "regional": "韩国",
     "notFound": true,
-    "cachedAt": "2026-12-25T06:51:51.388Z"
+    "cachedAt": "2026-12-28T07:02:04.656Z"
   },
   "xmjX1nXMLGB": {
     "title": "秘密朋友俱乐部",
@@ -8873,7 +8881,7 @@
     "negativeLookupVersion": 2,
     "regional": "韩国",
     "notFound": true,
-    "cachedAt": "2026-12-25T06:51:51.898Z"
+    "cachedAt": "2026-12-28T07:02:04.709Z"
   },
   "Kn1WxywM9DV": {
     "title": "怪奇谜案限时破",
@@ -8884,7 +8892,7 @@
     "negativeLookupVersion": 2,
     "regional": "韩国",
     "notFound": true,
-    "cachedAt": "2026-12-25T06:51:51.315Z"
+    "cachedAt": "2026-12-28T07:02:04.239Z"
   },
   "2YZTyJBPN46": {
     "title": "天下面包",
@@ -8895,7 +8903,7 @@
     "negativeLookupVersion": 2,
     "regional": "韩国",
     "notFound": true,
-    "cachedAt": "2026-12-25T06:51:54.371Z"
+    "cachedAt": "2026-12-28T07:02:07.468Z"
   },
   "NJQC0N8nyk0": {
     "title": "请回答1988十周年",
@@ -9030,7 +9038,7 @@
     "negativeLookupVersion": 2,
     "regional": "韩国",
     "notFound": true,
-    "cachedAt": "2026-12-25T06:51:55.373Z"
+    "cachedAt": "2026-12-28T07:02:08.016Z"
   },
   "1b4kqKMYioC": {
     "title": "校园接送恋曲",
@@ -9219,7 +9227,7 @@
     "negativeLookupVersion": 2,
     "regional": "韩国",
     "notFound": true,
-    "cachedAt": "2026-12-25T06:51:50.161Z"
+    "cachedAt": "2026-12-28T07:02:03.695Z"
   },
   "y0hpQ1rPGp3": {
     "title": "死亡之花",
@@ -9543,7 +9551,8 @@
       "url": "https://image.tmdb.org/t/p/original/iMTuaQNukHwZi4oTOzrJvpsLO7L.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804831133351
+      "nextAt": 1806217321541,
+      "lang": "zh"
     }
   },
   "ozNz5fRNoVj": {
@@ -9596,7 +9605,8 @@
       "url": "https://image.tmdb.org/t/p/original/rxYbI4SIkPTwOtsZEWNnzkTpxk2.jpg",
       "width": 1000,
       "height": 1500,
-      "nextAt": 1804831133320
+      "nextAt": 1806217321519,
+      "lang": "zh"
     }
   },
   "KvPhR9Ce9yU": {
@@ -9755,7 +9765,8 @@
       "url": "https://image.tmdb.org/t/p/original/9VqVphrJ7k9k2atBMfNZ0cg5Rdp.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804831133318
+      "nextAt": 1806217321510,
+      "lang": "zh"
     }
   },
   "iU9zThkAEyw": {
@@ -9946,7 +9957,8 @@
       "url": "https://image.tmdb.org/t/p/original/dmWr4vJgvGMH8m60fuTh0wzYGde.jpg",
       "width": 1000,
       "height": 1500,
-      "nextAt": 1804831133339
+      "nextAt": 1806217321530,
+      "lang": "zh"
     }
   },
   "PyBOx4k2953": {
@@ -10025,7 +10037,8 @@
       "url": "https://image.tmdb.org/t/p/original/jW6hKB6LF6rvvab5mix9tYShcJc.jpg",
       "width": 1078,
       "height": 1617,
-      "nextAt": 1804882416213
+      "nextAt": 1806217321548,
+      "lang": "zh"
     }
   },
   "dlcok0hjPz0": {
@@ -10243,7 +10256,8 @@
       "url": "https://image.tmdb.org/t/p/original/1Fh6tG3Tgoojxi2RKKjvBruwlpe.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804831133626
+      "nextAt": 1806217321545,
+      "lang": "zh"
     }
   },
   "71bA2uAoeaF": {
@@ -10272,7 +10286,8 @@
       "url": "https://image.tmdb.org/t/p/original/1vypApDmLNScNVZWLVaZLhwmq4A.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804831133327
+      "nextAt": 1806217321520,
+      "lang": "zh"
     }
   },
   "iG34zLzNioS": {
@@ -10786,7 +10801,8 @@
       "url": "https://image.tmdb.org/t/p/original/dJLq9SHSJ04sVghgStXR1ypGHDA.jpg",
       "width": 1000,
       "height": 1500,
-      "nextAt": 1804882416247
+      "nextAt": 1806217321555,
+      "lang": "zh"
     }
   },
   "KEujNGBCxH1": {
@@ -10995,7 +11011,8 @@
       "url": "https://image.tmdb.org/t/p/original/vyKJRdzZaOyWTJt62O3vBTbdz96.jpg",
       "width": 1000,
       "height": 1500,
-      "nextAt": 1804882416280
+      "nextAt": 1806217321569,
+      "lang": "zh"
     }
   },
   "bRFNfg1VVD1": {
@@ -11944,7 +11961,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-25T06:51:49.017Z"
+    "cachedAt": "2026-12-28T07:02:02.521Z"
   },
   "sXjU7fyNXh6": {
     "title": "罪兽之法",
@@ -11993,7 +12010,8 @@
       "url": "https://image.tmdb.org/t/p/original/6zCGcUmAT9IoyBbZY7aKCd6al7f.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804831133304
+      "nextAt": 1806217321511,
+      "lang": "zh"
     }
   },
   "ybYrVSq7mWH": {
@@ -12101,7 +12119,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-25T06:51:49.654Z"
+    "cachedAt": "2026-12-28T07:02:03.099Z"
   },
   "OdfLNQ31mT1": {
     "title": "挖",
@@ -12957,12 +12975,36 @@
     "title": "女子推理社第3季",
     "year": 2026,
     "mediaType": "综艺",
+    "regional": "大陆",
+    "url": "https://image.tmdb.org/t/p/original/p7c0Uh44g3SgnrEvk9dVHA5ztWu.jpg",
     "source": "tmdb",
     "version": 16,
-    "negativeLookupVersion": 2,
-    "regional": "大陆",
-    "notFound": true,
-    "cachedAt": "2026-12-25T06:51:49.649Z"
+    "query": "season-direct:224755:3",
+    "matchedTitle": "女子推理社第三季",
+    "matchedSeriesTitle": "女子推理社",
+    "tmdbId": 224755,
+    "tmdbUrl": "https://www.themoviedb.org/tv/224755/season/3",
+    "tmdbSeriesId": 224755,
+    "tmdbSeasonId": 559772,
+    "tmdbSeasonNumber": 3,
+    "doubanUrl": "https://movie.douban.com/subject/37114091/",
+    "doubanId": "37114091",
+    "doubanMatchedTitle": "女子推理社 第三季",
+    "doubanMatchedSeasonNumber": 3,
+    "wikipediaUrl": "",
+    "imdbUrl": "",
+    "wikidataId": "",
+    "externalMetadataState": "complete",
+    "externalMetadataCheckedAt": "2026-12-28T07:02:02.818Z",
+    "cachedAt": "2026-12-28T07:02:02.821Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/p7c0Uh44g3SgnrEvk9dVHA5ztWu.jpg",
+      "width": 722,
+      "height": 1083,
+      "nextAt": 1798700522831,
+      "lang": ""
+    }
   },
   "tmdb_tv_343957": {
     "title": "好好生活",
@@ -13045,10 +13087,13 @@
       "lang": ""
     },
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-11T05:59:44.709Z",
+    "externalMetadataCheckedAt": "2026-12-28T07:02:01.788Z",
     "doubanId": "36924132",
     "doubanMatchedTitle": "梦响年代",
-    "doubanMatchedSeasonNumber": 0
+    "doubanMatchedSeasonNumber": 0,
+    "wikipediaUrl": "",
+    "imdbUrl": "https://www.imdb.com/title/tt35685457/",
+    "wikidataId": "Q132191008"
   },
   "ZSbeFEWJ6f9": {
     "title": "单程博弈法",
@@ -13330,7 +13375,7 @@
     "negativeLookupVersion": 2,
     "regional": "韩国",
     "notFound": true,
-    "cachedAt": "2026-12-25T06:51:55.469Z"
+    "cachedAt": "2026-12-28T07:02:08.320Z"
   },
   "52vGuuCd408": {
     "title": "惊人的星期六",
@@ -13341,7 +13386,7 @@
     "negativeLookupVersion": 2,
     "regional": "韩国",
     "notFound": true,
-    "cachedAt": "2026-12-25T06:51:56.166Z"
+    "cachedAt": "2026-12-28T07:02:09.073Z"
   },
   "3kQCEECh4ZD": {
     "title": "魔力歌先生",
@@ -13408,7 +13453,7 @@
     "negativeLookupVersion": 2,
     "regional": "韩国",
     "notFound": true,
-    "cachedAt": "2026-12-25T06:51:56.687Z"
+    "cachedAt": "2026-12-28T07:02:09.427Z"
   },
   "PIIuQT8AFB0": {
     "title": "大侦探第11季",
@@ -13419,7 +13464,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-25T06:51:53.792Z"
+    "cachedAt": "2026-12-28T07:02:06.915Z"
   },
   "6NBVOC227R2": {
     "title": "三傻游肯尼亚",
@@ -13477,7 +13522,7 @@
       "url": "https://image.tmdb.org/t/p/original/oIcray5gGepHcwUnRpKU2i6BgdJ.jpg",
       "width": 960,
       "height": 1280,
-      "nextAt": 1798440707578,
+      "nextAt": 1798700521505,
       "lang": "zh"
     }
   },
@@ -13550,7 +13595,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-25T06:51:53.152Z"
+    "cachedAt": "2026-12-28T07:02:06.326Z"
   },
   "YbbTMTCTNL7": {
     "title": "妻子的浪漫旅行",
@@ -13561,7 +13606,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-25T06:51:53.059Z"
+    "cachedAt": "2026-12-28T07:02:06.124Z"
   },
   "nyi2RoPNIDI": {
     "title": "亲爱的客栈",
@@ -13572,7 +13617,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-25T06:51:53.048Z"
+    "cachedAt": "2026-12-28T07:02:06.251Z"
   },
   "gSTD1fKN9fC": {
     "title": "奔跑吧·天路篇",
@@ -13583,7 +13628,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-25T06:51:53.626Z"
+    "cachedAt": "2026-12-28T07:02:06.780Z"
   },
   "ox4VjCDiFrD": {
     "title": "我独自生活",
@@ -13594,7 +13639,7 @@
     "negativeLookupVersion": 2,
     "regional": "韩国",
     "notFound": true,
-    "cachedAt": "2026-12-25T06:51:55.946Z"
+    "cachedAt": "2026-12-28T07:02:08.567Z"
   },
   "vYRRfS6YCI9": {
     "title": "拜托了冰箱",
@@ -13605,7 +13650,7 @@
     "negativeLookupVersion": 2,
     "regional": "韩国",
     "notFound": true,
-    "cachedAt": "2026-12-25T06:51:54.950Z"
+    "cachedAt": "2026-12-28T07:02:07.894Z"
   },
   "XoR9Pnyw619": {
     "title": "一路繁花第2季",
@@ -13680,7 +13725,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-25T06:51:52.469Z"
+    "cachedAt": "2026-12-28T07:02:05.723Z"
   },
   "9p7CLA6ixT2": {
     "title": "喜欢你我也是第6季",
@@ -13796,7 +13841,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-25T06:51:54.385Z"
+    "cachedAt": "2026-12-28T07:02:09.103Z"
   },
   "oySpTr2Lo2O": {
     "title": "最强大脑第13季",
@@ -13842,7 +13887,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-25T06:51:54.890Z"
+    "cachedAt": "2026-12-28T07:02:07.780Z"
   },
   "5HqChIlT2qA": {
     "title": "再见爱人第5季",
@@ -13885,7 +13930,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-25T06:51:54.216Z"
+    "cachedAt": "2026-12-28T07:02:07.310Z"
   },
   "O6HtYpRLZM2": {
     "title": "周五晚高疯",
@@ -13984,7 +14029,7 @@
     "negativeLookupVersion": 2,
     "regional": "韩国",
     "notFound": true,
-    "cachedAt": "2026-12-25T06:51:55.575Z"
+    "cachedAt": "2026-12-28T07:02:08.545Z"
   },
   "5aznO4y0zRm1": {
     "title": "声生不息·华流季",
@@ -13995,7 +14040,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-25T06:51:53.733Z"
+    "cachedAt": "2026-12-28T07:02:06.852Z"
   },
   "hREFb2JYJX9": {
     "title": "音你而来第3季",
@@ -14066,7 +14111,7 @@
     "negativeLookupVersion": 2,
     "regional": "韩国",
     "notFound": true,
-    "cachedAt": "2026-12-25T06:51:56.128Z"
+    "cachedAt": "2026-12-28T07:02:08.963Z"
   },
   "yK1p89WGul1": {
     "title": "我家的熊孩子",
@@ -14077,7 +14122,7 @@
     "negativeLookupVersion": 2,
     "regional": "韩国",
     "notFound": true,
-    "cachedAt": "2026-12-25T06:51:55.553Z"
+    "cachedAt": "2026-12-28T07:02:08.422Z"
   },
   "OUi3VnNIkQE": {
     "title": "国乐无双",
@@ -14116,7 +14161,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-25T06:51:53.635Z"
+    "cachedAt": "2026-12-28T07:02:06.671Z"
   },
   "oOdNqyPrIyI": {
     "title": "你好种地少年第3季",
