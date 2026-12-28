@@ -1174,7 +1174,8 @@
       "url": "https://image.tmdb.org/t/p/original/ppPd6Zs1XPuXZAnPlfB4NkeN6MV.jpg",
       "width": 1000,
       "height": 1500,
-      "nextAt": 1804912988102
+      "nextAt": 1806274409640,
+      "lang": "zh"
     }
   },
   "seed_var_c08": {
@@ -1238,7 +1239,8 @@
       "url": "https://image.tmdb.org/t/p/original/iHrCB90DBSVVIZfS7DHji6mhxZV.jpg",
       "width": 1920,
       "height": 2841,
-      "nextAt": 1804882416332
+      "nextAt": 1806274409641,
+      "lang": "zh"
     }
   },
   "1oyEv3SQ2I5": {
@@ -2408,7 +2410,8 @@
       "url": "https://image.tmdb.org/t/p/original/t6Tcysu5yULIiiyqrP0WhEwXNwk.jpg",
       "width": 1672,
       "height": 2508,
-      "nextAt": 1804882416309
+      "nextAt": 1806274409563,
+      "lang": "zh"
     }
   },
   "y03WGrOpLlG": {
@@ -2918,7 +2921,7 @@
       "url": "https://image.tmdb.org/t/p/original/z9mYdBBSWzq85Oe6zeLHakRYUuZ.jpg",
       "width": 848,
       "height": 1200,
-      "nextAt": 1798484669191,
+      "nextAt": 1798757609473,
       "lang": "zh"
     }
   },
@@ -4206,40 +4209,6 @@
       "nextAt": 1806128119218,
       "lang": "zh"
     }
-  },
-  "xRNzZ3jqQ26": {
-    "title": "消失的裂痕",
-    "year": 2026,
-    "mediaType": "电视剧",
-    "url": "https://image.tmdb.org/t/p/original/bgKWL3S8AyzUsoEERkOSIz6CRmr.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "消失的裂痕",
-    "matchedTitle": "消失的裂痕",
-    "tmdbId": 332911,
-    "tmdbUrl": "https://www.themoviedb.org/tv/332911",
-    "doubanUrl": "",
-    "wikipediaUrl": "",
-    "imdbUrl": "https://www.imdb.com/title/tt44922907/",
-    "wikidataId": "",
-    "cachedAt": "2026-09-29T17:31:09.210Z"
-  },
-  "bdGH74xwS6D": {
-    "title": "雷霆令",
-    "year": 2026,
-    "mediaType": "电视剧",
-    "url": "https://image.tmdb.org/t/p/original/bhpqpYerPLqpXyJyqGVE16xMIdo.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "雷霆令",
-    "matchedTitle": "雷霆令",
-    "tmdbId": 336706,
-    "tmdbUrl": "https://www.themoviedb.org/tv/336706",
-    "doubanUrl": "",
-    "wikipediaUrl": "",
-    "imdbUrl": "",
-    "wikidataId": "",
-    "cachedAt": "2026-09-29T17:31:09.213Z"
   },
   "oe9M4nqqr69": {
     "title": "邮票与舒芙蕾",
@@ -6256,9 +6225,9 @@
     "doubanUrl": "https://movie.douban.com/subject/37100984/",
     "wikipediaUrl": "",
     "imdbUrl": "https://www.imdb.com/title/tt50596623/",
-    "wikidataId": "",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-28T08:06:33.191Z",
+    "wikidataId": "Q142317361",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2026-12-28T22:53:30.239Z",
     "cachedAt": "2026-10-29T01:15:58.408Z",
     "doubanId": "37100984",
     "doubanMatchedTitle": "后会友期",
@@ -6295,7 +6264,7 @@
     "imdbUrl": "",
     "wikidataId": "",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-28T08:06:33.189Z",
+    "externalMetadataCheckedAt": "2026-12-28T22:53:30.166Z",
     "cachedAt": "2026-10-29T01:15:59.439Z",
     "posterInspection": {
       "version": 1,
@@ -6329,14 +6298,14 @@
     "imdbUrl": "",
     "wikidataId": "",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-11-28T08:06:33.203Z",
+    "externalMetadataCheckedAt": "2026-12-28T22:53:30.156Z",
     "cachedAt": "2026-10-29T01:16:00.710Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/rlPmAOfTbNIEynbN2EhIrDPLA4.jpg",
       "width": 500,
       "height": 750,
-      "nextAt": 1798484669203,
+      "nextAt": 1798757609481,
       "lang": ""
     }
   },
@@ -8257,7 +8226,7 @@
     "imdbUrl": "https://www.imdb.com/title/tt40529758/",
     "wikidataId": "Q138027301",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-11T05:59:59.456Z",
+    "externalMetadataCheckedAt": "2026-12-28T22:53:30.316Z",
     "cachedAt": "2026-11-08T04:47:10.519Z",
     "doubanId": "38223436",
     "doubanMatchedTitle": "我们愉快的好日子",
@@ -8288,7 +8257,7 @@
     "imdbUrl": "https://www.imdb.com/title/tt38813790/",
     "wikidataId": "Q136396756",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-11T05:59:59.457Z",
+    "externalMetadataCheckedAt": "2026-12-28T22:53:30.271Z",
     "cachedAt": "2026-11-08T04:47:10.527Z",
     "posterInspection": {
       "version": 1,
@@ -8401,7 +8370,7 @@
     "imdbUrl": "https://www.imdb.com/title/tt40108629/",
     "wikidataId": "Q136752821",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-11T21:30:30.641Z",
+    "externalMetadataCheckedAt": "2026-12-28T22:53:30.347Z",
     "cachedAt": "2026-11-08T04:47:10.732Z",
     "doubanId": "37071038",
     "doubanMatchedTitle": "依然闪亮",
@@ -9736,7 +9705,8 @@
       "url": "https://image.tmdb.org/t/p/original/9JM1O5N8wYLgtROBXjvganJUn0p.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804912988113
+      "nextAt": 1806274409712,
+      "lang": "zh"
     }
   },
   "2jzwEhEb7iR": {
@@ -9931,7 +9901,8 @@
       "url": "https://image.tmdb.org/t/p/original/8STVpJQuboZQvS1jgFLbufyEIyc.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804912988115
+      "nextAt": 1806274409717,
+      "lang": "zh"
     }
   },
   "aNDM9gcctI5": {
@@ -9984,7 +9955,8 @@
       "url": "https://image.tmdb.org/t/p/original/77QFDqbgiLVkdp9lDDlsp6Lmuen.jpg",
       "width": 1680,
       "height": 2521,
-      "nextAt": 1804882416331
+      "nextAt": 1806274409633,
+      "lang": "zh"
     }
   },
   "EhgEl9UCdw9": {
@@ -13154,7 +13126,8 @@
       "url": "https://image.tmdb.org/t/p/original/cOxIToD0Ww1UAsT2pCLJPh4SSPN.jpg",
       "width": 1000,
       "height": 1500,
-      "nextAt": 1805158113661
+      "nextAt": 1806274409794,
+      "lang": "zh"
     },
     "doubanId": "38436821",
     "doubanMatchedTitle": "宇宙闪烁请注意 第2季",
@@ -13193,7 +13166,8 @@
       "url": "https://image.tmdb.org/t/p/original/A2z27odBeuX2O4nMniJYRa0zHlp.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804996378303
+      "nextAt": 1806274409738,
+      "lang": "ko"
     },
     "externalMetadataState": "unknown",
     "externalMetadataCheckedAt": "2026-12-14T03:52:56.524Z"
@@ -13217,7 +13191,7 @@
       "url": "https://image.tmdb.org/t/p/original/bVWO739QVxxG6jyeJAqwCwIEUc4.jpg",
       "width": 500,
       "height": 750,
-      "nextAt": 1798484669199,
+      "nextAt": 1798757609472,
       "lang": ""
     },
     "externalMetadataState": "unknown",
@@ -13254,7 +13228,8 @@
       "url": "https://image.tmdb.org/t/p/original/rYBnr1IsbzouEUGhQ5gWqaHv6PF.jpg",
       "width": 1000,
       "height": 1500,
-      "nextAt": 1805391983032
+      "nextAt": 1806274409796,
+      "lang": "zh"
     },
     "doubanId": "37855767",
     "doubanMatchedTitle": "家族计划 第二季",
@@ -13312,7 +13287,8 @@
       "url": "https://image.tmdb.org/t/p/original/rFv0oNraDP8D86AKKCKa9DoHMi8.jpg",
       "width": 1026,
       "height": 1434,
-      "nextAt": 1805476397846
+      "nextAt": 1806274409816,
+      "lang": "zh"
     }
   },
   "tmdb_tv_338744": {
@@ -13334,7 +13310,8 @@
       "url": "https://image.tmdb.org/t/p/original/dvHGctTl0IxiRbKU6mE8z0TK5GC.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1805520065446
+      "nextAt": 1806274409872,
+      "lang": "zh"
     },
     "externalMetadataState": "unknown",
     "externalMetadataCheckedAt": "2026-12-20T05:20:52.982Z"
@@ -13358,7 +13335,8 @@
       "url": "https://image.tmdb.org/t/p/original/8lmUfNAki8Gkkee51FE8h5xKoEu.jpg",
       "width": 1500,
       "height": 2250,
-      "nextAt": 1805520065449
+      "nextAt": 1806274409876,
+      "lang": "zh"
     },
     "externalMetadataState": "unknown",
     "externalMetadataCheckedAt": "2026-12-20T05:21:03.713Z",
@@ -13988,7 +13966,7 @@
       "url": "https://image.tmdb.org/t/p/original/rh9Pj6yTz58RPPeJ6x7HIdtrWAg.jpg",
       "width": 847,
       "height": 1200,
-      "nextAt": 1798484669231,
+      "nextAt": 1798757609553,
       "lang": "ko"
     }
   },
@@ -14236,7 +14214,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-25T19:04:30.624Z"
+    "cachedAt": "2026-12-28T22:53:31.227Z"
   },
   "jyZIPa7HW1L": {
     "title": "南极的厨师",
@@ -14247,7 +14225,7 @@
     "negativeLookupVersion": 2,
     "regional": "韩国",
     "notFound": true,
-    "cachedAt": "2026-12-25T19:04:31.244Z"
+    "cachedAt": "2026-12-28T22:53:31.911Z"
   },
   "5z94Ibyv2Fd": {
     "title": "快乐老友记第3季",
@@ -14290,7 +14268,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-25T19:04:30.662Z"
+    "cachedAt": "2026-12-28T22:53:31.238Z"
   },
   "uOW00eMu4vD": {
     "title": "名侦探俱乐部第11季",
@@ -14301,7 +14279,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-25T19:04:31.482Z"
+    "cachedAt": "2026-12-28T22:53:32.001Z"
   },
   "6VBPgtr2aCB": {
     "title": "拳王争霸",
@@ -14340,7 +14318,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-25T19:04:30.628Z"
+    "cachedAt": "2026-12-28T22:53:31.223Z"
   },
   "zfUdpxDAAHH": {
     "title": "好友好有爱第3季",
@@ -14351,7 +14329,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-25T19:04:31.953Z"
+    "cachedAt": "2026-12-28T22:53:32.740Z"
   },
   "ue2ofxzNBmO": {
     "title": "花儿与少年·同心季",
@@ -14393,7 +14371,7 @@
     "negativeLookupVersion": 2,
     "regional": "韩国",
     "notFound": true,
-    "cachedAt": "2026-12-25T19:04:31.837Z"
+    "cachedAt": "2026-12-28T22:53:32.587Z"
   },
   "u4sIxRwpnb6": {
     "title": "Boys Planet第2季",
@@ -14404,7 +14382,7 @@
     "negativeLookupVersion": 2,
     "regional": "韩国",
     "notFound": true,
-    "cachedAt": "2026-12-25T19:04:32.456Z"
+    "cachedAt": "2026-12-28T22:53:33.284Z"
   },
   "jXT9J5ydrTA": {
     "title": "开播吧！短剧季",
@@ -14474,7 +14452,7 @@
     "negativeLookupVersion": 2,
     "regional": "韩国",
     "notFound": true,
-    "cachedAt": "2026-12-25T19:04:31.264Z"
+    "cachedAt": "2026-12-28T22:53:31.921Z"
   },
   "zHteKgI3xZO": {
     "title": "世界街头女斗士第3季",
@@ -14485,7 +14463,7 @@
     "negativeLookupVersion": 2,
     "regional": "韩国",
     "notFound": true,
-    "cachedAt": "2026-12-25T19:04:32.725Z"
+    "cachedAt": "2026-12-28T22:53:33.443Z"
   },
   "tmdb_tv_344564": {
     "title": "微笑诊所",
@@ -14583,7 +14561,7 @@
     "matchedTitle": "重返你的球场",
     "tmdbId": 302986,
     "tmdbUrl": "https://www.themoviedb.org/tv/302986",
-    "doubanUrl": "",
+    "doubanUrl": "https://movie.douban.com/subject/37417403/",
     "wikipediaUrl": "",
     "imdbUrl": "https://www.imdb.com/title/tt44981510/",
     "wikidataId": "Q141727976",
@@ -14597,14 +14575,17 @@
       "height": 3000,
       "nextAt": 1806001470216,
       "lang": "zh"
-    }
+    },
+    "doubanId": "37417403",
+    "doubanMatchedTitle": "重返你的球场",
+    "doubanMatchedSeasonNumber": 0
   },
   "cOsjnyi8Dy1": {
     "title": "向野的我们",
     "year": 2026,
     "mediaType": "综艺",
     "regional": "大陆",
-    "url": "https://image.tmdb.org/t/p/original/4Q7CZp2uLD2K28moSXvDezMFRxZ.jpg",
+    "url": "https://image.tmdb.org/t/p/original/gErCbvJX0wOX4Ebi8gvH15ZVdgK.jpg",
     "source": "tmdb",
     "version": 16,
     "query": "向野的我们",
@@ -14620,11 +14601,11 @@
     "cachedAt": "2026-12-25T19:04:31.943Z",
     "posterInspection": {
       "version": 1,
-      "url": "https://image.tmdb.org/t/p/original/4Q7CZp2uLD2K28moSXvDezMFRxZ.jpg",
-      "width": 853,
-      "height": 1280,
-      "nextAt": 1798484671982,
-      "lang": "zh"
+      "url": "https://image.tmdb.org/t/p/original/gErCbvJX0wOX4Ebi8gvH15ZVdgK.jpg",
+      "width": 1152,
+      "height": 1728,
+      "nextAt": 1806274409553,
+      "lang": "en"
     }
   },
   "tmdb_tv_345795": {
