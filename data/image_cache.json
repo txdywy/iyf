@@ -1507,7 +1507,7 @@
     "wikidataId": "Q137723110",
     "cachedAt": "2026-08-23T16:34:04.605Z",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-13T19:34:31.651Z",
+    "externalMetadataCheckedAt": "2026-12-29T20:16:42.070Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/rq60ZPk4gUD3uTmvf1yDE4iMvTK.jpg",
@@ -1781,7 +1781,7 @@
     "doubanMatchedTitle": "我的荒糖恋爱",
     "doubanMatchedSeasonNumber": 0,
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-13T04:43:09.488Z",
+    "externalMetadataCheckedAt": "2026-12-29T20:16:42.013Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/jjvpHNJfzbRU8RGZxqGiWZNIXjX.jpg",
@@ -3637,7 +3637,7 @@
     "doubanMatchedTitle": "鼠惑",
     "doubanMatchedSeasonNumber": 0,
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-13T19:34:31.653Z",
+    "externalMetadataCheckedAt": "2026-12-29T20:16:42.028Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/ipIcSJUXBenqEWXXhc0WYb9l4DN.jpg",
@@ -4163,23 +4163,6 @@
     "externalMetadataState": "unknown",
     "externalMetadataCheckedAt": "2026-12-03T15:09:29.692Z"
   },
-  "snN2HW0vAzU": {
-    "title": "红果果金担担",
-    "year": 2026,
-    "mediaType": "电视剧",
-    "url": "https://image.tmdb.org/t/p/original/6DBPdDkOJku72l27t7cVVd82vph.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "红果果金担担",
-    "matchedTitle": "红果果金担担",
-    "tmdbId": 336957,
-    "tmdbUrl": "https://www.themoviedb.org/tv/336957",
-    "doubanUrl": "",
-    "wikipediaUrl": "",
-    "imdbUrl": "",
-    "wikidataId": "",
-    "cachedAt": "2026-09-30T13:48:29.636Z"
-  },
   "PfGvUgZ53j1": {
     "title": "对味",
     "year": 2026,
@@ -4210,25 +4193,6 @@
       "lang": "zh"
     }
   },
-  "oe9M4nqqr69": {
-    "title": "邮票与舒芙蕾",
-    "year": 2026,
-    "mediaType": "电视剧",
-    "url": "https://image.tmdb.org/t/p/original/gS1JWHwD3bnqroeWNmuJE8S9E0w.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "邮票与舒芙蕾",
-    "matchedTitle": "邮票与舒芙蕾",
-    "tmdbId": 272130,
-    "tmdbUrl": "https://www.themoviedb.org/tv/272130",
-    "doubanUrl": "https://movie.douban.com/subject/36449774/",
-    "wikipediaUrl": "",
-    "imdbUrl": "",
-    "wikidataId": "",
-    "cachedAt": "2026-09-30T13:48:29.473Z",
-    "doubanId": "36449774",
-    "doubanMatchedTitle": "邮票与舒芙蕾"
-  },
   "TTFzyLDfU1B": {
     "title": "向内一公里",
     "year": 2026,
@@ -4258,38 +4222,6 @@
       "nextAt": 1806128119144,
       "lang": "zh"
     }
-  },
-  "jjcFwPIDvtB": {
-    "title": "溺爱男友养成法",
-    "year": 2026,
-    "mediaType": "电视剧",
-    "source": "tmdb",
-    "version": 16,
-    "negativeLookupVersion": 2,
-    "notFound": true,
-    "cachedAt": "2026-09-30T17:29:45.789Z"
-  },
-  "bvrL4xIhHT5": {
-    "title": "良药苦口第2季",
-    "year": 2026,
-    "mediaType": "电视剧",
-    "url": "https://image.tmdb.org/t/p/original/gRf2g2iR8j2uMlClrNTaiHbrZ6c.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "season-direct:291084:2",
-    "matchedTitle": "良药苦口第 2 季",
-    "tmdbId": 291084,
-    "tmdbUrl": "https://www.themoviedb.org/tv/291084/season/2",
-    "tmdbSeriesId": 291084,
-    "tmdbSeasonId": 529945,
-    "tmdbSeasonNumber": 2,
-    "doubanUrl": "https://movie.douban.com/subject/38362974/",
-    "wikipediaUrl": "https://en.wikipedia.org/wiki/Best_Medicine",
-    "imdbUrl": "https://www.imdb.com/title/tt36885662/",
-    "wikidataId": "Q134425206",
-    "cachedAt": "2026-09-30T17:29:46.113Z",
-    "doubanId": "38362974",
-    "doubanMatchedTitle": "良药苦口 第二季"
   },
   "rUEHu9JdPR7": {
     "title": "少年，注意",
@@ -4581,7 +4513,7 @@
     "doubanMatchedTitle": "恋爱博士",
     "doubanMatchedSeasonNumber": 0,
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-13T19:34:31.651Z",
+    "externalMetadataCheckedAt": "2026-12-29T20:16:42.027Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/mi6MY0MHWSGulv9mjn5kTn0Kocf.jpg",
@@ -8891,7 +8823,7 @@
     "imdbUrl": "https://www.imdb.com/title/tt39168230/",
     "wikidataId": "Q137329504",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-13T04:43:08.975Z",
+    "externalMetadataCheckedAt": "2026-12-29T20:16:42.015Z",
     "cachedAt": "2026-11-08T04:47:14.630Z",
     "posterInspection": {
       "version": 1,
@@ -8955,7 +8887,7 @@
     "imdbUrl": "https://www.imdb.com/title/tt16283666/",
     "wikidataId": "Q110278132",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-13T04:43:08.972Z",
+    "externalMetadataCheckedAt": "2026-12-29T20:16:42.010Z",
     "cachedAt": "2026-11-08T04:47:14.978Z",
     "posterInspection": {
       "version": 1,
@@ -14705,5 +14637,69 @@
     "regional": "大陆",
     "notFound": true,
     "cachedAt": "2026-12-27T18:08:52.571Z"
+  },
+  "8XnQyQrW6l4": {
+    "title": "好好生活",
+    "year": 2026,
+    "mediaType": "综艺",
+    "regional": "大陆",
+    "url": "https://image.tmdb.org/t/p/original/oeJeYfquiOBLDaQdB9rBxEMbLgN.jpg",
+    "source": "tmdb",
+    "version": 16,
+    "query": "discover:343957",
+    "matchedTitle": "好好生活",
+    "tmdbId": 343957,
+    "tmdbUrl": "https://www.themoviedb.org/tv/343957",
+    "cachedAt": "2026-12-09T11:43:49.225Z",
+    "doubanUrl": "https://movie.douban.com/subject/39113971/",
+    "externalMetadataState": "complete",
+    "externalMetadataCheckedAt": "2026-12-27T06:15:19.787Z",
+    "doubanId": "39113971",
+    "doubanMatchedTitle": "好好生活",
+    "doubanMatchedSeasonNumber": 0,
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/oeJeYfquiOBLDaQdB9rBxEMbLgN.jpg",
+      "width": 1671,
+      "height": 2508,
+      "nextAt": 1806170931023,
+      "lang": ""
+    },
+    "wikipediaUrl": "",
+    "imdbUrl": "",
+    "wikidataId": ""
+  },
+  "kDL0RSvXrDE": {
+    "title": "国风说唱地带",
+    "year": 2026,
+    "mediaType": "综艺",
+    "source": "tmdb",
+    "version": 16,
+    "negativeLookupVersion": 2,
+    "regional": "大陆",
+    "notFound": true,
+    "cachedAt": "2026-12-29T20:16:42.800Z"
+  },
+  "geFQBCX4kO0": {
+    "title": "把我唱给你听·查有此歌季",
+    "year": 2026,
+    "mediaType": "综艺",
+    "source": "tmdb",
+    "version": 16,
+    "negativeLookupVersion": 2,
+    "regional": "大陆",
+    "notFound": true,
+    "cachedAt": "2026-12-29T20:16:42.810Z"
+  },
+  "BtyyGb4UOHS": {
+    "title": "周游记第4季",
+    "year": 2026,
+    "mediaType": "综艺",
+    "source": "tmdb",
+    "version": 16,
+    "negativeLookupVersion": 2,
+    "regional": "大陆",
+    "notFound": true,
+    "cachedAt": "2026-12-29T20:16:43.355Z"
   }
 }

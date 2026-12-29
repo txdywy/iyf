@@ -8077,13 +8077,13 @@
     ]
   },
   "2026-12-29": {
-    "timestamp": "2026-12-29T07:36:47.549Z",
-    "totalFound": 3,
+    "timestamp": "2026-12-29T20:16:41.031Z",
+    "totalFound": 6,
     "shows": [
       {
         "title": "医到孤岛爱上你",
         "score": 7.1,
-        "playCount": 457030,
+        "playCount": 457069,
         "year": 2026,
         "actor": "李宰旭,辛睿恩,洪民基,李秀敬",
         "source": "api_index",
@@ -8095,7 +8095,7 @@
       {
         "title": "神之珠",
         "score": 7,
-        "playCount": 178751,
+        "playCount": 181060,
         "year": 2026,
         "actor": "安普贤,李星民,尹筠相,金秀贤,河允庆",
         "source": "api_index",
@@ -8107,7 +8107,7 @@
       {
         "title": "方糖之声",
         "score": 7.9,
-        "playCount": 64045,
+        "playCount": 64313,
         "year": 2026,
         "actor": "",
         "source": "api_index",
@@ -8115,6 +8115,42 @@
         "contentType": "同性",
         "mediaType": "电视剧",
         "regional": "韩国"
+      },
+      {
+        "title": "把我唱给你听·查有此歌季",
+        "score": 0,
+        "playCount": 581,
+        "year": 2026,
+        "actor": "郭岳",
+        "source": "api_index",
+        "updateStatus": "更新到20261229(第1期)",
+        "contentType": "真人秀",
+        "mediaType": "综艺",
+        "regional": "大陆"
+      },
+      {
+        "title": "周游记第4季",
+        "score": 0,
+        "playCount": 1053,
+        "year": 2026,
+        "actor": "周杰伦,杜国璋,陈冠廷",
+        "source": "api_index",
+        "updateStatus": "更新到20261226",
+        "contentType": "真人秀",
+        "mediaType": "综艺",
+        "regional": "大陆"
+      },
+      {
+        "title": "国风说唱地带",
+        "score": 0,
+        "playCount": 527,
+        "year": 2026,
+        "actor": "龚琳娜,谢帝,孙旸,杨长青",
+        "source": "api_index",
+        "updateStatus": "更新到20261225",
+        "contentType": "真人秀",
+        "mediaType": "综艺",
+        "regional": "大陆"
       }
     ]
   }
