@@ -3519,7 +3519,7 @@
     "imdbUrl": "https://www.imdb.com/title/tt34058365/",
     "wikidataId": "Q128797033",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-11T21:30:31.681Z",
+    "externalMetadataCheckedAt": "2026-12-29T07:36:50.083Z",
     "cachedAt": "2026-11-08T04:47:11.861Z",
     "posterInspection": {
       "version": 1,
@@ -3561,7 +3561,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-26T06:18:41.339Z"
+    "cachedAt": "2026-12-29T07:36:51.837Z"
   },
   "RYE0AHtUFX5": {
     "title": "跨界喜剧王",
@@ -3604,7 +3604,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-26T06:18:40.753Z"
+    "cachedAt": "2026-12-29T07:36:51.134Z"
   },
   "w9BV2AZ6tr9": {
     "title": "我家那闺女",
@@ -3615,7 +3615,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-26T06:18:40.744Z"
+    "cachedAt": "2026-12-29T07:36:51.172Z"
   },
   "wkooR40Eji0": {
     "title": "鼠惑",
@@ -4137,7 +4137,7 @@
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/2VEPYJq6hlXggOEbAP4twMffuNY.jpg",
-      "nextAt": 1798525119309,
+      "nextAt": 1798789009615,
       "lang": ""
     }
   },
@@ -5295,7 +5295,7 @@
       "url": "https://image.tmdb.org/t/p/original/u3tm372j1MCrrupUNkycvP0QCaj.jpg",
       "width": 781,
       "height": 1172,
-      "nextAt": 1798525118739,
+      "nextAt": 1798789008998,
       "lang": ""
     }
   },
@@ -8405,7 +8405,7 @@
     "imdbUrl": "https://www.imdb.com/title/tt14596630/",
     "wikidataId": "Q107358404",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-11T21:30:30.932Z",
+    "externalMetadataCheckedAt": "2026-12-29T07:36:50.086Z",
     "cachedAt": "2026-11-08T04:47:11.665Z",
     "posterInspection": {
       "version": 1,
@@ -8608,7 +8608,7 @@
     "imdbUrl": "https://www.imdb.com/title/tt43053908/",
     "wikidataId": "Q140342426",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-12T05:58:54.357Z",
+    "externalMetadataCheckedAt": "2026-12-29T07:36:50.089Z",
     "cachedAt": "2026-11-08T04:47:12.296Z",
     "posterInspection": {
       "version": 1,
@@ -8714,7 +8714,7 @@
     "imdbUrl": "https://www.imdb.com/title/tt39755723/",
     "wikidataId": "Q139622572",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-12T20:13:36.716Z",
+    "externalMetadataCheckedAt": "2026-12-29T07:36:50.190Z",
     "cachedAt": "2026-11-08T04:47:13.565Z",
     "posterInspection": {
       "version": 1,
@@ -8774,7 +8774,7 @@
     "imdbUrl": "https://www.imdb.com/title/tt39168318/",
     "wikidataId": "Q137382345",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-12T20:13:36.718Z",
+    "externalMetadataCheckedAt": "2026-12-29T07:36:50.196Z",
     "cachedAt": "2026-11-08T04:47:13.720Z",
     "posterInspection": {
       "version": 1,
@@ -8802,14 +8802,14 @@
     "imdbUrl": "https://www.imdb.com/title/tt40115695/",
     "wikidataId": "Q141106055",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-12T20:13:36.767Z",
+    "externalMetadataCheckedAt": "2026-12-29T07:36:50.196Z",
     "cachedAt": "2026-11-08T04:47:13.781Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/9JGUuze9MX0Q05aLOFgZgtzY3I4.jpg",
       "width": 900,
       "height": 1268,
-      "nextAt": 1798525118739,
+      "nextAt": 1798789008997,
       "lang": "ko"
     }
   },
@@ -10740,7 +10740,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-26T06:18:40.245Z"
+    "cachedAt": "2026-12-29T07:36:50.631Z"
   },
   "Bd8c3zCGqNO": {
     "title": "王牌对王牌第9季",
@@ -12471,7 +12471,7 @@
     "imdbUrl": "https://www.imdb.com/title/tt39168318/",
     "wikidataId": "Q137382345",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-12T20:13:36.718Z",
+    "externalMetadataCheckedAt": "2026-12-29T07:36:50.196Z",
     "cachedAt": "2026-11-29T20:43:23.098Z",
     "posterInspection": {
       "version": 1,
@@ -13406,7 +13406,7 @@
     "matchedTitle": "主咖和Ta的朋友们",
     "tmdbId": 312066,
     "tmdbUrl": "https://www.themoviedb.org/tv/312066",
-    "doubanUrl": "",
+    "doubanUrl": "https://movie.douban.com/subject/37526318/",
     "wikipediaUrl": "",
     "imdbUrl": "",
     "wikidataId": "",
@@ -13420,7 +13420,10 @@
       "height": 1500,
       "nextAt": 1805684734950,
       "lang": "zh"
-    }
+    },
+    "doubanId": "37526318",
+    "doubanMatchedTitle": "主咖和Ta的朋友们",
+    "doubanMatchedSeasonNumber": 0
   },
   "UQX6WAQMdM6": {
     "title": "两天一夜第4季",
@@ -13488,7 +13491,7 @@
     "tmdbSeriesId": 251718,
     "tmdbSeasonId": 439726,
     "tmdbSeasonNumber": 2,
-    "doubanUrl": "",
+    "doubanUrl": "https://movie.douban.com/subject/37515203/",
     "wikipediaUrl": "",
     "imdbUrl": "",
     "wikidataId": "",
@@ -13502,7 +13505,10 @@
       "height": 1280,
       "nextAt": 1798700521505,
       "lang": "zh"
-    }
+    },
+    "doubanId": "37515203",
+    "doubanMatchedTitle": "这是我的西游2",
+    "doubanMatchedSeasonNumber": 2
   },
   "72nyGygyPBu1": {
     "title": "食神·百厨大战",
@@ -13516,7 +13522,7 @@
     "matchedTitle": "食神·百厨大战",
     "tmdbId": 297509,
     "tmdbUrl": "https://www.themoviedb.org/tv/297509",
-    "doubanUrl": "",
+    "doubanUrl": "https://movie.douban.com/subject/38458365/",
     "wikipediaUrl": "",
     "imdbUrl": "",
     "wikidataId": "",
@@ -13530,7 +13536,10 @@
       "height": 3000,
       "nextAt": 1805684736538,
       "lang": "zh"
-    }
+    },
+    "doubanId": "38458365",
+    "doubanMatchedTitle": "食神·百厨大战",
+    "doubanMatchedSeasonNumber": 0
   },
   "awi7TOzSK0N": {
     "title": "开始推理吧第4季",
@@ -13573,7 +13582,11 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-28T07:02:06.326Z"
+    "cachedAt": "2026-12-28T07:02:06.326Z",
+    "doubanUrl": "https://movie.douban.com/subject/37816913/",
+    "doubanId": "37816913",
+    "doubanMatchedTitle": "忙忙碌碌寻宝藏2",
+    "doubanMatchedSeasonNumber": 2
   },
   "YbbTMTCTNL7": {
     "title": "妻子的浪漫旅行",
@@ -13595,7 +13608,11 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-28T07:02:06.251Z"
+    "cachedAt": "2026-12-28T07:02:06.251Z",
+    "doubanUrl": "https://movie.douban.com/subject/37814621/",
+    "doubanId": "37814621",
+    "doubanMatchedTitle": "亲爱的客栈2026",
+    "doubanMatchedSeasonNumber": 0
   },
   "gSTD1fKN9fC": {
     "title": "奔跑吧·天路篇",
@@ -13606,7 +13623,11 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-28T07:02:06.780Z"
+    "cachedAt": "2026-12-28T07:02:06.780Z",
+    "doubanUrl": "https://movie.douban.com/subject/37815451/",
+    "doubanId": "37815451",
+    "doubanMatchedTitle": "奔跑吧·天路篇",
+    "doubanMatchedSeasonNumber": 0
   },
   "ox4VjCDiFrD": {
     "title": "我独自生活",
@@ -13922,7 +13943,7 @@
     "matchedTitle": "周五晚高疯",
     "tmdbId": 312878,
     "tmdbUrl": "https://www.themoviedb.org/tv/312878",
-    "doubanUrl": "",
+    "doubanUrl": "https://movie.douban.com/subject/37937528/",
     "wikipediaUrl": "",
     "imdbUrl": "",
     "wikidataId": "",
@@ -13936,7 +13957,10 @@
       "height": 1500,
       "nextAt": 1805717443156,
       "lang": "zh"
-    }
+    },
+    "doubanId": "37937528",
+    "doubanMatchedTitle": "周五晚高疯",
+    "doubanMatchedSeasonNumber": 0
   },
   "kmBYftD4zWF": {
     "title": "BiongBiong地球游戏厅第3季",
@@ -14064,7 +14088,7 @@
     "matchedTitle": "我们的宿舍",
     "tmdbId": 294253,
     "tmdbUrl": "https://www.themoviedb.org/tv/294253",
-    "doubanUrl": "",
+    "doubanUrl": "https://movie.douban.com/subject/37816918/",
     "wikipediaUrl": "",
     "imdbUrl": "",
     "wikidataId": "",
@@ -14078,7 +14102,10 @@
       "height": 3000,
       "nextAt": 1805717443130,
       "lang": "zh"
-    }
+    },
+    "doubanId": "37816918",
+    "doubanMatchedTitle": "我们的宿舍·归心季",
+    "doubanMatchedSeasonNumber": 0
   },
   "mrPNSOnauLF": {
     "title": "认识的哥哥",
@@ -14139,7 +14166,11 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-28T07:02:06.671Z"
+    "cachedAt": "2026-12-28T07:02:06.671Z",
+    "doubanUrl": "https://movie.douban.com/subject/38188583/",
+    "doubanId": "38188583",
+    "doubanMatchedTitle": "有歌2026",
+    "doubanMatchedSeasonNumber": 0
   },
   "oOdNqyPrIyI": {
     "title": "你好种地少年第3季",

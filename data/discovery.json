@@ -1,9 +1,4 @@
 {
-  "2026-10-30": {
-    "timestamp": "2026-10-30T18:06:17.937Z",
-    "totalFound": 0,
-    "shows": []
-  },
   "2026-10-31": {
     "timestamp": "2026-10-31T17:17:31.797Z",
     "totalFound": 0,
@@ -8076,6 +8071,48 @@
         "source": "api_index",
         "updateStatus": "更新到02",
         "contentType": "剧情",
+        "mediaType": "电视剧",
+        "regional": "韩国"
+      }
+    ]
+  },
+  "2026-12-29": {
+    "timestamp": "2026-12-29T07:36:47.549Z",
+    "totalFound": 3,
+    "shows": [
+      {
+        "title": "医到孤岛爱上你",
+        "score": 7.1,
+        "playCount": 457030,
+        "year": 2026,
+        "actor": "李宰旭,辛睿恩,洪民基,李秀敬",
+        "source": "api_index",
+        "updateStatus": "12集全",
+        "contentType": "剧情",
+        "mediaType": "电视剧",
+        "regional": "韩国"
+      },
+      {
+        "title": "神之珠",
+        "score": 7,
+        "playCount": 178751,
+        "year": 2026,
+        "actor": "安普贤,李星民,尹筠相,金秀贤,河允庆",
+        "source": "api_index",
+        "updateStatus": "更新到08",
+        "contentType": "剧情",
+        "mediaType": "电视剧",
+        "regional": "韩国"
+      },
+      {
+        "title": "方糖之声",
+        "score": 7.9,
+        "playCount": 64045,
+        "year": 2026,
+        "actor": "",
+        "source": "api_index",
+        "updateStatus": "10集全",
+        "contentType": "同性",
         "mediaType": "电视剧",
         "regional": "韩国"
       }
