@@ -1266,7 +1266,7 @@
       "url": "https://image.tmdb.org/t/p/original/lBdsqTtwmoSjhdIcLT7W5Td4I7t.jpg",
       "width": 500,
       "height": 750,
-      "nextAt": 1798611318924,
+      "nextAt": 1798872841179,
       "lang": "zh"
     }
   },
@@ -1570,7 +1570,7 @@
       "url": "https://image.tmdb.org/t/p/original/7oV37bvyNSQRTUNFlqSvoCJtiDV.jpg",
       "width": 683,
       "height": 1024,
-      "nextAt": 1798611318929,
+      "nextAt": 1798872841173,
       "lang": ""
     }
   },
@@ -2161,7 +2161,7 @@
       "url": "https://image.tmdb.org/t/p/original/mUecywjNB5G2U0CPQEn4AEWoYpJ.jpg",
       "width": 800,
       "height": 1200,
-      "nextAt": 1798611318924,
+      "nextAt": 1798872841174,
       "lang": ""
     }
   },
@@ -6483,7 +6483,7 @@
     "cachedAt": "2026-11-07T12:39:10.160Z",
     "doubanUrl": "https://movie.douban.com/subject/37469809/",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-14T03:52:58.622Z",
+    "externalMetadataCheckedAt": "2026-12-30T06:54:01.478Z",
     "wikipediaUrl": "https://zh.wikipedia.org/wiki/%E6%9C%80%E5%BE%8C%E4%B8%80%E6%A1%8C",
     "imdbUrl": "https://www.imdb.com/title/tt49692512/",
     "wikidataId": "Q141440062",
@@ -6514,7 +6514,7 @@
     "cachedAt": "2026-11-07T12:39:10.160Z",
     "doubanUrl": "https://movie.douban.com/subject/38385205/",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-14T03:52:58.618Z",
+    "externalMetadataCheckedAt": "2026-12-30T06:54:01.477Z",
     "wikipediaUrl": "",
     "imdbUrl": "https://www.imdb.com/title/tt48409766/",
     "wikidataId": "Q142385303",
@@ -7346,7 +7346,7 @@
     "cachedAt": "2026-11-07T12:39:10.160Z",
     "doubanUrl": "https://movie.douban.com/subject/37071110/",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-14T03:52:58.607Z",
+    "externalMetadataCheckedAt": "2026-12-30T06:54:01.469Z",
     "doubanId": "37071110",
     "doubanMatchedTitle": "再婚皇后",
     "doubanMatchedSeasonNumber": 0,
@@ -7377,7 +7377,7 @@
     "cachedAt": "2026-11-07T12:39:10.160Z",
     "doubanUrl": "https://movie.douban.com/subject/37421514/",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-14T03:52:58.616Z",
+    "externalMetadataCheckedAt": "2026-12-30T06:54:01.461Z",
     "doubanId": "37421514",
     "doubanMatchedTitle": "谎言",
     "doubanMatchedSeasonNumber": 0,
@@ -7929,7 +7929,8 @@
       "url": "https://image.tmdb.org/t/p/original/4Ap7vvB8Z79UvuQy0sJlopzpT9c.jpg",
       "width": 1612,
       "height": 2419,
-      "nextAt": 1804549142294
+      "nextAt": 1806389641192,
+      "lang": "zh"
     }
   },
   "xgtIPER2Ji2": {
@@ -12730,14 +12731,15 @@
     "imdbUrl": "https://www.imdb.com/title/tt41939482/",
     "wikidataId": "Q131443249",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-05T20:43:02.678Z",
+    "externalMetadataCheckedAt": "2026-12-30T06:54:01.464Z",
     "cachedAt": "2026-12-05T20:43:02.681Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/tBuaSpNvlRcHXbL5GonERovEFxR.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1804279382730
+      "nextAt": 1806389641184,
+      "lang": "ko"
     },
     "doubanId": "36833253",
     "doubanMatchedTitle": "神之珠",
@@ -13101,8 +13103,11 @@
       "nextAt": 1806274409738,
       "lang": "ko"
     },
-    "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-14T03:52:56.524Z"
+    "externalMetadataState": "complete",
+    "externalMetadataCheckedAt": "2026-12-30T06:54:01.433Z",
+    "wikipediaUrl": "",
+    "imdbUrl": "",
+    "wikidataId": ""
   },
   "tmdb_tv_340210": {
     "title": "真男人的旅行法 in 台湾",
