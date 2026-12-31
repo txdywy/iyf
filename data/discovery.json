@@ -8150,13 +8150,13 @@
     ]
   },
   "2026-12-31": {
-    "timestamp": "2026-12-31T07:06:38.120Z",
-    "totalFound": 3,
+    "timestamp": "2026-12-31T20:46:27.595Z",
+    "totalFound": 4,
     "shows": [
       {
         "title": "医到孤岛爱上你",
         "score": 7.1,
-        "playCount": 457125,
+        "playCount": 457154,
         "year": 2026,
         "actor": "李宰旭,辛睿恩,洪民基,李秀敬",
         "source": "api_index",
@@ -8168,7 +8168,7 @@
       {
         "title": "方糖之声",
         "score": 7.9,
-        "playCount": 64852,
+        "playCount": 65077,
         "year": 2026,
         "actor": "",
         "source": "api_index",
@@ -8180,7 +8180,7 @@
       {
         "title": "朴汉浩的助理",
         "score": 0,
-        "playCount": 10111,
+        "playCount": 13287,
         "year": 2026,
         "actor": "李京元,朴相河",
         "source": "api_index",
@@ -8188,6 +8188,18 @@
         "contentType": "同性",
         "mediaType": "电视剧",
         "regional": "韩国"
+      },
+      {
+        "title": "对味·两广篇",
+        "score": 0,
+        "playCount": 1938,
+        "year": 2026,
+        "actor": "林晓峰,古志辉,安秋金",
+        "source": "api_index",
+        "updateStatus": "更新到20261231",
+        "contentType": "真人秀",
+        "mediaType": "综艺",
+        "regional": "大陆"
       }
     ]
   }

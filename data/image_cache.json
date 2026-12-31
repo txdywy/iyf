@@ -1405,7 +1405,7 @@
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/sfZawhbu32LxTJAzYfgFObfXl0i.jpg",
-      "nextAt": 1798726718757,
+      "nextAt": 1799210788864,
       "failures": 8
     }
   },
@@ -2064,7 +2064,7 @@
     "wikidataId": "Q140423087",
     "cachedAt": "2026-08-23T16:33:58.052Z",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-17T06:10:28.550Z",
+    "externalMetadataCheckedAt": "2026-12-31T20:46:29.389Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/n7RTW6BCq6pIbl5jsDxXNORZdxj.jpg",
@@ -3985,78 +3985,6 @@
       "nextAt": 1805751802553,
       "lang": "en"
     }
-  },
-  "yrwOrmrcp8P": {
-    "title": "Doubt15年后的复仇",
-    "year": 2026,
-    "mediaType": "电视剧",
-    "url": "https://image.tmdb.org/t/p/original/fqn9vgYmEBgZ2xGCkcUpX203lx4.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "Doubt15年后的复仇",
-    "matchedTitle": "Doubt‑15年后的复仇",
-    "tmdbId": 334325,
-    "tmdbUrl": "https://www.themoviedb.org/tv/334325",
-    "doubanUrl": "",
-    "wikipediaUrl": "",
-    "imdbUrl": "",
-    "wikidataId": "",
-    "cachedAt": "2026-10-02T17:20:02.064Z"
-  },
-  "yyLcm7XmqT3": {
-    "title": "花朵盛开",
-    "year": 2026,
-    "mediaType": "电视剧",
-    "url": "https://image.tmdb.org/t/p/original/xzOcWV3L2cOr83a8NcQ2SQ5uOe2.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "花朵盛开",
-    "matchedTitle": "花朵盛开",
-    "tmdbId": 331303,
-    "tmdbUrl": "https://www.themoviedb.org/tv/331303",
-    "doubanUrl": "",
-    "wikipediaUrl": "",
-    "imdbUrl": "",
-    "wikidataId": "",
-    "cachedAt": "2026-10-02T17:20:02.140Z"
-  },
-  "nn9OH0QmRgC": {
-    "title": "魅影神捕",
-    "year": 2026,
-    "mediaType": "电视剧",
-    "url": "https://image.tmdb.org/t/p/original/cSMi2gLm9uKevEgfk7nOXpHXO57.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "魅影神捕",
-    "matchedTitle": "魅影神捕",
-    "tmdbId": 290699,
-    "tmdbUrl": "https://www.themoviedb.org/tv/290699",
-    "doubanUrl": "",
-    "wikipediaUrl": "",
-    "imdbUrl": "https://www.imdb.com/title/tt37357034/",
-    "wikidataId": "",
-    "cachedAt": "2026-10-02T17:20:02.219Z"
-  },
-  "2ejPjj1Ur2A": {
-    "title": "律界战争第1季",
-    "year": 2026,
-    "mediaType": "电视剧",
-    "url": "https://image.tmdb.org/t/p/original/4GlBkXI7EaRtCD3t5oKBc18bEh9.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "season-direct:298852:1",
-    "matchedTitle": "律界战争第 1 季",
-    "matchedSeriesTitle": "律界战争",
-    "tmdbId": 298852,
-    "tmdbUrl": "https://www.themoviedb.org/tv/298852/season/1",
-    "tmdbSeriesId": 298852,
-    "tmdbSeasonId": 471003,
-    "tmdbSeasonNumber": 1,
-    "doubanUrl": "",
-    "wikipediaUrl": "https://en.wikipedia.org/wiki/War_(TV_series)",
-    "imdbUrl": "https://www.imdb.com/title/tt37972251/",
-    "wikidataId": "Q136436438",
-    "cachedAt": "2026-10-02T17:20:02.769Z"
   },
   "51GjX5uZVH2": {
     "title": "晚酌的流派5秋冬篇",
@@ -6501,7 +6429,7 @@
     "wikidataId": "Q132561179",
     "cachedAt": "2026-08-23T16:33:58.253Z",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-17T06:10:28.601Z",
+    "externalMetadataCheckedAt": "2026-12-31T20:46:29.476Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/eKXpgaizikUIRuHs84THxoLvpCK.jpg",
@@ -6528,7 +6456,7 @@
     "wikidataId": "Q137843064",
     "cachedAt": "2026-08-23T16:33:58.387Z",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-17T06:10:28.603Z",
+    "externalMetadataCheckedAt": "2026-12-31T20:46:29.478Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/nUUqgOoVJSpc9QYzRDK0kZ5g8eG.jpg",
@@ -8742,7 +8670,7 @@
     "wikidataId": "Q125121395",
     "cachedAt": "2026-08-23T16:33:58.219Z",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-17T06:10:28.554Z",
+    "externalMetadataCheckedAt": "2026-12-31T20:46:29.474Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/kDd4zcu7ZxshPabiznEHQfl7khz.jpg",
@@ -10687,7 +10615,7 @@
     "imdbUrl": "https://www.imdb.com/title/tt42152429/",
     "wikidataId": "Q136539132",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-16T00:48:32.166Z",
+    "externalMetadataCheckedAt": "2026-12-31T20:46:29.391Z",
     "cachedAt": "2026-11-14T18:19:32.438Z",
     "doubanId": "37530006",
     "doubanMatchedTitle": "文武",
@@ -12737,7 +12665,7 @@
     "imdbUrl": "https://www.imdb.com/title/tt39255005/",
     "wikidataId": "Q139178532",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-16T00:48:33.582Z",
+    "externalMetadataCheckedAt": "2026-12-31T20:46:29.394Z",
     "cachedAt": "2026-12-16T00:48:33.585Z",
     "posterInspection": {
       "version": 1,
@@ -14453,5 +14381,16 @@
     "tmdbId": 341297,
     "tmdbUrl": "https://www.themoviedb.org/tv/341297",
     "cachedAt": "2026-12-31T07:06:37.473Z"
+  },
+  "irt6kLWulSE": {
+    "title": "对味·两广篇",
+    "year": 2026,
+    "mediaType": "综艺",
+    "source": "tmdb",
+    "version": 16,
+    "negativeLookupVersion": 2,
+    "regional": "大陆",
+    "notFound": true,
+    "cachedAt": "2026-12-31T20:46:30.344Z"
   }
 }
