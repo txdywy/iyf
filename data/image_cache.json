@@ -2049,9 +2049,10 @@
   },
   "QnSyyKFjixv": {
     "title": "欲望的陷阱",
-    "year": 2026,
+    "year": 2027,
     "mediaType": "电视剧",
-    "url": "https://image.tmdb.org/t/p/original/n7RTW6BCq6pIbl5jsDxXNORZdxj.jpg",
+    "regional": "韩国",
+    "url": "https://image.tmdb.org/t/p/original/obkdoB9TGBQpNlJKMXOZHwe9Irn.jpg",
     "source": "tmdb",
     "version": 16,
     "query": "欲望的陷阱",
@@ -2062,15 +2063,15 @@
     "wikipediaUrl": "https://zh.wikipedia.org/wiki/%E6%85%BE%E6%9C%9B%E7%9A%84%E9%99%B7%E9%98%B1",
     "imdbUrl": "https://www.imdb.com/title/tt44093541/",
     "wikidataId": "Q140423087",
-    "cachedAt": "2026-08-23T16:33:58.052Z",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-31T20:46:29.389Z",
+    "externalMetadataCheckedAt": "2027-01-01T20:06:49.408Z",
+    "cachedAt": "2027-01-01T20:06:49.412Z",
     "posterInspection": {
       "version": 1,
-      "url": "https://image.tmdb.org/t/p/original/n7RTW6BCq6pIbl5jsDxXNORZdxj.jpg",
-      "width": 1686,
-      "height": 2530,
-      "nextAt": 1806083146607,
+      "url": "https://image.tmdb.org/t/p/original/obkdoB9TGBQpNlJKMXOZHwe9Irn.jpg",
+      "width": 2000,
+      "height": 3000,
+      "nextAt": 1806610009461,
       "lang": "ko"
     }
   },
@@ -3260,7 +3261,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-29T07:36:51.837Z"
+    "cachedAt": "2027-01-01T20:06:51.023Z"
   },
   "RYE0AHtUFX5": {
     "title": "跨界喜剧王",
@@ -3303,7 +3304,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-29T07:36:51.134Z"
+    "cachedAt": "2027-01-01T20:06:50.245Z"
   },
   "w9BV2AZ6tr9": {
     "title": "我家那闺女",
@@ -3314,7 +3315,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-29T07:36:51.172Z"
+    "cachedAt": "2027-01-01T20:06:50.239Z"
   },
   "wkooR40Eji0": {
     "title": "鼠惑",
@@ -3549,33 +3550,14 @@
   },
   "5hsiZRhY942": {
     "title": "打歌",
-    "year": 2026,
+    "year": 2027,
     "mediaType": "综艺",
-    "url": "https://image.tmdb.org/t/p/original/wXhC3m3C15yMOD4hwWBOvOpRBWQ.jpg",
     "source": "tmdb",
     "version": 16,
-    "query": "打歌",
-    "matchedTitle": "打歌",
-    "tmdbId": 296785,
-    "tmdbUrl": "https://www.themoviedb.org/tv/296785",
-    "doubanUrl": "https://movie.douban.com/subject/37105458/",
-    "wikipediaUrl": "",
-    "imdbUrl": "",
-    "wikidataId": "",
-    "cachedAt": "2026-09-11T15:45:43.727Z",
-    "doubanId": "37105458",
-    "doubanMatchedTitle": "打歌2025",
-    "doubanMatchedSeasonNumber": 0,
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-12-24T06:25:53.745Z",
-    "posterInspection": {
-      "version": 1,
-      "url": "https://image.tmdb.org/t/p/original/wXhC3m3C15yMOD4hwWBOvOpRBWQ.jpg",
-      "width": 2000,
-      "height": 2667,
-      "nextAt": 1805915366793,
-      "lang": "zh"
-    }
+    "negativeLookupVersion": 2,
+    "regional": "大陆",
+    "notFound": true,
+    "cachedAt": "2027-01-01T20:06:50.023Z"
   },
   "ZJKnyszyp2j1": {
     "title": "兰香如故",
@@ -3836,7 +3818,7 @@
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/2VEPYJq6hlXggOEbAP4twMffuNY.jpg",
-      "nextAt": 1798789009615,
+      "nextAt": 1799093208124,
       "lang": ""
     }
   },
@@ -3985,23 +3967,6 @@
       "nextAt": 1805751802553,
       "lang": "en"
     }
-  },
-  "3bMVTNxc4h9": {
-    "title": "杀死杰姬",
-    "year": 2026,
-    "mediaType": "电视剧",
-    "url": "https://image.tmdb.org/t/p/original/vvMpr6wO4EMtA7lqftffTel5c1R.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "杀死杰姬",
-    "matchedTitle": "杀死杰姬",
-    "tmdbId": 284558,
-    "tmdbUrl": "https://www.themoviedb.org/tv/284558",
-    "doubanUrl": "",
-    "wikipediaUrl": "https://en.wikipedia.org/wiki/Kill_Jackie",
-    "imdbUrl": "https://www.imdb.com/title/tt35726020/",
-    "wikidataId": "Q134302553",
-    "cachedAt": "2026-10-03T15:37:16.342Z"
   },
   "svQa4P9byOT": {
     "title": "豆与麦",
@@ -4805,7 +4770,7 @@
       "url": "https://image.tmdb.org/t/p/original/u3tm372j1MCrrupUNkycvP0QCaj.jpg",
       "width": 781,
       "height": 1172,
-      "nextAt": 1798789008998,
+      "nextAt": 1799093207498,
       "lang": ""
     }
   },
@@ -6274,14 +6239,14 @@
   },
   "Ny4A4vWCxBR": {
     "title": "音乐缘计划",
-    "year": 2026,
+    "year": 2027,
     "mediaType": "综艺",
     "source": "tmdb",
     "version": 16,
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-31T07:06:40.292Z"
+    "cachedAt": "2027-01-01T20:06:49.846Z"
   },
   "4Sp6bBGune6": {
     "title": "折月亮",
@@ -6474,8 +6439,8 @@
     "imdbUrl": "https://www.imdb.com/title/tt39017753/",
     "wikidataId": "Q136945952",
     "cachedAt": "2026-08-23T16:33:59.760Z",
-    "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-18T05:39:12.961Z",
+    "externalMetadataState": "complete",
+    "externalMetadataCheckedAt": "2027-01-01T20:06:48.662Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/ruld5xeOsfDrqRD5aP8iWeuxRKw.jpg",
@@ -6555,8 +6520,8 @@
     "imdbUrl": "https://www.imdb.com/title/tt39303992/",
     "wikidataId": "Q137772351",
     "cachedAt": "2026-08-23T16:33:59.428Z",
-    "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-18T05:39:12.954Z",
+    "externalMetadataState": "complete",
+    "externalMetadataCheckedAt": "2027-01-01T20:06:48.544Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/uqBAEr2DdULRlSFrey7rffJMTik.jpg",
@@ -6585,8 +6550,8 @@
     "doubanId": "37194459",
     "doubanMatchedTitle": "菜鸟炊事兵",
     "doubanMatchedSeasonNumber": 0,
-    "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-18T05:39:13.005Z",
+    "externalMetadataState": "complete",
+    "externalMetadataCheckedAt": "2027-01-01T20:06:48.662Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/sTa8faUgKutR0C9yQyrRyd0VyAe.jpg",
@@ -7068,7 +7033,7 @@
   },
   "b66hAmrafu5": {
     "title": "妈妈发疯了",
-    "year": 2026,
+    "year": 2027,
     "mediaType": "电视剧",
     "regional": "韩国",
     "url": "https://image.tmdb.org/t/p/original/ompsSXBylrYpkUFGN8aNegQGyzJ.jpg",
@@ -7079,21 +7044,21 @@
     "tmdbId": 329190,
     "tmdbUrl": "https://www.themoviedb.org/tv/329190",
     "doubanUrl": "https://movie.douban.com/subject/38574780/",
+    "doubanId": "38574780",
+    "doubanMatchedTitle": "妈妈发疯了",
+    "doubanMatchedSeasonNumber": 0,
     "wikipediaUrl": "",
     "imdbUrl": "",
     "wikidataId": "",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-12-09T11:43:51.506Z",
-    "cachedAt": "2026-11-08T04:47:07.766Z",
-    "doubanId": "38574780",
-    "doubanMatchedTitle": "妈妈发疯了",
-    "doubanMatchedSeasonNumber": 0,
+    "externalMetadataCheckedAt": "2027-01-01T20:06:49.234Z",
+    "cachedAt": "2027-01-01T20:06:49.238Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/ompsSXBylrYpkUFGN8aNegQGyzJ.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1806083146615,
+      "nextAt": 1806610009285,
       "lang": "ko"
     }
   },
@@ -8322,7 +8287,7 @@
       "url": "https://image.tmdb.org/t/p/original/9JGUuze9MX0Q05aLOFgZgtzY3I4.jpg",
       "width": 900,
       "height": 1268,
-      "nextAt": 1798789008997,
+      "nextAt": 1799093207500,
       "lang": "ko"
     }
   },
@@ -8808,8 +8773,8 @@
     "imdbUrl": "https://www.imdb.com/title/tt33429144/",
     "wikidataId": "Q130241021",
     "cachedAt": "2026-08-23T16:33:59.594Z",
-    "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-17T17:58:35.194Z",
+    "externalMetadataState": "complete",
+    "externalMetadataCheckedAt": "2027-01-01T20:06:48.565Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/cLrhsrhP2jwECGteePePGGqr0rF.jpg",
@@ -9542,8 +9507,8 @@
     "imdbUrl": "https://www.imdb.com/title/tt26215550/",
     "wikidataId": "Q111820593",
     "cachedAt": "2026-08-23T16:34:00.437Z",
-    "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-18T05:39:12.958Z",
+    "externalMetadataState": "complete",
+    "externalMetadataCheckedAt": "2027-01-01T20:06:48.569Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/27Ue2ctlUsejLhowaNMR2s8fkT0.jpg",
@@ -10253,7 +10218,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-29T07:36:50.631Z"
+    "cachedAt": "2027-01-01T20:06:50.081Z"
   },
   "Bd8c3zCGqNO": {
     "title": "王牌对王牌第9季",
@@ -11362,10 +11327,10 @@
   },
   "WvG3hbz5aN6": {
     "title": "好搭档2",
-    "year": 2026,
+    "year": 2027,
     "mediaType": "电视剧",
     "regional": "韩国",
-    "url": "https://image.tmdb.org/t/p/original/1nphpj85QKPMIF4w2LVFy5YsXh0.jpg",
+    "url": "https://image.tmdb.org/t/p/original/fruuYs0gfRmyboJActuc8NEEpCB.jpg",
     "source": "tmdb",
     "version": 16,
     "query": "season-direct:243761:2",
@@ -11377,22 +11342,22 @@
     "tmdbSeasonId": 449545,
     "tmdbSeasonNumber": 2,
     "doubanUrl": "https://movie.douban.com/subject/37172392/",
+    "doubanId": "37172392",
+    "doubanMatchedTitle": "好搭档2",
+    "doubanMatchedSeasonNumber": 2,
     "wikipediaUrl": "https://zh.wikipedia.org/wiki/%E5%A5%BD%E6%90%AD%E6%A1%A3",
     "imdbUrl": "https://www.imdb.com/title/tt32840498/",
     "wikidataId": "Q124749480",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-23T06:18:08.182Z",
-    "cachedAt": "2026-11-20T22:50:53.695Z",
-    "doubanId": "37172392",
-    "doubanMatchedTitle": "好搭档2",
-    "doubanMatchedSeasonNumber": 2,
+    "externalMetadataCheckedAt": "2027-01-01T20:06:49.029Z",
+    "cachedAt": "2027-01-01T20:06:49.033Z",
     "posterInspection": {
       "version": 1,
-      "url": "https://image.tmdb.org/t/p/original/1nphpj85QKPMIF4w2LVFy5YsXh0.jpg",
-      "width": 2000,
-      "height": 3000,
-      "nextAt": 1805751802596,
-      "lang": "ko"
+      "url": "https://image.tmdb.org/t/p/original/fruuYs0gfRmyboJActuc8NEEpCB.jpg",
+      "width": 1367,
+      "height": 2050,
+      "nextAt": 1806610009061,
+      "lang": "zh"
     }
   },
   "VBfTXD3PyeJ": {
@@ -12116,7 +12081,7 @@
     "imdbUrl": "",
     "wikidataId": "",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-12-02T11:00:29.608Z",
+    "externalMetadataCheckedAt": "2027-01-01T20:06:48.369Z",
     "cachedAt": "2026-12-02T11:00:29.611Z",
     "doubanId": "38906016",
     "doubanMatchedTitle": "夏日的星星",
@@ -12258,10 +12223,10 @@
   },
   "ZUZz0UBCQo2": {
     "title": "先出发再说",
-    "year": 2026,
+    "year": 2027,
     "mediaType": "综艺",
     "regional": "大陆",
-    "url": "https://image.tmdb.org/t/p/original/wDw3qkO0CEHWxaKmBLYathIKtsF.jpg",
+    "url": "https://image.tmdb.org/t/p/original/wbMiTw63XoO8Nf7KLEIK6qqNy47.jpg",
     "source": "tmdb",
     "version": 16,
     "query": "先出发再说",
@@ -12269,23 +12234,23 @@
     "tmdbId": 344323,
     "tmdbUrl": "https://www.themoviedb.org/tv/344323",
     "doubanUrl": "https://movie.douban.com/subject/39093441/",
+    "doubanId": "39093441",
+    "doubanMatchedTitle": "先出发再说",
+    "doubanMatchedSeasonNumber": 0,
     "wikipediaUrl": "",
     "imdbUrl": "",
     "wikidataId": "",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-12-04T23:34:32.461Z",
-    "cachedAt": "2026-12-04T23:34:32.463Z",
+    "externalMetadataCheckedAt": "2027-01-01T20:06:49.609Z",
+    "cachedAt": "2027-01-01T20:06:49.613Z",
     "posterInspection": {
       "version": 1,
-      "url": "https://image.tmdb.org/t/p/original/wDw3qkO0CEHWxaKmBLYathIKtsF.jpg",
-      "width": 1246,
-      "height": 1871,
-      "nextAt": 1805684732338,
+      "url": "https://image.tmdb.org/t/p/original/wbMiTw63XoO8Nf7KLEIK6qqNy47.jpg",
+      "width": 1254,
+      "height": 1881,
+      "nextAt": 1806610009641,
       "lang": "zh"
-    },
-    "doubanId": "39093441",
-    "doubanMatchedTitle": "先出发再说",
-    "doubanMatchedSeasonNumber": 0
+    }
   },
   "1tbWzBlQd8E": {
     "title": "天赋",
@@ -12351,34 +12316,14 @@
   },
   "dPuMytGswb7": {
     "title": "中国唱将",
-    "year": 2026,
+    "year": 2027,
     "mediaType": "综艺",
-    "regional": "大陆",
-    "url": "https://image.tmdb.org/t/p/original/jULGpvUMmf6x7uluNQjNQwYIM8b.jpg",
     "source": "tmdb",
     "version": 16,
-    "query": "中国唱将",
-    "matchedTitle": "中国唱将",
-    "tmdbId": 300268,
-    "tmdbUrl": "https://www.themoviedb.org/tv/300268",
-    "doubanUrl": "https://movie.douban.com/subject/39082584/",
-    "wikipediaUrl": "",
-    "imdbUrl": "",
-    "wikidataId": "",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-12-05T20:43:03.413Z",
-    "cachedAt": "2026-12-05T20:43:03.415Z",
-    "posterInspection": {
-      "version": 1,
-      "url": "https://image.tmdb.org/t/p/original/jULGpvUMmf6x7uluNQjNQwYIM8b.jpg",
-      "width": 2000,
-      "height": 3000,
-      "nextAt": 1805782687153,
-      "lang": "zh"
-    },
-    "doubanId": "39082584",
-    "doubanMatchedTitle": "中国唱将2026",
-    "doubanMatchedSeasonNumber": 0
+    "negativeLookupVersion": 2,
+    "regional": "大陆",
+    "notFound": true,
+    "cachedAt": "2027-01-01T20:06:49.632Z"
   },
   "y5BvMTP66wA": {
     "title": "喜人奇妙夜第3季",
@@ -12746,7 +12691,7 @@
   },
   "ySP8dV5UuK5": {
     "title": "家族计划第2季",
-    "year": 2026,
+    "year": 2027,
     "mediaType": "电视剧",
     "regional": "韩国",
     "url": "https://image.tmdb.org/t/p/original/rYBnr1IsbzouEUGhQ5gWqaHv6PF.jpg",
@@ -12761,23 +12706,23 @@
     "tmdbSeasonId": 511367,
     "tmdbSeasonNumber": 2,
     "doubanUrl": "https://movie.douban.com/subject/37855767/",
+    "doubanId": "37855767",
+    "doubanMatchedTitle": "家族计划 第二季",
+    "doubanMatchedSeasonNumber": 2,
     "wikipediaUrl": "",
     "imdbUrl": "https://www.imdb.com/title/tt31510539/",
     "wikidataId": "Q130744551",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-18T17:46:23.013Z",
-    "cachedAt": "2026-12-18T17:46:23.021Z",
+    "externalMetadataCheckedAt": "2027-01-01T20:06:48.987Z",
+    "cachedAt": "2027-01-01T20:06:48.992Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/rYBnr1IsbzouEUGhQ5gWqaHv6PF.jpg",
       "width": 1000,
       "height": 1500,
-      "nextAt": 1806274409796,
+      "nextAt": 1806610009042,
       "lang": "zh"
-    },
-    "doubanId": "37855767",
-    "doubanMatchedTitle": "家族计划 第二季",
-    "doubanMatchedSeasonNumber": 2
+    }
   },
   "z8RObIaEnw1": {
     "title": "游戏卡还能这样？",
@@ -14113,7 +14058,7 @@
   },
   "oW17gOmUWA4": {
     "title": "重返你的球场",
-    "year": 2026,
+    "year": 2027,
     "mediaType": "电视剧",
     "regional": "韩国",
     "url": "https://image.tmdb.org/t/p/original/kfHlAMeiLptNio2ESFuhPEJuc5D.jpg",
@@ -14124,23 +14069,23 @@
     "tmdbId": 302986,
     "tmdbUrl": "https://www.themoviedb.org/tv/302986",
     "doubanUrl": "https://movie.douban.com/subject/37417403/",
+    "doubanId": "37417403",
+    "doubanMatchedTitle": "重返你的球场",
+    "doubanMatchedSeasonNumber": 0,
     "wikipediaUrl": "",
     "imdbUrl": "https://www.imdb.com/title/tt44981510/",
     "wikidataId": "Q141727976",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-25T19:04:30.169Z",
-    "cachedAt": "2026-12-25T19:04:30.173Z",
+    "externalMetadataCheckedAt": "2027-01-01T20:06:49.240Z",
+    "cachedAt": "2027-01-01T20:06:49.244Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/kfHlAMeiLptNio2ESFuhPEJuc5D.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1806001470216,
+      "nextAt": 1806610009271,
       "lang": "zh"
-    },
-    "doubanId": "37417403",
-    "doubanMatchedTitle": "重返你的球场",
-    "doubanMatchedSeasonNumber": 0
+    }
   },
   "cOsjnyi8Dy1": {
     "title": "向野的我们",
@@ -14384,5 +14329,37 @@
     "regional": "大陆",
     "notFound": true,
     "cachedAt": "2026-12-31T20:46:30.344Z"
+  },
+  "4C2wZQB8AmD": {
+    "title": "王牌对王牌第10季",
+    "year": 2027,
+    "mediaType": "综艺",
+    "regional": "大陆",
+    "url": "https://image.tmdb.org/t/p/original/kogycCzsTOcR6B6i0sGOdlVmXgb.jpg",
+    "source": "tmdb",
+    "version": 16,
+    "query": "season-direct:88580:10",
+    "matchedTitle": "王牌对王牌第10季",
+    "matchedSeriesTitle": "王牌对王牌",
+    "tmdbId": 88580,
+    "tmdbUrl": "https://www.themoviedb.org/tv/88580/season/10",
+    "tmdbSeriesId": 88580,
+    "tmdbSeasonId": 567915,
+    "tmdbSeasonNumber": 10,
+    "doubanUrl": "",
+    "wikipediaUrl": "https://zh.wikipedia.org/wiki/%E7%8E%8B%E7%89%8C%E5%B0%8D%E7%8E%8B%E7%89%8C_(%E7%9C%9F%E4%BA%BA%E7%A7%80)",
+    "imdbUrl": "https://www.imdb.com/title/tt6742518/",
+    "wikidataId": "Q24836510",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2027-01-01T20:06:50.189Z",
+    "cachedAt": "2027-01-01T20:06:50.193Z",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/kogycCzsTOcR6B6i0sGOdlVmXgb.jpg",
+      "width": 1152,
+      "height": 1616,
+      "nextAt": 1806610010221,
+      "lang": "zh"
+    }
   }
 }

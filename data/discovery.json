@@ -8162,13 +8162,13 @@
     ]
   },
   "2027-01-01": {
-    "timestamp": "2027-01-01T07:36:41.576Z",
+    "timestamp": "2027-01-01T20:06:46.571Z",
     "totalFound": 3,
     "shows": [
       {
         "title": "医到孤岛爱上你",
         "score": 7.1,
-        "playCount": 457179,
+        "playCount": 457218,
         "year": 2026,
         "actor": "李宰旭,辛睿恩,洪民基,李秀敬",
         "source": "api_index",
@@ -8180,7 +8180,7 @@
       {
         "title": "方糖之声",
         "score": 7.9,
-        "playCount": 65200,
+        "playCount": 65434,
         "year": 2026,
         "actor": "",
         "source": "api_index",
@@ -8192,7 +8192,7 @@
       {
         "title": "朴汉浩的助理",
         "score": 0,
-        "playCount": 15370,
+        "playCount": 17924,
         "year": 2026,
         "actor": "李京元,朴相河",
         "source": "api_index",
