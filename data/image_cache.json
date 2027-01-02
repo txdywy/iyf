@@ -1266,7 +1266,7 @@
       "url": "https://image.tmdb.org/t/p/original/lBdsqTtwmoSjhdIcLT7W5Td4I7t.jpg",
       "width": 500,
       "height": 750,
-      "nextAt": 1798872841179,
+      "nextAt": 1799174209367,
       "lang": "zh"
     }
   },
@@ -1570,7 +1570,7 @@
       "url": "https://image.tmdb.org/t/p/original/7oV37bvyNSQRTUNFlqSvoCJtiDV.jpg",
       "width": 683,
       "height": 1024,
-      "nextAt": 1798872841173,
+      "nextAt": 1799174209369,
       "lang": ""
     }
   },
@@ -2162,7 +2162,7 @@
       "url": "https://image.tmdb.org/t/p/original/mUecywjNB5G2U0CPQEn4AEWoYpJ.jpg",
       "width": 800,
       "height": 1200,
-      "nextAt": 1798872841174,
+      "nextAt": 1799174209374,
       "lang": ""
     }
   },
@@ -3968,40 +3968,6 @@
       "nextAt": 1806648576206,
       "lang": "en"
     }
-  },
-  "svQa4P9byOT": {
-    "title": "豆与麦",
-    "year": 2026,
-    "mediaType": "电视剧",
-    "url": "https://image.tmdb.org/t/p/original/j1BjpnfmNwgpOHWJZIHCvsS6NTI.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "豆与麦",
-    "matchedTitle": "豆与麦",
-    "tmdbId": 333357,
-    "tmdbUrl": "https://www.themoviedb.org/tv/333357",
-    "doubanUrl": "",
-    "wikipediaUrl": "",
-    "imdbUrl": "",
-    "wikidataId": "",
-    "cachedAt": "2026-10-04T16:21:20.364Z"
-  },
-  "I6P7dvKQPEF": {
-    "title": "赤裸裸的人们",
-    "year": 2026,
-    "mediaType": "电视剧",
-    "url": "https://image.tmdb.org/t/p/original/4qVBhYJttr3bL578rYfrbJGHaKz.jpg",
-    "source": "tmdb",
-    "version": 16,
-    "query": "赤裸裸的人们",
-    "matchedTitle": "赤裸裸的人们",
-    "tmdbId": 333068,
-    "tmdbUrl": "https://www.themoviedb.org/tv/333068",
-    "doubanUrl": "",
-    "wikipediaUrl": "",
-    "imdbUrl": "",
-    "wikidataId": "",
-    "cachedAt": "2026-10-04T16:21:20.696Z"
   },
   "aDGuldBo8r3": {
     "title": "够了，爸爸",
@@ -6579,7 +6545,7 @@
     "wikidataId": "Q127690872",
     "cachedAt": "2026-08-23T16:34:01.639Z",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-19T05:29:36.202Z",
+    "externalMetadataCheckedAt": "2027-01-02T18:36:49.868Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/cG3NF1JWtiOG6pjtdKnTfLqOf7Y.jpg",
@@ -6606,7 +6572,7 @@
     "wikidataId": "Q126100333",
     "cachedAt": "2026-08-23T16:34:01.477Z",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-19T05:29:35.884Z",
+    "externalMetadataCheckedAt": "2027-01-02T18:36:49.871Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/e0Hbm6HpAxdKkLD2FIWNumNlZ6r.jpg",
@@ -9563,7 +9529,7 @@
     "wikidataId": "Q124616105",
     "cachedAt": "2026-08-23T16:34:00.843Z",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-18T17:46:21.864Z",
+    "externalMetadataCheckedAt": "2027-01-02T18:36:49.751Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/ie998cr7GOgDiI5h0HKUoVY3QkR.jpg",
@@ -9617,7 +9583,7 @@
     "wikidataId": "Q124243610",
     "cachedAt": "2026-08-23T16:34:01.464Z",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-19T05:29:35.799Z",
+    "externalMetadataCheckedAt": "2027-01-02T18:36:49.749Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/1rwKQ9Bhsbu5PoFmRZwu9oSAkNy.jpg",
@@ -9644,7 +9610,7 @@
     "wikidataId": "Q109317559",
     "cachedAt": "2026-08-23T16:34:01.611Z",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-19T05:29:35.803Z",
+    "externalMetadataCheckedAt": "2027-01-02T18:36:49.855Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/4iaJvLUc6cIpUQn56llNV2p9lcP.jpg",
@@ -10558,7 +10524,7 @@
   },
   "byqCZxdnyGZ": {
     "title": "文武",
-    "year": 2026,
+    "year": 2027,
     "mediaType": "电视剧",
     "regional": "韩国",
     "url": "https://image.tmdb.org/t/p/original/wVpTtPknLaYCeXnRKO6p2dQle5Z.jpg",
@@ -10569,21 +10535,21 @@
     "tmdbId": 301354,
     "tmdbUrl": "https://www.themoviedb.org/tv/301354",
     "doubanUrl": "https://movie.douban.com/subject/37530006/",
+    "doubanId": "37530006",
+    "doubanMatchedTitle": "文武",
+    "doubanMatchedSeasonNumber": 0,
     "wikipediaUrl": "",
     "imdbUrl": "https://www.imdb.com/title/tt42152429/",
     "wikidataId": "Q136539132",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-31T20:46:29.391Z",
-    "cachedAt": "2026-11-14T18:19:32.438Z",
-    "doubanId": "37530006",
-    "doubanMatchedTitle": "文武",
-    "doubanMatchedSeasonNumber": 0,
+    "externalMetadataCheckedAt": "2027-01-02T18:36:50.631Z",
+    "cachedAt": "2027-01-02T18:36:50.635Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/wVpTtPknLaYCeXnRKO6p2dQle5Z.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1805915366940,
+      "nextAt": 1806691010712,
       "lang": "ko"
     }
   },
@@ -10972,7 +10938,7 @@
     "imdbUrl": "https://www.imdb.com/title/tt32117300/",
     "wikidataId": "Q124799094",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-18T17:46:21.864Z",
+    "externalMetadataCheckedAt": "2027-01-02T18:36:49.766Z",
     "cachedAt": "2026-11-16T22:21:22.181Z",
     "doubanId": "36996291",
     "doubanMatchedTitle": "碰撞搜查线 第二季",
@@ -11405,14 +11371,14 @@
   },
   "mJZeNEdwke2": {
     "title": "奔跑吧大湾区篇",
-    "year": 2026,
+    "year": 2027,
     "mediaType": "综艺",
     "source": "tmdb",
     "version": 16,
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-31T07:06:40.299Z"
+    "cachedAt": "2027-01-02T18:36:51.379Z"
   },
   "sXjU7fyNXh6": {
     "title": "罪兽之法",
@@ -11927,29 +11893,29 @@
   },
   "6avJuYtaCh4": {
     "title": "只是异性朋友",
-    "year": 2026,
+    "year": 2027,
     "mediaType": "综艺",
     "regional": "韩国",
     "url": "https://image.tmdb.org/t/p/original/m7tPU2jmjL58RTWeEIfl0TxNWtP.jpg",
     "source": "tmdb",
     "version": 16,
-    "query": "discover:340978",
+    "query": "只是异性朋友",
     "matchedTitle": "只是异性朋友",
     "tmdbId": 340978,
     "tmdbUrl": "https://www.themoviedb.org/tv/340978",
-    "cachedAt": "2026-11-29T07:43:25.121Z",
     "doubanUrl": "",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-12-30T19:45:45.141Z",
     "wikipediaUrl": "",
     "imdbUrl": "",
     "wikidataId": "",
+    "externalMetadataState": "complete",
+    "externalMetadataCheckedAt": "2027-01-02T18:36:51.257Z",
+    "cachedAt": "2027-01-02T18:36:51.263Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/m7tPU2jmjL58RTWeEIfl0TxNWtP.jpg",
       "width": 900,
       "height": 1350,
-      "nextAt": 1798919144734,
+      "nextAt": 1799174211343,
       "lang": "ko"
     }
   },
@@ -12255,7 +12221,7 @@
   },
   "1tbWzBlQd8E": {
     "title": "天赋",
-    "year": 2026,
+    "year": 2027,
     "mediaType": "电视剧",
     "regional": "韩国",
     "url": "https://image.tmdb.org/t/p/original/mLt9ra3NoSgF1zEwEbsQa7m2eGa.jpg",
@@ -12266,30 +12232,30 @@
     "tmdbId": 302987,
     "tmdbUrl": "https://www.themoviedb.org/tv/302987",
     "doubanUrl": "https://movie.douban.com/subject/37469806/",
+    "doubanId": "37469806",
+    "doubanMatchedTitle": "天赋",
+    "doubanMatchedSeasonNumber": 0,
     "wikipediaUrl": "",
     "imdbUrl": "https://www.imdb.com/title/tt47963072/",
-    "wikidataId": "",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-12-05T20:43:02.668Z",
-    "cachedAt": "2026-12-05T20:43:02.670Z",
+    "wikidataId": "Q141727978",
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2027-01-02T18:36:50.642Z",
+    "cachedAt": "2027-01-02T18:36:50.648Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/mLt9ra3NoSgF1zEwEbsQa7m2eGa.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1805782687140,
+      "nextAt": 1806691010730,
       "lang": "zh"
-    },
-    "doubanId": "37469806",
-    "doubanMatchedTitle": "天赋",
-    "doubanMatchedSeasonNumber": 0
+    }
   },
   "iPfpggp6mt2": {
     "title": "神之珠",
-    "year": 2026,
+    "year": 2027,
     "mediaType": "电视剧",
     "regional": "韩国",
-    "url": "https://image.tmdb.org/t/p/original/tBuaSpNvlRcHXbL5GonERovEFxR.jpg",
+    "url": "https://image.tmdb.org/t/p/original/uRdRBHjJj9mCDwUiJoJfdPNKKUe.jpg",
     "source": "tmdb",
     "version": 16,
     "query": "神之珠",
@@ -12297,23 +12263,23 @@
     "tmdbId": 258862,
     "tmdbUrl": "https://www.themoviedb.org/tv/258862",
     "doubanUrl": "https://movie.douban.com/subject/36833253/",
+    "doubanId": "36833253",
+    "doubanMatchedTitle": "神之珠",
+    "doubanMatchedSeasonNumber": 0,
     "wikipediaUrl": "",
     "imdbUrl": "https://www.imdb.com/title/tt41939482/",
     "wikidataId": "Q131443249",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-30T06:54:01.464Z",
-    "cachedAt": "2026-12-05T20:43:02.681Z",
+    "externalMetadataCheckedAt": "2027-01-02T18:36:50.636Z",
+    "cachedAt": "2027-01-02T18:36:50.641Z",
     "posterInspection": {
       "version": 1,
-      "url": "https://image.tmdb.org/t/p/original/tBuaSpNvlRcHXbL5GonERovEFxR.jpg",
+      "url": "https://image.tmdb.org/t/p/original/uRdRBHjJj9mCDwUiJoJfdPNKKUe.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1806389641184,
-      "lang": "ko"
-    },
-    "doubanId": "36833253",
-    "doubanMatchedTitle": "神之珠",
-    "doubanMatchedSeasonNumber": 0
+      "nextAt": 1806691010725,
+      "lang": "zh"
+    }
   },
   "dPuMytGswb7": {
     "title": "中国唱将",
@@ -14261,14 +14227,14 @@
   },
   "BtyyGb4UOHS": {
     "title": "周游记第4季",
-    "year": 2026,
+    "year": 2027,
     "mediaType": "综艺",
     "source": "tmdb",
     "version": 16,
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2027-01-02T06:49:36.592Z"
+    "cachedAt": "2027-01-02T18:36:51.487Z"
   },
   "iynZSE8CvV1": {
     "title": "老有意思群友会",
