@@ -1,9 +1,4 @@
 {
-  "2026-11-03": {
-    "timestamp": "2026-11-03T19:38:48.649Z",
-    "totalFound": 0,
-    "shows": []
-  },
   "2026-11-04": {
     "timestamp": "2026-11-04T19:54:24.373Z",
     "totalFound": 0,
@@ -8198,6 +8193,60 @@
         "source": "api_index",
         "updateStatus": "更新到02",
         "contentType": "同性",
+        "mediaType": "电视剧",
+        "regional": "韩国"
+      }
+    ]
+  },
+  "2027-01-02": {
+    "timestamp": "2027-01-02T06:49:32.682Z",
+    "totalFound": 4,
+    "shows": [
+      {
+        "title": "医到孤岛爱上你",
+        "score": 7.1,
+        "playCount": 457254,
+        "year": 2026,
+        "actor": "李宰旭,辛睿恩,洪民基,李秀敬",
+        "source": "api_index",
+        "updateStatus": "12集全",
+        "contentType": "剧情",
+        "mediaType": "电视剧",
+        "regional": "韩国"
+      },
+      {
+        "title": "方糖之声",
+        "score": 7.9,
+        "playCount": 65631,
+        "year": 2026,
+        "actor": "",
+        "source": "api_index",
+        "updateStatus": "10集全",
+        "contentType": "同性",
+        "mediaType": "电视剧",
+        "regional": "韩国"
+      },
+      {
+        "title": "朴汉浩的助理",
+        "score": 0,
+        "playCount": 19444,
+        "year": 2026,
+        "actor": "李京元,朴相河",
+        "source": "api_index",
+        "updateStatus": "更新到02",
+        "contentType": "同性",
+        "mediaType": "电视剧",
+        "regional": "韩国"
+      },
+      {
+        "title": "乡村恋曲",
+        "score": 0,
+        "playCount": 0,
+        "year": 2027,
+        "actor": "",
+        "source": "tmdb_discover",
+        "updateStatus": "",
+        "contentType": "剧情",
         "mediaType": "电视剧",
         "regional": "韩国"
       }

@@ -3474,14 +3474,14 @@
   },
   "RLl3fzkWOkS": {
     "title": "背后第2季",
-    "year": 2026,
+    "year": 2027,
     "mediaType": "综艺",
     "source": "tmdb",
     "version": 16,
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-31T07:06:42.941Z"
+    "cachedAt": "2027-01-02T06:49:37.539Z"
   },
   "5wuHpCEFGA4": {
     "title": "韩国制造第2季",
@@ -3936,8 +3936,9 @@
   },
   "iDX0SrHhDrC": {
     "title": "现在就出发第4季",
-    "year": 2026,
+    "year": 2027,
     "mediaType": "综艺",
+    "regional": "大陆",
     "url": "https://image.tmdb.org/t/p/original/oC2MuEWxnLVTyYw70XoK2HFf7nW.jpg",
     "source": "tmdb",
     "version": 16,
@@ -3950,21 +3951,21 @@
     "tmdbSeasonId": 491471,
     "tmdbSeasonNumber": 4,
     "doubanUrl": "https://movie.douban.com/subject/37816990/",
-    "wikipediaUrl": "https://en.wikipedia.org/wiki/Natural_High_(TV_series)",
-    "imdbUrl": "https://www.imdb.com/title/tt30461072/",
-    "wikidataId": "Q134108655",
-    "cachedAt": "2026-10-01T14:32:35.545Z",
     "doubanId": "37816990",
     "doubanMatchedTitle": "现在就出发 第四季",
     "doubanMatchedSeasonNumber": 4,
+    "wikipediaUrl": "https://en.wikipedia.org/wiki/Natural_High_(TV_series)",
+    "imdbUrl": "https://www.imdb.com/title/tt30461072/",
+    "wikidataId": "Q134108655",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-25T19:04:29.860Z",
+    "externalMetadataCheckedAt": "2027-01-02T06:49:36.133Z",
+    "cachedAt": "2027-01-02T06:49:36.140Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/oC2MuEWxnLVTyYw70XoK2HFf7nW.jpg",
       "width": 1540,
       "height": 2160,
-      "nextAt": 1805751802553,
+      "nextAt": 1806648576206,
       "lang": "en"
     }
   },
@@ -8801,7 +8802,7 @@
     "wikidataId": "Q127698375",
     "cachedAt": "2026-08-23T16:34:00.708Z",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-18T17:46:21.850Z",
+    "externalMetadataCheckedAt": "2027-01-02T06:49:34.894Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/eC3SXK8ZgdLrMmNQmZOR1hvyGr9.jpg",
@@ -8828,7 +8829,7 @@
     "wikidataId": "Q130211747",
     "cachedAt": "2026-08-23T16:34:00.457Z",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-18T05:39:13.007Z",
+    "externalMetadataCheckedAt": "2027-01-02T06:49:34.824Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/q0l5qAxrSL4oLbxhdEEWAMH0YG4.jpg",
@@ -8855,7 +8856,7 @@
     "wikidataId": "Q127800838",
     "cachedAt": "2026-08-23T16:34:00.625Z",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-18T05:39:13.041Z",
+    "externalMetadataCheckedAt": "2027-01-02T06:49:34.823Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/y2yabQ40QoqTE8UzjgvrirsQMUb.jpg",
@@ -8882,7 +8883,7 @@
     "wikidataId": "Q116921048",
     "cachedAt": "2026-08-23T16:34:00.788Z",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-18T17:46:21.863Z",
+    "externalMetadataCheckedAt": "2027-01-02T06:49:34.897Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/fFKmhXGukOoi50tDvqSHxz4dmcc.jpg",
@@ -9535,7 +9536,7 @@
     "wikidataId": "Q127411915",
     "cachedAt": "2026-08-23T16:34:00.682Z",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-18T17:46:21.847Z",
+    "externalMetadataCheckedAt": "2027-01-02T06:49:34.826Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/czheqfmFI5qPlpSzLDLnwwS9L4u.jpg",
@@ -9589,7 +9590,7 @@
     "wikidataId": "Q117219597",
     "cachedAt": "2026-08-23T16:34:01.326Z",
     "externalMetadataState": "unknown",
-    "externalMetadataCheckedAt": "2026-12-18T17:46:21.848Z",
+    "externalMetadataCheckedAt": "2027-01-02T06:49:34.894Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/f1rJgXqokxqaQ5WwflGpeR6Ffiz.jpg",
@@ -10588,14 +10589,14 @@
   },
   "n2p8lG9KOz4": {
     "title": "名侦探学院第10季",
-    "year": 2026,
+    "year": 2027,
     "mediaType": "综艺",
     "regional": "大陆",
     "url": "https://image.tmdb.org/t/p/original/jdaHpkRGX2aRSHQgoXAJsuX1Zkw.jpg",
     "source": "tmdb",
     "version": 16,
     "query": "season-direct:114473:10",
-    "matchedTitle": "名侦探学院第 10 季",
+    "matchedTitle": "名侦探学院第十季",
     "matchedSeriesTitle": "名侦探学院",
     "tmdbId": 114473,
     "tmdbUrl": "https://www.themoviedb.org/tv/114473/season/10",
@@ -10607,14 +10608,14 @@
     "imdbUrl": "",
     "wikidataId": "",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-12-16T15:41:00.702Z",
-    "cachedAt": "2026-11-14T18:19:34.470Z",
+    "externalMetadataCheckedAt": "2027-01-02T06:49:36.021Z",
+    "cachedAt": "2027-01-02T06:49:36.027Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/jdaHpkRGX2aRSHQgoXAJsuX1Zkw.jpg",
       "width": 2000,
       "height": 3000,
-      "nextAt": 1806170931072,
+      "nextAt": 1806648576097,
       "lang": "zh"
     }
   },
@@ -12736,7 +12737,7 @@
     "matchedTitle": "游戏卡还能这样?",
     "tmdbId": 344555,
     "tmdbUrl": "https://www.themoviedb.org/tv/344555",
-    "doubanUrl": "",
+    "doubanUrl": "https://movie.douban.com/subject/39108313/",
     "wikipediaUrl": "",
     "imdbUrl": "",
     "wikidataId": "",
@@ -12750,11 +12751,14 @@
       "height": 3000,
       "nextAt": 1805663456711,
       "lang": "zh"
-    }
+    },
+    "doubanId": "39108313",
+    "doubanMatchedTitle": "游戏卡还能这样?",
+    "doubanMatchedSeasonNumber": 0
   },
   "tSkiH87SuK8": {
     "title": "旷野地图加载中",
-    "year": 2026,
+    "year": 2027,
     "mediaType": "综艺",
     "regional": "大陆",
     "url": "https://image.tmdb.org/t/p/original/rFv0oNraDP8D86AKKCKa9DoHMi8.jpg",
@@ -12769,14 +12773,14 @@
     "imdbUrl": "",
     "wikidataId": "",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-12-19T17:13:17.809Z",
-    "cachedAt": "2026-12-19T17:13:17.814Z",
+    "externalMetadataCheckedAt": "2027-01-02T06:49:36.279Z",
+    "cachedAt": "2027-01-02T06:49:36.286Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/rFv0oNraDP8D86AKKCKa9DoHMi8.jpg",
       "width": 1026,
       "height": 1434,
-      "nextAt": 1806274409816,
+      "nextAt": 1806648576353,
       "lang": "zh"
     }
   },
@@ -13108,14 +13112,14 @@
   },
   "ox4VjCDiFrD": {
     "title": "我独自生活",
-    "year": 2026,
+    "year": 2027,
     "mediaType": "综艺",
     "source": "tmdb",
     "version": 16,
     "negativeLookupVersion": 2,
     "regional": "韩国",
     "notFound": true,
-    "cachedAt": "2026-12-31T07:06:46.560Z"
+    "cachedAt": "2027-01-02T06:49:36.856Z"
   },
   "vYRRfS6YCI9": {
     "title": "拜托了冰箱",
@@ -14089,7 +14093,7 @@
   },
   "cOsjnyi8Dy1": {
     "title": "向野的我们",
-    "year": 2026,
+    "year": 2027,
     "mediaType": "综艺",
     "regional": "大陆",
     "url": "https://image.tmdb.org/t/p/original/gErCbvJX0wOX4Ebi8gvH15ZVdgK.jpg",
@@ -14099,21 +14103,24 @@
     "matchedTitle": "向野的我们",
     "tmdbId": 346623,
     "tmdbUrl": "https://www.themoviedb.org/tv/346623",
-    "doubanUrl": "",
+    "doubanUrl": "https://movie.douban.com/subject/38461037/",
     "wikipediaUrl": "",
     "imdbUrl": "",
     "wikidataId": "",
     "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-12-25T19:04:31.940Z",
-    "cachedAt": "2026-12-25T19:04:31.943Z",
+    "externalMetadataCheckedAt": "2027-01-02T06:49:35.737Z",
+    "cachedAt": "2027-01-02T06:49:35.742Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/gErCbvJX0wOX4Ebi8gvH15ZVdgK.jpg",
       "width": 1152,
       "height": 1728,
-      "nextAt": 1806274409553,
+      "nextAt": 1806648575809,
       "lang": "en"
-    }
+    },
+    "doubanId": "38461037",
+    "doubanMatchedTitle": "向野的我们",
+    "doubanMatchedSeasonNumber": 0
   },
   "tmdb_tv_345795": {
     "title": "我们现在出发",
@@ -14201,34 +14208,34 @@
   },
   "8XnQyQrW6l4": {
     "title": "好好生活",
-    "year": 2026,
+    "year": 2027,
     "mediaType": "综艺",
     "regional": "大陆",
     "url": "https://image.tmdb.org/t/p/original/oeJeYfquiOBLDaQdB9rBxEMbLgN.jpg",
     "source": "tmdb",
     "version": 16,
-    "query": "discover:343957",
+    "query": "好好生活",
     "matchedTitle": "好好生活",
     "tmdbId": 343957,
     "tmdbUrl": "https://www.themoviedb.org/tv/343957",
-    "cachedAt": "2026-12-09T11:43:49.225Z",
     "doubanUrl": "https://movie.douban.com/subject/39113971/",
-    "externalMetadataState": "complete",
-    "externalMetadataCheckedAt": "2026-12-27T06:15:19.787Z",
     "doubanId": "39113971",
     "doubanMatchedTitle": "好好生活",
     "doubanMatchedSeasonNumber": 0,
+    "wikipediaUrl": "",
+    "imdbUrl": "",
+    "wikidataId": "",
+    "externalMetadataState": "complete",
+    "externalMetadataCheckedAt": "2027-01-02T06:49:35.744Z",
+    "cachedAt": "2027-01-02T06:49:35.749Z",
     "posterInspection": {
       "version": 1,
       "url": "https://image.tmdb.org/t/p/original/oeJeYfquiOBLDaQdB9rBxEMbLgN.jpg",
       "width": 1671,
       "height": 2508,
-      "nextAt": 1806170931023,
+      "nextAt": 1806648575817,
       "lang": ""
-    },
-    "wikipediaUrl": "",
-    "imdbUrl": "",
-    "wikidataId": ""
+    }
   },
   "kDL0RSvXrDE": {
     "title": "国风说唱地带",
@@ -14250,7 +14257,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-29T20:16:42.810Z"
+    "cachedAt": "2027-01-02T06:49:35.921Z"
   },
   "BtyyGb4UOHS": {
     "title": "周游记第4季",
@@ -14261,7 +14268,7 @@
     "negativeLookupVersion": 2,
     "regional": "大陆",
     "notFound": true,
-    "cachedAt": "2026-12-29T20:16:43.355Z"
+    "cachedAt": "2027-01-02T06:49:36.592Z"
   },
   "iynZSE8CvV1": {
     "title": "老有意思群友会",
@@ -14346,7 +14353,7 @@
     "tmdbSeriesId": 88580,
     "tmdbSeasonId": 567915,
     "tmdbSeasonNumber": 10,
-    "doubanUrl": "",
+    "doubanUrl": "https://movie.douban.com/subject/39078139/",
     "wikipediaUrl": "https://zh.wikipedia.org/wiki/%E7%8E%8B%E7%89%8C%E5%B0%8D%E7%8E%8B%E7%89%8C_(%E7%9C%9F%E4%BA%BA%E7%A7%80)",
     "imdbUrl": "https://www.imdb.com/title/tt6742518/",
     "wikidataId": "Q24836510",
@@ -14360,6 +14367,37 @@
       "height": 1616,
       "nextAt": 1806610010221,
       "lang": "zh"
-    }
+    },
+    "doubanId": "39078139",
+    "doubanMatchedTitle": "王牌对王牌 第十季",
+    "doubanMatchedSeasonNumber": 10
+  },
+  "tmdb_tv_326902": {
+    "title": "乡村恋曲",
+    "year": 2027,
+    "mediaType": "电视剧",
+    "regional": "韩国",
+    "url": "https://image.tmdb.org/t/p/original/bj1k5KK6xZPkrNTAyFYy9RV5Cly.jpg",
+    "source": "tmdb",
+    "version": 16,
+    "query": "discover:326902",
+    "matchedTitle": "乡村恋曲",
+    "tmdbId": 326902,
+    "tmdbUrl": "https://www.themoviedb.org/tv/326902",
+    "cachedAt": "2027-01-02T06:49:30.454Z",
+    "doubanUrl": "https://movie.douban.com/subject/38424568/",
+    "posterInspection": {
+      "version": 1,
+      "url": "https://image.tmdb.org/t/p/original/bj1k5KK6xZPkrNTAyFYy9RV5Cly.jpg",
+      "width": 1364,
+      "height": 2048,
+      "nextAt": 1806648574354,
+      "lang": "ko"
+    },
+    "externalMetadataState": "unknown",
+    "externalMetadataCheckedAt": "2027-01-02T06:49:30.454Z",
+    "doubanId": "38424568",
+    "doubanMatchedTitle": "乡村恋曲",
+    "doubanMatchedSeasonNumber": 0
   }
 }
